@@ -161,7 +161,7 @@ commands that change state. Run `fleet-run.py --help` and `<command> --help` for
 A milestone run adds one card, `feature` (kind `review`), that holds the scenario page link, the
 feature pull request number and the test rounds as `effect` events (`milestone.md`). A card needs at
 least one evidence id, so give it one with a `cmd`, for example
-`{"task": "feature", "kind": "review", "objective": "Test the feature branch against the scenario page", "done_when": ["every scenario passes"], "evidence": [{"id": "feature_test", "desc": "the feature test is green", "cmd": ["bash", "test-feature.sh"]}]}`;
+`{"task": "feature", "kind": "review", "role": "tester", "objective": "Test the feature branch against the scenario page", "done_when": ["every scenario passes"], "evidence": [{"id": "feature_test", "desc": "the feature test is green", "cmd": ["bash", "test-feature.sh"]}]}`;
 add it with `card add --file`. Each workspace
 goes in the `--workspace` of the `admit` that uses it. A kept workspace and its reason, and a removed
 workspace, are `effect` events of the ticket (`--kind ws_kept` or `ws_removed`; `podbay.md`, Clean up).

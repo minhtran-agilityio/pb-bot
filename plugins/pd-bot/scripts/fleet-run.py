@@ -1034,7 +1034,7 @@ def load_doc(path: str) -> Any:
         raise Refuse(f"{path} holds no JSON")
     try:
         doc, _ = json.JSONDecoder().raw_decode(text[min(starts):])
-    except (ValueError, RecursionError):
+    except (ValueError, RecursionError, MemoryError):
         raise Refuse(f"{path} is not valid JSON")
     return doc
 

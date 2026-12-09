@@ -999,9 +999,14 @@ def test_f5_untrusted_files_symlink_size_and_depth_are_refused(f):
     big = f.write("big.json", "[" + "0," * 600000 + "0]")
     r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "receipt", "--ref", big)
     assert r.returncode == 1 and "larger than" in r.stderr
-    deep = f.write("deep.json", "[" * 100000 + "]" * 100000)
-    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "receipt", "--ref", deep)
-    assert r.returncode == 1 and "not valid JSON" in r.stderr
+    # Safety property, independent of the parser (3.14 parses deep JSON, older ones raise):
+    # refused with exit 1, a clear message and no traceback.
+    for name, text in (("deep.json", "[" * 200000 + "]" * 200000),
+                       ("deepobj.json", '{"a": ' + "[" * 200000 + "]" * 200000 + "}")):
+        deep = f.write(name, text)
+        r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "receipt", "--ref", deep)
+        assert r.returncode == 1 and "Traceback" not in r.stderr
+        assert "not valid JSON" in r.stderr or "not a JSON object" in r.stderr, r.stderr
 
 
 def test_f5_worker_text_is_clipped_and_quoted(f):
