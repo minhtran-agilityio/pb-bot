@@ -205,7 +205,7 @@ def test_ticket_card_derives_outcome_contract_evidence(f):
 
 def test_happy_path_and_illegal_transitions(f):
     f.init(mode="local")
-    f.card()
+    f.card(evidence=[{"id": "suite", "cmd": [sys.executable, "-c", "print('green')"]}])
     r = f.run("report", "--run", "r1", "--task", "1", "--ref", f.write("rep.json", {
         "v": 2, "ticket": "1", "status": "done", "head": HEAD1}))
     assert r.returncode == 1 and "is ready" in r.stderr
@@ -225,7 +225,8 @@ def test_happy_path_and_illegal_transitions(f):
 
 def test_evidence_run_cmd_failure_is_not_ok_and_stores_the_tail(f):
     f.init(mode="local")
-    f.card()
+    f.card(evidence=[{"id": "suite", "cmd": [sys.executable, "-c",
+                                              "import sys; print('boom'); sys.exit(3)"]}])
     to_verifying(f, delivered=True)
     r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--run-cmd", "--",
               sys.executable, "-c", "import sys; print('boom'); sys.exit(3)")
@@ -375,7 +376,7 @@ def test_ask_keeps_the_session_reservation_until_release(f):
 
 def test_done_releases_every_reservation_of_the_task(f):
     f.init(mode="local")
-    f.card()
+    f.card(evidence=[{"id": "suite", "cmd": ["true"]}])
     to_verifying(f, delivered=True)
     admitted_rid(f.admit("1", "reviewer"))
     assert len(f.reservations()) == 2
@@ -702,14 +703,8 @@ def test_receipt_parsing_rules(f):
     ev(f, "gate", f.write("g.json", {"v": 1, "head": HEAD1, "pr": 3, "mismatches": 0,
                                      "checks": [{"name": "evidence", "result": "ok"}]}))
     note = f.write("design.md", "# design")
-    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "design_review", "--ref", note,
-              "--advisor-seq", "1")
-    assert r.returncode == 1 and "not an advisor admitted" in r.stdout
-    out = json.loads(f.admit("1", "advisor").stdout)
-    seq = [e for e in f.events() if e["type"] == "admitted"
-           and e["data"]["reservation"] == out["reservation"]][0]["seq"]
     f.ok("evidence", "--run", "r1", "--task", "1", "--id", "design_review", "--ref", note,
-         "--advisor-seq", str(seq))
+         "--advisor-ref", note)
 
 
 # --- log integrity --------------------------------------------------------------------------------
@@ -937,9 +932,40 @@ def test_f3_run_cmd_is_tied_to_the_task_head(f):
     assert rec["observed_head"] == sha and rec["ok"] is True
 
 
+def test_r2_f1_run_cmd_needs_a_card_cmd(f):
+    f.init(mode="local")
+    f.card()  # the suite item has no cmd
+    to_verifying(f, delivered=True)
+    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--run-cmd", "--", "true")
+    assert r.returncode == 1 and "no cmd" in r.stderr
+    assert f.run("done", "--run", "r1", "--task", "1").returncode == 1
+
+
+def test_r2_f6_finding_without_status_is_open(f):
+    mod = load_module()
+    assert mod.open_severe([{"severity": "high"}]) == 1
+    assert mod.open_severe([{"severity": "critical", "status": "open"}]) == 1
+    assert mod.open_severe([{"severity": "high", "status": "fixed"}]) == 0
+    assert mod.open_severe([{"severity": "low"}]) == 0
+
+
+def test_r2_f3_design_review_needs_a_note_and_an_advisor_answer(f):
+    f.init(base="feat/x", mode="local")
+    f.card(kind="feature", risky=True, depth="L", evidence=[])
+    to_verifying(f)
+    note = f.write("design.md", "# design")
+    ans = f.write("advice.md", "# advice")
+    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "design_review", "--ref", note)
+    assert r.returncode == 1 and "--advisor-ref" in r.stdout + r.stderr
+    f.ok("evidence", "--run", "r1", "--task", "1", "--id", "design_review", "--ref", note,
+         "--advisor-ref", ans)
+    rec = [e for e in f.events() if e["type"] == "evidence"][-1]["data"]
+    assert rec["ok"] is True and rec["advisor_ref"] == ans and rec["advisor_sha256"]
+
+
 def test_f12_non_ticket_task_reports_a_delivered_outcome(f):
     f.init()
-    f.card(kind="research", evidence=[{"id": "sources"}])
+    f.card(kind="research", evidence=[{"id": "sources", "cmd": ["true"]}])
     admitted_rid(f.admit())
     res = f.write("result.md", "# findings\n")
     f.ok("report", "--run", "r1", "--task", "1", "--outcome", "delivered", "--ref", res)
@@ -1034,7 +1060,9 @@ def test_f9_reconcile_forgets_a_finished_run(f):
 
 def test_f10_double_dash_is_only_for_run_cmd(f):
     f.init(mode="local")
-    f.card()
+    slow = [sys.executable, "-c", "import time; print('x', flush=True); time.sleep(5)"]
+    f.card(evidence=[{"id": "suite", "cmd": [sys.executable, "-c", "pass", "--timeout", "1"]},
+                     {"id": "slow", "cmd": slow}])
     to_verifying(f, delivered=True)
     r = f.run("status", "--run", "r1", "--", "x")
     assert r.returncode == 2
@@ -1042,9 +1070,8 @@ def test_f10_double_dash_is_only_for_run_cmd(f):
          sys.executable, "-c", "pass", "--timeout", "1")
     rec = [e for e in f.events() if e["type"] == "evidence"][-1]["data"]
     assert rec["cmd"][-2:] == ["--timeout", "1"]  # after -- every word belongs to the command
-    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--timeout", "1",
-              "--run-cmd", "--", sys.executable, "-c", "import time; print('x', flush=True); "
-              "time.sleep(5)")
+    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "slow", "--timeout", "1",
+              "--run-cmd", "--", *slow)
     assert r.returncode == 1 and "exit 124" in r.stdout
 
 

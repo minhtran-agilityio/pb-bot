@@ -84,7 +84,7 @@ names a dependency cycle, which you show to the owner, or bad input, which you c
 a later group and why (an overlap with another ticket, or a full group): record it with `effect --kind decision`.
 The groups are the order, not a lock. When a worker slot is free, you may start a ticket of a later
 group early, but only when its dependencies are `done` and no ticket that still runs or has an
-open pull request has a path that overlaps its own. When a ticket ends `blocked`, mark its dependents `skipped`.
+open pull request has a path that overlaps its own. When a ticket ends `dead_letter` (or `skipped`), `next` gives `skip` for each dependent; record it with `skip --task <t>`. A ticket that waits for the owner is `needs_you`, not dead.
 
 The paths are a forecast. Before you push a ticket, list what it changed
 (`git -C <worker checkout> diff --name-only <base sha> <head sha>`). When a changed file is outside

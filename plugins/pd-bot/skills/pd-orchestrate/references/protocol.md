@@ -101,17 +101,25 @@ commands that change state. Run `fleet-run.py --help` and `<command> --help` for
   reads the same state. The file is in the git directory: `git clean` does not remove it and nobody
   commits it. Pass `--checkout <your checkout>` when your working directory is another folder.
 - **Cards.** One card per task, from the intake output: `fleet-run.py card add --run <run> --file card.json`.
-  Fields: `task` (the ticket number), `title`, `kind` (bug, feature, docs, review, research, other),
+  Fields: `task` (the ticket number), `title`, `kind` (bug, feature, docs, review, research, preflight, other),
   `depth`, `risky`, `app` (`fe`, `be`, `none`), `objective`, `context`, `done_when` (a list of
-  checks that a person can run), `evidence` (a list of `{"id", "desc"}` that you add to the ids that the
+  checks that a person can run), `evidence` (a list of `{"id", "desc", "cmd"}`; `cmd` is an argv list; add to the ids that the
   script requires), `deps`, `max_attempts` (default 3), `needs`, `role`, `budget_min`. The script
   refuses an unknown key. `done_when` and `evidence` are what a worker and a reviewer must show;
   the ticket text, `touches`, branch and base go in `context` or in the brief.
 - **Evidence.** The script derives the required evidence ids from the card and the run (receipt,
   fleet check, security for a risky ticket, gate on a `feat/*` base, pull request, CI). Record each
   with `evidence --task <t> --id <id> --ref <file>`; the script reads the file and refuses a result
-  that is not ok. A command check is `evidence --task <t> --id <id> --run-cmd -- <cmd>`. You never
-  assert a result; `done` is refused until every id is ok for the current head.
+  that is not ok. A command check is `evidence --task <t> --id <id> --run-cmd -- <cmd>`, and it is
+  accepted only when the card's evidence item carries `cmd` and the command is exactly that argv
+  (a card item without `cmd` can never be run). You never assert a result; `done` is refused until
+  every id is ok for the current head. Three ids are read from files and are not obvious:
+  `uat` (an app ticket) and `qa` (depth M or L, no app) take `--ref <the reviewer's check-result
+  JSON>` with `acceptance.check` `uat` or `playwright-fallback` (uat) or `qa-verifier` (qa),
+  `acceptance.status` `pass` and the task head; `design_review` (depth L) takes
+  `--ref <the design note>` and `--advisor-ref <the file with the advisor's answer>` (both regular
+  files, their sha256 are stored; an in-process advisor needs no reservation). A finding of a
+  receipt or security file with no `status` counts as open.
 - **States.** `ready`, `queued`, `running`, `verifying`, `done`, `needs_you`, `dead_letter`,
   `skipped`. Terminal: `done`, `dead_letter`, `skipped`. The old ledger states map as: `queued` to
   `queued`; `assigned`, `fixing` and `in_review` to `running`; `verified` and `pr_open` to
@@ -125,8 +133,9 @@ commands that change state. Run `fleet-run.py --help` and `<command> --help` for
   that reaches a terminal state releases its reservations. The host state is shared by all runs on
   the machine. `reconcile` drops a reservation whose session is gone.
 - **`next`.** `fleet-run.py next --run <run>` prints the actions, one per open task. Do what it
-  says, in its order: `verify`, `ask_owner`, `admit`, `retry_brief`, `wait_capacity`,
-  `start_session`, `await_report`, `check_overdue`, `session_lost`, `stuck`, `blocked_by_deps`, `skip`.
+  says, in its order: an `ask_owner` whose deadline is within 24 hours first, then `release_session`,
+  `verify` and `stuck`, `ask_owner`, `admit` and `retry_brief`, `wait_capacity`, `session_lost`,
+  `check_overdue` and `start_session`, `await_report`, `blocked_by_deps` and `skip`.
   An `admit` or `retry_brief` line holds the attempt plan (model, effort) and the
   `fleet-settings.py` flags for it. A task that waits for capacity uses no attempt.
 - **Resume rule.** At the start of a session, and after every context summary, run
@@ -150,7 +159,10 @@ commands that change state. Run `fleet-run.py --help` and `<command> --help` for
   shed context.
 
 A milestone run adds one card, `feature` (kind `review`), that holds the scenario page link, the
-feature pull request number and the test rounds as `effect` events (`milestone.md`). Each workspace
+feature pull request number and the test rounds as `effect` events (`milestone.md`). A card needs at
+least one evidence id, so give it one with a `cmd`, for example
+`{"task": "feature", "kind": "review", "objective": "Test the feature branch against the scenario page", "done_when": ["every scenario passes"], "evidence": [{"id": "feature_test", "desc": "the feature test is green", "cmd": ["bash", "test-feature.sh"]}]}`;
+add it with `card add --file`. Each workspace
 goes in the `--workspace` of the `admit` that uses it. A kept workspace and its reason, and a removed
 workspace, are `effect` events of the ticket (`--kind ws_kept` or `ws_removed`; `podbay.md`, Clean up).
 

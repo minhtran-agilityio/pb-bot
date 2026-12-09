@@ -27,7 +27,7 @@ request goes into `main` after the full review, and the owner merges it.
    the feature, across tickets: for each scenario an id (`S1`, `S2`, ...), the tickets it covers,
    the steps, and the expected result. End the page with a section `Changes` (date, who asked, what
    changed, why). Publish it with the Artifact tool and record its link with
-   `effect --task feature --kind scenarios --ref <link>` (the card `feature`, `protocol.md`). Without the Artifact tool, ask the owner where the scenarios go; do not put them in
+   `effect --task feature --kind scenarios --ref <link>` (the card `feature`, an example is in `protocol.md`). Without the Artifact tool, ask the owner where the scenarios go; do not put them in
    the feature branch.
 
 ## 2. During the tickets

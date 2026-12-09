@@ -64,7 +64,7 @@ Usage:
   fleet-run.py report --run R --task T --outcome delivered --ref RESULT     (review/research/other...)
   fleet-run.py findings --run R --task T --summary TEXT [--ref PATH]
   fleet-run.py fail --run R --task T --code CODE --summary TEXT [--evidence-ref PATH] [--deadline D]
-  fleet-run.py evidence --run R --task T --id ID (--ref FILE [--advisor-seq N] | --run-cmd [--cwd DIR] -- CMD...)
+  fleet-run.py evidence --run R --task T --id ID (--ref FILE [--advisor-ref FILE] | --run-cmd [--cwd DIR] -- CMD...)
   fleet-run.py effect --run R --task T --kind KIND --ref REF
   fleet-run.py head --run R --task T --sha SHA [--base-sha SHA]
   fleet-run.py ask --run R --task T --question TEXT --action TEXT --deadline D
@@ -82,7 +82,7 @@ failed attempt except an advisor; `next` lists `release_session` for any other s
 have ended. Fable is refused for every role except advisor.
 Evidence: receipt, fleet_check (the fleet-gate.sh predicate; block mode when the base is feat/*),
 security, gate, ci, uat / qa (the reviewer's check-result JSON: acceptance.check uat|playwright-
-fallback or qa-verifier, status pass), design_review are read from a file (no symlink, at most
+fallback or qa-verifier, status pass), design_review (--ref the design note, --advisor-ref the advisor's answer) are read from a file (no symlink, at most
 1 MiB); every other id runs a command, which must equal the card item's `cmd` when it has one and,
 when the task has a head, runs in a clean checkout of that head. Worker text is clipped and shown
 quoted.
@@ -1061,7 +1061,7 @@ def head_problem(value: Any, head: Optional[str]) -> Optional[str]:
 def open_severe(findings: Any) -> int:
     if not isinstance(findings, list):
         return -1
-    return sum(1 for f in findings if isinstance(f, dict) and f.get("status") == "open"
+    return sum(1 for f in findings if isinstance(f, dict) and f.get("status", "open") == "open"
                and f.get("severity") in ("critical", "high"))
 
 
@@ -1154,15 +1154,12 @@ def ci_problems(doc: Any) -> List[str]:
 ACCEPTANCE = {"uat": ("uat", "playwright-fallback"), "qa": ("qa-verifier",)}
 
 
-def check_file(eid: str, path: str, t: dict, st: dict, advisor_seq: Optional[int]) -> List[str]:
+def check_file(eid: str, path: str, t: dict, st: dict, advisor_ref: Optional[str]) -> List[str]:
     if eid == "design_review":
         safe_read(path)
-        if advisor_seq is None:
-            return ["design_review needs --advisor-seq (the seq of the advisor's admitted event)"]
-        evs = [e for e in st["events"] if e["seq"] == advisor_seq]
-        if not evs or evs[0]["task"] != t["id"] or evs[0]["type"] != "admitted" \
-                or evs[0]["data"].get("role") != "advisor":
-            return [f"event {advisor_seq} is not an advisor admitted for task {t['id']}"]
+        if not advisor_ref:
+            return ["design_review needs --advisor-ref (a file with the advisor's answer)"]
+        safe_read(advisor_ref)
         return []
     doc = load_doc(path)
     if eid == "ci":
@@ -1231,6 +1228,9 @@ def gate(t: dict, st: dict) -> Tuple[List[str], List[str]]:
                 probs.append(f"{eid}: {ref} does not exist any more")
             elif sha != e["sha256"]:
                 probs.append(f"{eid}: {ref} changed since it was recorded: record it again")
+        aref = e.get("advisor_ref")
+        if aref and e.get("advisor_sha256") and file_sha(aref) != e["advisor_sha256"]:
+            probs.append(f"{eid}: {aref} changed or is gone since it was recorded: record it again")
     return missing, probs
 
 
@@ -1735,7 +1735,10 @@ def cmd_evidence(a: argparse.Namespace) -> int:
     if a.run_cmd:
         item = [e for e in t0["card"]["evidence"] if e["id"] == a.id]
         want = item[0].get("cmd") if item else None
-        if want is not None and a.run_argv != want:
+        if want is None:
+            raise Refuse(f"{a.id}: the card item has no cmd, so a result cannot be run for it: "
+                         "add a cmd to the card item (the orchestrator never asserts a result)")
+        if a.run_argv != want:
             raise Refuse(f"{a.id}: the command is not the card's cmd {json.dumps(want)}")
         cwd = os.path.abspath(a.cwd or (st0["run"] or {}).get("checkout") or os.getcwd())
         observed = head_of_tree(cwd, t0["head"]) if t0["head"] else None
@@ -1766,11 +1769,13 @@ def cmd_evidence(a: argparse.Namespace) -> int:
             d.update(run_out, ok=run_out["exit_code"] == 0, detail=f"exit {run_out['exit_code']}")
         else:
             ref = os.path.abspath(a.ref)
-            probs = check_file(a.id, ref, t, st, a.advisor_seq)
+            aref = os.path.abspath(a.advisor_ref) if a.advisor_ref else None
+            probs = check_file(a.id, ref, t, st, aref)
             d.update(ref=ref, sha256=file_sha(ref), ok=not probs,
                      detail="; ".join(probs) if probs else "ok")
-            if a.advisor_seq is not None:
-                d["advisor_seq"] = a.advisor_seq
+            if aref and a.id == "design_review":
+                d["advisor_ref"] = aref
+                d["advisor_sha256"] = file_sha(aref)
         return [("evidence", t["id"], d)], d
 
     res, _, _ = mutate(a, build)
@@ -2180,7 +2185,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--deadline")
     sp = add("evidence", cmd_evidence, "--task", "--id", flags=("--run-cmd",))
     sp.add_argument("--ref")
-    sp.add_argument("--advisor-seq", type=int)
+    sp.add_argument("--advisor-ref")
     sp.add_argument("--cwd")
     sp.add_argument("--timeout", type=int, default=3600)
     add("effect", cmd_effect, "--task", "--kind", "--ref")
