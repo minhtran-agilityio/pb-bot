@@ -42,7 +42,7 @@ The plugin lives in `plugins/pd-bot/`; the marketplace file is `.claude-plugin/m
   writes the key at project or local level. The `CLAUDE_CODE_AUTO_COMPACT_WINDOW` variable, `--autocompact`
   and a window saved with `/autocompact` still win over it. `fleet-settings.py --compact-window N` (one workspace;
   `--restore` undoes it) and `merge-trim.sh --compact-window N` (one project) override that. The orchestrator stays in its session after a compaction and reads its
-  ledger first; the ledger has a backup in the git directory (`plugins/pd-bot/scripts/ledger-backup.py`).
+  run log first (`fleet-run.py reconcile`, then `next`); the run log is in the git directory, so `git clean` does not remove it.
 - Token trim: the repo's `.claude/settings.json` turns off unused plugins and denies every claude.ai
   connector except Claude Docs and Context7 (the Artifact tool is built in and stays). Fleet sessions go further:
   `fleet-settings.py` writes `plugins/pd-bot/scripts/fleet-trim.json` (`disableClaudeAiConnectors`, no
