@@ -163,17 +163,17 @@ setup_mirror() {
       git_err="cannot fetch from --repo: $(san "$out")"; return
     fi
   fi
-  # The suite may run scripts/check_allowed_tools_wide.py, whose shrink check reads origin/main and
-  # fails closed without it (#172). Carry the source repo's origin/main into the mirror so the suite
-  # sees what a normal checkout sees. Best effort: when --repo has none, nothing is added and the lint
-  # keeps failing closed there.
-  gm fetch -q --no-tags -- "$repo" '+refs/remotes/origin/main:refs/remotes/origin/main' >/dev/null 2>&1 || true
   if ! gm cat-file -e "$head^{commit}" 2>/dev/null; then git_err="head commit is not in --repo"; return; fi
   if ! gm cat-file -e "$base^{commit}" 2>/dev/null; then git_err="base commit is not in --repo"; return; fi
   if [ -e "$mirror/shallow" ] || [ "$(gm rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
     git_err="--repo is shallow: history is incomplete"; return
   fi
   if ! gm merge-base --is-ancestor "$base" "$head" 2>/dev/null; then git_err="head does not descend from base"; return; fi
+  # The suite may run scripts/check_allowed_tools_wide.py, whose shrink check reads origin/main and
+  # fails closed without it (#172). Point the mirror's origin/main at --base, which the orchestrator
+  # resolved in its own checkout, never at a ref of --repo (the worker's checkout is untrusted). The
+  # PR's baseline is then compared against its real base. When the checks above fail, no ref is set.
+  if ! out=$(gm update-ref refs/remotes/origin/main "$base" 2>&1); then git_err="cannot set origin/main in the mirror: $(san "$out")"; return; fi
 }
 need_git() { [ -z "$git_err" ]; }
 
