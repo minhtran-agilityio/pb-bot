@@ -267,6 +267,18 @@ t "the repro command cannot see it either"
 OUT=$(cd "$WORK" && SECRET_TOKEN=abc123 bash "$FC" --repo "$R" --base "$BASE" --head "$HEAD" --evidence "$EV" --kind bug --repro-cmd 'test -z "${SECRET_TOKEN:-}" && test -f fix.txt' --repro-files t.sh --no-suite 2>&1); RC=$?
 if printf '%s\n' "$OUT" | grep -qF 'ok repro: red on base'; then pass; else fail "$OUT"; fi
 
+# --- suite sees the source repo's origin/main (#172) ---------------------------------------------
+LINT='git rev-parse --verify --quiet origin/main^{commit} >/dev/null'
+new_fixture
+gitc "$R" update-ref refs/remotes/origin/main "$BASE"
+t "the suite in the mirror resolves origin/main when --repo has it (shrink check can run)"
+fc --kind bug "${REPRO[@]}" --suite-cmd "$LINT"; has 'ok suite: exit 0'
+t "the mirror's origin/main is the source repo's origin/main"
+fc --kind bug "${REPRO[@]}" --suite-cmd "test \"\$(git rev-parse origin/main)\" = $BASE"; has 'ok suite: exit 0'
+new_fixture
+t "fail closed: --repo without origin/main, the suite still cannot resolve it"
+fc --kind bug "${REPRO[@]}" --suite-cmd "$LINT"; has 'MISMATCH suite: suite command exited 1'
+
 # --- acceptance (--qa-commit) -------------------------------------------------------------------
 QADIR=tests/acceptance
 qa_args() { QA=(--kind feature --no-suite --qa-dir "$QADIR" "$@"); }
