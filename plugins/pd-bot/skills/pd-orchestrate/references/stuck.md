@@ -4,7 +4,10 @@ Part of `pd-bot:pd-orchestrate`.
 
 Stuck means: the same check failed twice after a fix; a worker and a reviewer used their 3 rounds;
 an agent sent `escalate`; a session is silent past its budget; or you have tried two different
-approaches yourself. Climb one step at a time:
+approaches yourself. `fleet-run.py next` prints `stuck` after 3 fix cycles, and `fail --task <t>
+--code <CODE>` counts a failed attempt. Two failures with the same code make `next` advise a call
+to the advisor. When you ask the advisor, `admit --role advisor` first; the answer goes in the log
+as an `effect --kind advisor`. Climb one step at a time:
 
 1. **Think.** Read the evidence yourself: the `escalate` body carries the attempts and their
    output. Often the brief was wrong or a fact was missing: fix the brief and assign again, with a
@@ -23,7 +26,10 @@ approaches yourself. Climb one step at a time:
    question is left, then write a new brief (`run.md`, the
    exception to "no steps") for the same worker when its context still helps, or for a new one.
 4. **Owner.** A decision only a human can make, or nothing above worked. Bring the evidence, the
-   options and your recommendation, as one question.
+   options and your recommendation, as one question. Record it with `ask --task <t> --question ...
+   --action ... --deadline 7d`: the task is `needs_you`, and `next` shows the deadline. After the
+   deadline the task is `dead_letter`; nothing is approved by waiting. The owner's answer is
+   `unblock --answer ...`; `close` ends the task.
 
 Only an advisor or the owner may accept an open finding. It stays in the receipt with
 `accepted_by`, and you list it for the owner before the merge. You do not accept one yourself.

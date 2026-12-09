@@ -38,7 +38,7 @@ See [plugins/pd-bot/skills/README.md](plugins/pd-bot/skills/README.md) for every
 
 | Role | Skill | What it does |
 |---|---|---|
-| Orchestrator | `pd-orchestrate` | Assigns tickets, keeps the ledger `specs/fleet/<run>/ledger.json`, pushes and opens the PRs |
+| Orchestrator | `pd-orchestrate` | Assigns tickets, keeps the run log (`fleet-run.py`: cards, capacity admission), pushes and opens the PRs |
 | Worker | `pd-work` | Builds one ticket and reports with evidence |
 | Reviewer | `pd-review` | A different session: re-runs the tests, judges the diff against the request, runs the acceptance check and `fleet-check.sh` |
 | Advisor | `pd-advise` | A Fable 5.2 session that researches a problem when the orchestrator is stuck |

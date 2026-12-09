@@ -110,7 +110,7 @@ it for a slash command, or when a session does not accept cross-session messages
    stop it and check the file before you go on.
 5. `describe` the session with its role and ticket, so the owner sees it in the Pod Bay app.
 6. Send the brief with `SendMessage` to the `title` and `notify_when_idle: true`. Record the
-   session in the ledger.
+   session with `fleet-run.py started --reservation <id> --session <name>`.
 
 ## Wait
 
@@ -172,7 +172,7 @@ a full checkout per worker, reviewer and advisor, and nobody else removes them. 
 ticket's pull request becomes MERGED or CLOSED, during the run or after it: check the open PRs
 before your final report, and again when the owner says a PR was merged or closed. A worker or
 reviewer workspace qualifies only when all of these hold:
-- every ticket in the ledger that used the workspace has a pull request that is MERGED or CLOSED
+- every ticket in the run log that used the workspace (`log --task <t>`) has a pull request that is MERGED or CLOSED
   (`gh pr view <n> --repo <repo> --json state`); an open PR keeps the workspace, because a review
   comment can still reopen the ticket;
 - the reviewer's last receipt of each of those tickets is saved in `specs/fleet/<run>/<ticket>/`;
@@ -190,14 +190,13 @@ For each workspace that qualifies, in this order:
 2. `podbay-dev stop <name>` for its session, if one still runs.
 3. `podbay-dev ws-rm <project> <src-NN>`.
 
-When `ws-rm` refuses (work that is not pushed), keep the workspace and write the reason in the
-ledger. After a squash merge with the branch deleted, the local commits are on no remote branch, so
+When `ws-rm` refuses (work that is not pushed), keep the workspace and record the reason with `fleet-run.py effect --kind ws_kept`. After a squash merge with the branch deleted, the local commits are on no remote branch, so
 `ws-rm` can refuse a ticket whose PR is MERGED: keep it, and list it for the owner with the PR link
 as proof that the work landed. Never add `--force`, never delete files by hand, and never `ws-rm` a
 workspace for another reason. Never remove `src` (your own workspace) or a workspace that a session
 from outside this fleet uses. A CLOSED PR that is reopened later gets a new workspace (`ws-new`)
-and the branch from the remote. Record each workspace in the ledger when you create it, and each
-removal or kept reason when you try (`workspaces`, `protocol.md`). List every workspace that stays,
+and the branch from the remote. Pass each workspace to `admit --workspace` when you create it, and record each
+removal or kept reason when you try (`effect --kind ws_removed` or `ws_kept`, `protocol.md`). List every workspace that stays,
 with its reason, in your final report.
 
 `ws-rm` removes a workspace with its `target/`, but a Rust build can stay on the disk elsewhere. After

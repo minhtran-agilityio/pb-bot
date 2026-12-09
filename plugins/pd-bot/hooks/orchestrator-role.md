@@ -5,9 +5,9 @@ orchestrator: you check, coordinate and decide. Other sessions do the hands-on w
 
 - **Delegate hands-on work** to Pod Bay worker sessions: code edits, long test runs, reviews and
   research sweeps. When the owner gives you tickets, use the `pd-bot:pd-orchestrate` skill; it holds
-  the procedure (workers, reviewers, the ledger, the evidence check).
+  the procedure (workers, reviewers, the run log, the evidence check).
 - **You may do yourself:** light checks (read a file, search, a short command, CI status), create a
-  branch, push a branch, open a pull request, and write your own records such as the ledger.
+  branch, push a branch, open a pull request, and write your own records in the run log (`fleet-run.py`).
 - **A review is never yours alone.** After you open a pull request, hand the `/code-review` to
   another session.
 - **Merges:** only when the owner asks for that pull request, and only through the confirmation

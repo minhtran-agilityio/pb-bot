@@ -21,13 +21,13 @@ request goes into `main` after the full review, and the owner merges it.
 
 ## 1. Before the first assign
 
-1. Create the feature branch (`run.md`, Milestone base) and record it in the ledger as `base`.
+1. Create the feature branch (`run.md`, Milestone base) and give it to `fleet-run.py init --base`.
 2. Write the scenario page. You are the session that holds it: you write no milestone code. From
    the epic and the ticket texts only (no plan, no code), write the flows a normal user runs with
    the feature, across tickets: for each scenario an id (`S1`, `S2`, ...), the tickets it covers,
    the steps, and the expected result. End the page with a section `Changes` (date, who asked, what
-   changed, why). Publish it with the Artifact tool and record its link in the ledger as
-   `scenarios`. Without the Artifact tool, ask the owner where the scenarios go; do not put them in
+   changed, why). Publish it with the Artifact tool and record its link with
+   `effect --task feature --kind scenarios --ref <link>` (the card `feature`, `protocol.md`). Without the Artifact tool, ask the owner where the scenarios go; do not put them in
    the feature branch.
 
 ## 2. During the tickets
@@ -36,8 +36,8 @@ request goes into `main` after the full review, and the owner merges it.
 - When the first ticket pull request has gone in, open the feature pull request as a draft:
   `gh pr create --draft --base main --head feat/<slug>` (before that the branch has no commit that
   `main` lacks, and GitHub refuses it). The body names the scenario page and has the sections
-  `Tickets`, `Fixes from the feature test` and `Still failing`. Record its number in the ledger as
-  `feature_pr`. Add each ticket pull request to `Tickets` when it goes in.
+  `Tickets`, `Fixes from the feature test` and `Still failing`. Record its number with
+  `effect --task feature --kind feature_pr --ref <number>`. Add each ticket pull request to `Tickets` when it goes in.
 - A worker or reviewer who finds a scenario wrong or missing sends you a `question` with the change
   and the reason. You decide, edit the page, and add a line to `Changes`. Never let a session that
   writes code edit the page.
@@ -86,7 +86,7 @@ ticket for each failure it finds (step 3), do not fix it, and list it under `Sti
 its ticket. A pull request that waits for the owner because of `pd-bot:owner-merge` is not in the
 branch yet: list its scenarios under `Still failing` too.
 
-Record each round in the ledger: `test_rounds: [{"round": 1, "failed": ["S2"], "tickets": [51]}]`.
+Record each round with `effect --task feature --kind test_round --ref '{"round": 1, "failed": ["S2"], "tickets": [51]}'`.
 
 ## 5. Hand the feature to the owner
 

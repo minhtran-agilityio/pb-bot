@@ -91,21 +91,57 @@ is null or `{code, message, evidence: {command, exit_code, output_tail}, attempt
 a code from: `BRIEF_INVALID`, `BLOCKED`, `TEST_FAILED`, `REPRO_NOT_FAILING`, `REVIEW_ROUNDS`,
 `BUDGET`, `PERMISSION_WAIT`, `NO_RESPONSE`.
 
-## Ledger
+## Run log
 
-`specs/fleet/<run>/ledger.json` in the orchestrator's checkout (gitignored). Only the orchestrator
-writes it. It is the orchestrator's memory:
+`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-run.py` is the orchestrator's memory. Only the orchestrator runs its
+commands that change state. Run `fleet-run.py --help` and `<command> --help` for the flags.
 
-- **Each write.** Keep each open ticket's `next` current: what you wait for, or what you do next.
-  Then copy the ledger into the checkout's git directory:
-  `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/ledger-backup.py --checkout <your checkout> --run <run>`.
-  That copy is never committed and survives `git clean`; it is lost only with the checkout.
-- **Start and context summary.** At the start of a session, look for `specs/fleet/*/ledger.json`
-  with a ticket that is not `done`, `blocked` or `skipped`, and for `<git dir>/pd-bot/fleet/*/`.
-  When the run's ledger is missing and its backup still has such an open ticket, run the script
-  with `--restore`; a backup of a finished run is history, not work. Read
-  the ledger before anything else, then go on from each open ticket's `next`. Do the same after a
-  context summary.
+- **Location.** `<absolute git dir of your checkout>/pd-bot/runs/<run>/runlog.jsonl`. One JSON event
+  per line. Nobody rewrites an event. The state of the run is a fold of the events, so a new process
+  reads the same state. The file is in the git directory: `git clean` does not remove it and nobody
+  commits it. Pass `--checkout <your checkout>` when your working directory is another folder.
+- **Cards.** One card per task, from the intake output: `fleet-run.py card add --run <run> --file card.json`.
+  Fields: `task` (the ticket number), `title`, `kind` (bug, feature, docs, review, research, other),
+  `depth`, `risky`, `app` (`fe`, `be`, `none`), `objective`, `context`, `done_when` (a list of
+  checks that a person can run), `evidence` (a list of `{"id", "desc"}` that you add to the ids that the
+  script requires), `deps`, `max_attempts` (default 3), `needs`, `role`, `budget_min`. The script
+  refuses an unknown key. `done_when` and `evidence` are what a worker and a reviewer must show;
+  the ticket text, `touches`, branch and base go in `context` or in the brief.
+- **Evidence.** The script derives the required evidence ids from the card and the run (receipt,
+  fleet check, security for a risky ticket, gate on a `feat/*` base, pull request, CI). Record each
+  with `evidence --task <t> --id <id> --ref <file>`; the script reads the file and refuses a result
+  that is not ok. A command check is `evidence --task <t> --id <id> --run-cmd -- <cmd>`. You never
+  assert a result; `done` is refused until every id is ok for the current head.
+- **States.** `ready`, `queued`, `running`, `verifying`, `done`, `needs_you`, `dead_letter`,
+  `skipped`. Terminal: `done`, `dead_letter`, `skipped`. The old ledger states map as: `queued` to
+  `queued`; `assigned`, `fixing` and `in_review` to `running`; `verified` and `pr_open` to
+  `verifying`; `escalated` to `needs_you`; `done` to `done`; `blocked` to `needs_you` (the owner can
+  answer) or `dead_letter` (closed); `skipped` to `skipped`.
+- **Reservations.** Every session start (worker, reviewer, tester, advisor, a retry, a model
+  escalation) needs `admit --task <t> --role <role>` first. It checks the host (RAM, CPU, disk, GPU
+  when the need has it) and the run's `--max-parallel` for workers. The answer is a reservation
+  id, `queue` or `infeasible`. After the session starts, `started --reservation <id> --session <name>`;
+  when it does not start, `start-failed`. When a session ends, `release --reservation <id>`. A task
+  that reaches a terminal state releases its reservations. The host state is shared by all runs on
+  the machine. `reconcile` drops a reservation whose session is gone.
+- **`next`.** `fleet-run.py next --run <run>` prints the actions, one per open task. Do what it
+  says, in its order: `verify`, `ask_owner`, `admit`, `retry_brief`, `wait_capacity`,
+  `start_session`, `await_report`, `check_overdue`, `session_lost`, `stuck`, `blocked_by_deps`, `skip`.
+  An `admit` or `retry_brief` line holds the attempt plan (model, effort) and the
+  `fleet-settings.py` flags for it. A task that waits for capacity uses no attempt.
+- **Resume rule.** At the start of a session, and after every context summary, run
+  `fleet-run.py reconcile --run <run>`, then `next`, before you admit more work. List the runs with
+  `ls <git dir>/pd-bot/runs/`. A run whose tasks are all terminal is history. Do not read the
+  JSON log into your context; `status`, `log --task <t>` and `next` give a short view.
+- **Owner questions.** `ask --task <t> --question ... --action ... --deadline 7d` moves a task to
+  `needs_you`. `unblock --answer <verbatim>` brings it back with an extra attempt when you say so.
+  `close` ends it as `dead_letter`. A passed deadline moves it to `dead_letter`; it never
+  approves anything.
+- **Side effects.** Record each push, pull request and merge you do with
+  `effect --task <t> --kind pr_opened --ref <url> --key pr:<t>:<head>`. Give every
+  state-changing command a `--key`: a second call with the same key prints "already recorded" and
+  adds nothing, so a resumed run does not open a second pull request. Look in `status` before you
+  push or open a pull request.
 - **Context size.** No pd-bot file sets `autoCompactWindow` by default, so your session compacts at
   Claude Code's own window. The owner sets a cap once, as `"autoCompactWindow": N` in
   `~/.claude/settings.json`. It applies to every session on that machine, fleet sessions included,
@@ -113,35 +149,10 @@ writes it. It is the orchestrator's memory:
   uuid, so messages and idle notices still reach it. Do not start a new orchestrator session to
   shed context.
 
-```json
-{"v": 1, "run": "r1", "base": "main", "repo": "owner/name",
- "tickets": {"123": {"state": "in_review", "kind": "bug", "depth": "S", "app": "none", "risky": false,
-   "deps": [], "touches": ["src/a.py", "docs/"],
-   "text": "<the ticket, verbatim>", "owner_answers": ["<verbatim>"],
-   "worker": {"session": "...", "workspace": "src-02", "checkout": "/abs/path", "model": "..."},
-   "reviewer": {"session": "...", "workspace": "src-03", "model": "..."},
-   "branch": "fix/123", "base_sha": "<sha>", "head": "<sha>", "qa_commits": [], "pr": null, "started": "<ISO time>", "budget_min": 60,
-   "last": "review-result round 1: changes", "next": "wait for review-result round 2 from src-03"}},
- "workspaces": {"src-02": {"uses": [{"ticket": "123", "role": "worker"}, {"ticket": "130", "role": "worker"}],
-     "state": "removed", "at": "<ISO time>"},
-   "src-03": {"uses": [{"ticket": "123", "role": "reviewer"}], "state": "kept", "reason": "ws-rm refused: work not pushed"},
-   "src-04": {"uses": [{"ticket": "123", "role": "advisor"}], "state": "in_use"}}}
-```
-
-A milestone run adds `scenarios` (the link of the scenario page), `feature_pr` and `test_rounds`
-(`milestone.md`).
-
-`workspaces` holds every workspace of the run, from the moment you create or pick it. `uses` lists
-each ticket and role (worker, reviewer, advisor) it served, in order, so a reused workspace keeps its
-whole history. `state` is `in_use`, `removed`, or `kept` with the reason (an open PR, a refused
-`ws-rm`, a session from outside the fleet); see `podbay.md`, Clean up.
-
-States: `queued`, `assigned`, `in_review`, `fixing`, `escalated`, `verified`, `pr_open`, `done`,
-`blocked`, `skipped`.
-
-Evidence of one ticket lives in `specs/fleet/<run>/<ticket>/`: `receipt.json`, `report.json`,
-`security-receipt.json` when the ticket is risky, `fleet-check.json`, which the check writes, and
-`fleet-gate.json`, which the merge gate writes when the pull request targets a `feat/*` branch.
+A milestone run adds one card, `feature` (kind `review`), that holds the scenario page link, the
+feature pull request number and the test rounds as `effect` events (`milestone.md`). Each workspace
+goes in the `--workspace` of the `admit` that uses it. A kept workspace and its reason, and a removed
+workspace, are `effect` events of the ticket (`--kind ws_kept` or `ws_removed`; `podbay.md`, Clean up).
 
 ## Outcome contract
 

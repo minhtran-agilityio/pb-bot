@@ -3,6 +3,28 @@
 Defaults, the brief, what to do when a ticket reports, and the final report. Part of
 `pd-bot:pd-orchestrate`.
 
+## The flow in the run log
+
+Start: `fleet-run.py init --run <run> --repo <owner/name> --base <base> [--mode local] [--max-parallel N]`
+(`--resume` on a run that exists), then `reconcile` and `next`. Then, per ticket:
+
+1. `card add` after intake (below).
+2. `next` says `admit`. Run `admit --task <t> --role worker` with `--workspace <dir>` and, to leave
+   the plan, `--model` and `--effort`. It answers `admit` (a reservation id), `queue` or `infeasible`.
+   A queued task waits and uses no attempt: ask `next` again later. An `infeasible` task needs the
+   owner. Do the same `admit` for the reviewer, the tester and the advisor, for a retry and for a
+   model escalation.
+3. Start the session (`podbay.md`), then `started --reservation <id> --session <name>`. When it does
+   not start, `start-failed --reservation <id> --reason ...`.
+4. The worker reports: `report --task <t> --ref <report.json>` (a `failed` or `blocked` report
+   becomes a `fail`, `needs_owner` an `ask`). A failed check: `findings --task <t> --summary ...
+   [--ref <file>]` sends the task back to the worker without a new attempt; `fail --task <t> --code
+   <CODE> --summary ...` ends the attempt. Three fix cycles: `next` says `stuck` (`stuck.md`).
+5. Save each check result with `evidence --task <t> --id <id> --ref <file>`. Record the pushed branch
+   and the pull request with `effect --kind pr_opened --ref <url> --key pr:<t>:<head>`.
+6. `release --reservation <id>` for each session that ended.
+7. `done --task <t>`.
+
 ## Before you assign
 
 - **Read the tickets.** For a milestone run, list its open issues with
@@ -13,24 +35,27 @@ Defaults, the brief, what to do when a ticket reports, and the final report. Par
   `${CLAUDE_PLUGIN_ROOT}/skills/pd-orchestrate/references/groups.md` to its prompt, so it also
   returns the paths it expects the ticket to change. You collect every CONFIRM
   question and ask them in one batch, then run `pd-bot:pd-shape` for each GRILL ticket. Record the
-  answers verbatim in the ledger and as a "Confirmed decisions" comment on the issue.
-- **Classify.** Write into the ledger for each ticket: `kind` (bug, feature, docs), `depth`, `app`
-  (`fe`, `be` or `none`: is there a running app to test?), `risky` (protocol, last paragraph),
-  `deps` and `touches` (the `Touches:` paths; for `unknown`, look in the code yourself, or write
-  `["."]`, which makes the ticket run alone). A depth the owner set wins over intake: a label `depth:S`, `depth:M` or `depth:L`, or a
+  answers verbatim in the card `context` and as a "Confirmed decisions" comment on the issue.
+- **Classify, one card per ticket.** From the intake output write a card
+  (`fleet-run.py card add --run <run> --file <card.json>`, `protocol.md`, Run log) with `kind` (bug,
+  feature, docs), `depth`, `app` (`fe`, `be` or `none`: is there a running app to test?), `risky`
+  (protocol, last paragraph), `deps`, `objective` (the ticket outcome), `done_when` (the acceptance
+  criteria) and `context` (the ticket text, the owner's answers and the `Touches:` paths; for
+  `unknown`, look in the code yourself, or write `["."]`, which makes the ticket run alone). Keep the
+  `touches` list for `plan_groups.py`. A depth the owner set wins over intake: a label `depth:S`, `depth:M` or `depth:L`, or a
   line `Depth: <S|M|L>` in the ticket or in the owner's answers. When intake says S or M but the
   ticket adds a public contract, spans modules or leaves design choices open, put "is this depth L?"
   in the triage batch instead of deciding alone.
 - **Acceptance tests are yours to start.** For a feature at depth M or L, create the ticket branch
   in the worker's checkout and run the `pd-bot:qa-writer` agent there before you assign: give it
   the ticket, the acceptance criteria and the public interface only. Its commit `Add acceptance tests for #<n>` is then the first commit of the branch, written by an
-  agent that never saw a plan. Record that commit's SHA in the ledger: the evidence check takes it
+  agent that never saw a plan. Record that commit's SHA with `effect --kind qa_commit`: the evidence check takes it
   as `--qa-commit`. When it returns `ready: false`, decide: another kind of check, or the owner.
   If the worker later shows that a test is wrong, you may start one qa-writer repair.
 
 ## Defaults
 
-Leave a default when the ticket gives you a reason, and say why in the ledger.
+Leave a default when the ticket gives you a reason, and say why in an `effect` (`--kind decision`) of the task.
 
 | Decision | Default | Change it when |
 |---|---|---|
@@ -38,7 +63,8 @@ Leave a default when the ticket gives you a reason, and say why in the ledger.
 | Worker model | Sonnet 5.5 for depth S and M; Opus 5.5 at depth L. A hard limit: `fleet-settings.py` refuses Opus or Fable for a worker below depth L | a Sonnet worker already failed once on the ticket (`--escalated`). For a hard S or M ticket (hooks, security, a public contract), raise the Sonnet effort to `high` (`--effort high`), not the model |
 | Reviewer | a different session, skill `pd-bot:pd-review`: Sonnet 5.5 at effort `high` (`--effort high`) for depth S and M; Opus 5.5 at depth L, on a risky ticket (hooks, security, a public contract) and for the whole-feature review | never the worker's session; never you alone. Its independence comes from the separate session and the plan-blind isolation, not from another model |
 | Order | dependency groups (command below); tickets of one group in parallel. The command puts two tickets with an overlapping path in different groups | you see an overlap that the paths do not show: give both tickets that path and run the command again |
-| Workers at once | 3 tickets (`--max-parallel 3`); reviewer and advisor sessions do not count | the owner gave another number; a usage-limit line appeared: lower it |
+| Workers at once | 3 tickets (`init --max-parallel 3`); reviewer and advisor sessions do not count | the owner gave another number; a usage-limit line appeared: lower it |
+| Capacity | every session start (worker, reviewer, tester, advisor, a retry, a model escalation) is admitted first with `fleet-run.py admit`; it checks RAM, CPU, disk and GPU with a headroom, and the run slots | `queue`: wait and ask `next` again, no attempt is used. `infeasible`: the task goes to the owner (`needs_you`) with the gap |
 | Budget | 60 minutes per ticket | depth L, or the owner gave a deadline |
 | Acceptance check | the reviewer runs it after the receipt (step 2): `pd-bot:pd-uat` when `app` is `fe` or `be`, the `pd-bot:qa-verifier` agent for a ticket with no app at depth M or L | depth S docs or config: the review covers it |
 | Mode | one pull request per ticket into the base | the owner said `local`: commit only, no push, no pull request |
@@ -46,16 +72,16 @@ Leave a default when the ticket gives you a reason, and say why in the ledger.
 
 **Milestone base.** Create the feature branch once, from the latest main, before the first assign:
 `git push origin origin/main:refs/heads/feat/<slug>` (only a ref changes; nothing is checked out).
-Record it in the ledger as `base`. Every ticket branches from it and opens its pull request into
+Pass it to `init --base`. Every ticket branches from it and opens its pull request into
 it. When every ticket is merged there, open one pull request from `feat/<slug>` into `main`; the
 owner merges that one. The scenario page, the feature test and the hand-over are in
 `milestone.md`.
 
 Order the tickets: pipe `[{"n":1,"deps":[2],"paths":["src/a.py","docs/"]}]` (`paths` is the
-ledger's `touches`; the rules are in `groups.md`) into
+`touches` list of the card; the rules are in `groups.md`) into
 `python3 ${CLAUDE_PLUGIN_ROOT}/skills/pd-orchestrate/scripts/plan_groups.py --max-parallel 3`; exit 2
 names a dependency cycle, which you show to the owner, or bad input, which you correct. Each stderr line names a ticket that moved to
-a later group and why (an overlap with another ticket, or a full group): record it in the ledger.
+a later group and why (an overlap with another ticket, or a full group): record it with `effect --kind decision`.
 The groups are the order, not a lock. When a worker slot is free, you may start a ticket of a later
 group early, but only when its dependencies are `done` and no ticket that still runs or has an
 open pull request has a path that overlaps its own. When a ticket ends `blocked`, mark its dependents `skipped`.
@@ -63,7 +89,7 @@ open pull request has a path that overlaps its own. When a ticket ends `blocked`
 The paths are a forecast. Before you push a ticket, list what it changed
 (`git -C <worker checkout> diff --name-only <base sha> <head sha>`). When a changed file is outside
 the ticket's `touches` and inside the `touches` or the diff of a ticket that still runs or has an
-open pull request, the two pull requests can conflict: record it in the ledger, and name both
+open pull request, the two pull requests can conflict: record it with `effect --kind overlap`, and name both
 tickets and the order in which the owner should merge them in the final report.
 
 A ticket that overlaps an earlier ticket needs that ticket's code too, or both pull requests
@@ -94,7 +120,7 @@ A brief for a session that builds Rust (a worker, a reviewer, a tester) adds one
 `CARGO_TARGET_DIR` unset or inside the workspace; when you set it elsewhere, report the folder
 (`cargo_target_dirs` in a report, a line in a result), so the clean-up can find it (`podbay.md`, Clean up).
 
-The reviewer's `assign` holds: the ticket text and the owner's answers from the ledger, the base,
+The reviewer's `assign` holds: the ticket text and the owner's answers from the card, the base,
 whether the ticket is risky, the suite command, the worker's session name and checkout path, and
 "Follow the `pd-bot:pd-review` skill".
 
@@ -120,9 +146,9 @@ whether the ticket is risky, the suite command, the worker's session name and ch
    - A failed acceptance criterion goes to the worker as a `findings` message; the worker fixes,
      gets a new receipt, and you send a new `check-request` for the new head. After 3 such cycles,
      treat the ticket as stuck. An acceptance check that could not run is a `needs_review` line for
-     the owner, never a pass. Record which acceptance check ran, and any fallback, in the ledger.
+     the owner, never a pass. Record which acceptance check ran, and any fallback, with `evidence`.
    - A mismatch is yours to judge: send it to the worker as `findings`, or, for a base that is not
-     `feat/*`, record in the ledger why it is a false alarm. When the base is a `feat/*` branch,
+     `feat/*`, record with `effect --kind false_alarm` why it is a false alarm. When the base is a `feat/*` branch,
      every mismatch must be gone before step 5.
    - When the owner sees the ticket's `needs_review` decisions after the check ran, update
      `decisions-seen.json` and send a new `check-request` for the same head.
@@ -149,7 +175,7 @@ whether the ticket is risky, the suite command, the worker's session name and ch
    A pull request into `main` or another protected branch is never merged by you. Before the gate,
    put the label `pd-bot:owner-merge` on a pull request the owner must merge: a fix where the worker
    decided a requirement that was not clear. The gate never passes it.
-6. Mark the ticket `done` in the ledger only now, then stop its worker and reviewer sessions
+6. Run `fleet-run.py done --task <t>` only now (it refuses when evidence is missing), then stop its worker and reviewer sessions
    (`podbay.md`, Clean up). Remove their workspaces once the PR is merged or closed, as Clean up says.
 
 ## Final report to the owner
@@ -157,5 +183,5 @@ whether the ticket is risky, the suite command, the worker's session name and ch
 Lead with the outcome. One row per ticket: state, pull request, CI, review rounds, mismatches from
 the check and how each ended, the acceptance check that ran (and any fallback), accepted findings, open `needs_review` decisions, what nobody
 verified. Then the cost (`podbay-dev usage`), the sessions that still exist, the workspaces you
-removed, and each kept workspace with its reason from the ledger (an open PR, a refused `ws-rm`, a
+removed, and each kept workspace with its reason from the run log (an open PR, a refused `ws-rm`, a
 session from outside the fleet), and what you would change in a brief or a skill next time.
