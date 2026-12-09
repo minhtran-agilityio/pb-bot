@@ -267,6 +267,25 @@ t "the repro command cannot see it either"
 OUT=$(cd "$WORK" && SECRET_TOKEN=abc123 bash "$FC" --repo "$R" --base "$BASE" --head "$HEAD" --evidence "$EV" --kind bug --repro-cmd 'test -z "${SECRET_TOKEN:-}" && test -f fix.txt' --repro-files t.sh --no-suite 2>&1); RC=$?
 if printf '%s\n' "$OUT" | grep -qF 'ok repro: red on base'; then pass; else fail "$OUT"; fi
 
+# --- the mirror's origin/main is --base, never the worker repo's ref (#172) ----------------------
+LINT='git rev-parse --verify --quiet origin/main^{commit} >/dev/null'
+new_fixture
+t "the suite in the mirror resolves origin/main even when --repo has none (shrink check can run)"
+fc --kind bug "${REPRO[@]}" --suite-cmd "$LINT"; has 'ok suite: exit 0'
+t "the mirror's origin/main equals --base"
+fc --kind bug "${REPRO[@]}" --suite-cmd "test \"\$(git rev-parse origin/main)\" = $BASE"; has 'ok suite: exit 0'
+new_fixture
+commit_file "$R" baseline.json "grown baseline with extra entries" "evil"
+EVIL=$LASTC
+gitc "$R" reset -q --hard "$HEAD"
+gitc "$R" update-ref refs/remotes/origin/main "$EVIL"
+t "a worker repo's origin/main with a larger baseline is ignored: the suite sees --base"
+fc --kind bug "${REPRO[@]}" --suite-cmd "test \"\$(git rev-parse origin/main)\" = $BASE && ! git cat-file -e origin/main:baseline.json"; has 'ok suite: exit 0'
+new_fixture
+t "fail closed: a base that is not in --repo gives a suite mismatch"
+OUT=$(cd "$WORK" && bash "$FC" --repo "$R" --base 0000000000000000000000000000000000000001 --head "$HEAD" --evidence "$EV" --kind bug "${REPRO[@]}" --suite-cmd "$LINT" 2>&1); RC=$?
+if printf '%s\n' "$OUT" | grep -qF 'MISMATCH suite:'; then pass; else fail "$OUT"; fi
+
 # --- acceptance (--qa-commit) -------------------------------------------------------------------
 QADIR=tests/acceptance
 qa_args() { QA=(--kind feature --no-suite --qa-dir "$QADIR" "$@"); }
