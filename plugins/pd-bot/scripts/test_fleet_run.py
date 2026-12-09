@@ -112,11 +112,16 @@ def admitted_rid(r):
     return json.loads(r.stdout)["reservation"]
 
 
-def to_verifying(f, task="1", head=HEAD1):
+def to_verifying(f, task="1", head=HEAD1, delivered=False):
     rid = admitted_rid(f.admit(task))
     f.ok("started", "--run", "r1", "--reservation", rid, "--session", f"w-{task}")
-    rep = f.write(f"report-{task}.json", {"v": 2, "ticket": task, "status": "done", "head": head})
-    f.ok("report", "--run", "r1", "--task", task, "--ref", rep)
+    if delivered:
+        res = f.write(f"result-{task}.md", "done\n")
+        f.ok("report", "--run", "r1", "--task", task, "--outcome", "delivered", "--ref", res)
+    else:
+        rep = f.write(f"report-{task}.json", {"v": 2, "ticket": task, "status": "done",
+                                              "head": head})
+        f.ok("report", "--run", "r1", "--task", task, "--ref", rep)
     return rid
 
 
@@ -187,13 +192,13 @@ def test_ticket_card_derives_outcome_contract_evidence(f):
     mod = load_module()
     run = {"base": "feat/x", "mode": "pr"}
     ids = mod.required_evidence({"kind": "bug", "risky": True, "depth": "L", "evidence": []}, run)
-    assert ids == ["receipt", "fleet_check", "security", "gate", "pr", "design_review"]
+    assert ids == ["receipt", "fleet_check", "security", "gate", "pr", "qa", "design_review"]
     ids = mod.required_evidence({"kind": "docs", "depth": "S", "evidence": [{"id": "lint"}]},
                                 {"base": "main", "mode": "pr"})
     assert ids == ["receipt", "fleet_check", "pr", "ci", "lint"]
     ids = mod.required_evidence({"kind": "feature", "depth": "M", "evidence": []},
                                 {"base": "main", "mode": "local"})
-    assert ids == ["receipt", "fleet_check"]
+    assert ids == ["receipt", "fleet_check", "qa"]
 
 
 # --- transitions ----------------------------------------------------------------------------------
@@ -206,9 +211,8 @@ def test_happy_path_and_illegal_transitions(f):
     assert r.returncode == 1 and "is ready" in r.stderr
     assert f.run("done", "--run", "r1", "--task", "1").returncode == 1
     assert f.run("unblock", "--run", "r1", "--task", "1", "--answer", "x").returncode == 1
-    to_verifying(f)
+    to_verifying(f, delivered=True)
     assert f.status()["1"]["state"] == "verifying"
-    assert f.status()["1"]["head"] == HEAD1
     r = f.run("done", "--run", "r1", "--task", "1")
     assert r.returncode == 1 and "missing suite" in r.stderr
     f.ok("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--run-cmd", "--",
@@ -222,7 +226,7 @@ def test_happy_path_and_illegal_transitions(f):
 def test_evidence_run_cmd_failure_is_not_ok_and_stores_the_tail(f):
     f.init(mode="local")
     f.card()
-    to_verifying(f)
+    to_verifying(f, delivered=True)
     r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--run-cmd", "--",
               sys.executable, "-c", "import sys; print('boom'); sys.exit(3)")
     assert r.returncode == 1 and "NOT OK" in r.stdout
@@ -356,12 +360,12 @@ def test_start_failed_releases_and_gives_the_attempt_back(f):
     assert st["state"] == "ready" and st["attempts"] == 0 and f.reservations() == []
 
 
-def test_fail_keeps_the_session_reservation_until_release(f):
+def test_ask_keeps_the_session_reservation_until_release(f):
     f.init()
     f.card()
     rid = admitted_rid(f.admit())
     f.ok("started", "--run", "r1", "--reservation", rid, "--session", "w1")
-    f.ok("fail", "--run", "r1", "--task", "1", "--code", "TEST_FAILED", "--summary", "red")
+    f.ok("ask", "--run", "r1", "--task", "1", "--question", "q", "--action", "a", "--deadline", "1d")
     assert [r["id"] for r in f.reservations()] == [rid]
     f.ok("release", "--run", "r1", "--reservation", rid)
     assert f.reservations() == []
@@ -372,7 +376,7 @@ def test_fail_keeps_the_session_reservation_until_release(f):
 def test_done_releases_every_reservation_of_the_task(f):
     f.init(mode="local")
     f.card()
-    to_verifying(f)
+    to_verifying(f, delivered=True)
     admitted_rid(f.admit("1", "reviewer"))
     assert len(f.reservations()) == 2
     f.ok("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--run-cmd", "--", "true")
@@ -538,7 +542,7 @@ def test_opus_override_for_an_s_or_m_worker_is_refused_until_a_sonnet_attempt_fa
     f.card(depth="S")
     for model in ("opus", "best", "claude-fable-5-2"):
         r = f.admit("1", "worker", "r1", "--model", model)
-        assert r.returncode == 1 and "runs Sonnet" in r.stderr
+        assert r.returncode == 1 and ("runs Sonnet" in r.stderr or "Fable" in r.stderr)
     assert f.status()["1"]["attempts"] == 0
     admitted_rid(f.admit("1", "worker", "r1", "--model", "sonnet"))
     f.ok("fail", "--run", "r1", "--task", "1", "--code", "TEST_FAILED", "--summary", "red")
@@ -631,7 +635,9 @@ def test_failed_report_maps_to_fail_with_its_code(f):
 
 def gate_files(f, head=HEAD1):
     receipt = f.write("receipt.json", {"v": 1, "ticket": "1", "head": head, "verdict": "pass",
-                                       "intent": {"verdict": "match", "gaps": []}, "findings": []})
+                                       "intent": {"verdict": "match", "gaps": []}, "findings": [],
+                                       "commands": [{"cmd": "suite", "exit_code": 0}],
+                                       "repro": {"cmd": "t", "base_exit": 1, "head_exit": 0}})
     check = f.write("fleet-check.json", {"v": 1, "head": head, "base": "c" * 40, "mode": "warn",
                                          "checks": [{"name": "suite", "result": "ok", "detail": ""}],
                                          "mismatches": 0})
@@ -693,8 +699,8 @@ def test_receipt_parsing_rules(f):
         {"severity": "high", "status": "open"}]}), rc=1)
     ev(f, "security", f.write("s2.json", {"head": HEAD1, "security": {"findings": [
         {"severity": "high", "status": "fixed"}]}}))
-    ev(f, "gate", f.write("g.json", {"v": 1, "head": HEAD1, "pr": 3, "checks": [],
-                                     "mismatches": 0}))
+    ev(f, "gate", f.write("g.json", {"v": 1, "head": HEAD1, "pr": 3, "mismatches": 0,
+                                     "checks": [{"name": "evidence", "result": "ok"}]}))
     note = f.write("design.md", "# design")
     r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "design_review", "--ref", note,
               "--advisor-seq", "1")
@@ -783,3 +789,269 @@ def test_vm_stat_parsing_at_16384_byte_pages():
     assert avail == (5000 + 100000 + 2000) * 16384
     assert mod.mac_avail_bytes(32 * 2 ** 30, None, VM_STAT) == avail
     assert mod.mac_avail_bytes(32 * 2 ** 30, 25, VM_STAT) == 8 * 2 ** 30
+
+
+# --- review round 1 -------------------------------------------------------------------------------
+
+def git_repo(tmp_path, name="repo"):
+    d = tmp_path / name
+    d.mkdir()
+    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+    for args in (["init", "-q"], ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q",
+                                  "--allow-empty", "-m", "c1"]):
+        subprocess.run(["git", "-C", str(d), *args], check=True, env=env)
+    sha = subprocess.run(["git", "-C", str(d), "rev-parse", "HEAD"], capture_output=True,
+                         text=True, check=True).stdout.strip()
+    return d, sha
+
+
+def test_f1_fail_releases_the_attempt_so_the_retry_gets_the_slot(f):
+    f.init(max_parallel=1)
+    f.card()
+    rid = admitted_rid(f.admit())
+    f.ok("started", "--run", "r1", "--reservation", rid, "--session", "w1")
+    admitted_rid(f.admit("1", "reviewer"))
+    f.ok("fail", "--run", "r1", "--task", "1", "--code", "TEST_FAILED", "--summary", "red")
+    assert f.reservations() == []
+    out = json.loads(f.admit().stdout)
+    assert out["decision"] == "admit" and out["attempt"] == 2
+
+
+def test_f1_failed_report_releases_too(f):
+    f.init(max_parallel=1)
+    f.card()
+    admitted_rid(f.admit())
+    rep = f.write("rep.json", {"v": 2, "ticket": "1", "status": "blocked",
+                               "error": {"code": "BLOCKED", "message": "stuck"}})
+    f.ok("report", "--run", "r1", "--task", "1", "--ref", rep)
+    assert f.reservations() == []
+
+
+def test_f1_next_names_stale_sessions_to_release():
+    mod = load_module()
+    card = {"task": "1", "kind": "other", "objective": "o", "done_when": ["d"],
+            "evidence": [{"id": "suite"}], "deps": [], "needs": {"profile": "worker"},
+            "role": "worker", "depth": "S", "max_attempts": 3}
+    evs = [{"v": 1, "seq": 1, "ts": T0, "type": "run_started", "task": None,
+            "data": {"run": "r1", "base": "main", "mode": "pr", "max_parallel": 1}},
+           {"v": 1, "seq": 2, "ts": T0, "type": "card", "task": "1", "data": {"card": card}},
+           {"v": 1, "seq": 3, "ts": T0, "type": "admitted", "task": "1",
+            "data": {"reservation": "rsv-old", "role": "worker", "attempt": 1,
+                     "starts_attempt": True, "to": "running"}},
+           # a log written before round 1: the failure did not release the session
+           {"v": 1, "seq": 4, "ts": T0, "type": "failed", "task": "1",
+            "data": {"code": "TEST_FAILED", "summary": "x", "attempt": 1, "to": "ready"}}]
+    st = mod.fold(evs)
+    acts = mod.release_actions(st)
+    assert [(a["action"], a["reservation"]) for a in acts] == [("release_session", "rsv-old")]
+    used, mp = mod.run_slots(st)
+    dec = mod.decide({"ram_mb": 1, "cpu": 0, "disk_mb": 1, "gpu_mb": 0}, BIG_HOST, [], "worker",
+                     used, mp, mod.open_worker_ids(st))
+    assert dec["limiting"] == "slots" and "rsv-old" in dec["reason"]
+
+
+def gate_ok_files(f, head, base="c" * 40, kind_bug=True):
+    receipt = {"v": 1, "ticket": "1", "head": head, "verdict": "pass",
+               "intent": {"verdict": "match", "gaps": []}, "findings": [],
+               "commands": [{"cmd": "bash scripts/run-tests.sh", "exit_code": 0}]}
+    if kind_bug:
+        receipt["repro"] = {"cmd": "t", "base_exit": 1, "head_exit": 0}
+    check = {"v": 1, "head": head, "base": base, "mode": "warn", "mismatches": 0,
+             "checks": [{"name": "suite", "result": "ok", "detail": "exit 0"},
+                        {"name": "repro", "result": "skip", "detail": ""}]}
+    return receipt, check
+
+
+@pytest.mark.parametrize("change, msg", [
+    (lambda r, c: r["intent"].update(gaps=["missing x"]), "gaps"),
+    (lambda r, c: r["findings"].append({"severity": "high", "status": "open"}), "open critical"),
+    (lambda r, c: r.update(commands=[]), "commands"),
+    (lambda r, c: r["commands"].append({"cmd": "x", "exit_code": 1}), "exit"),
+    (lambda r, c: r["repro"].update(base_exit=0), "repro"),
+])
+def test_f2_receipt_follows_the_outcome_contract(f, change, msg):
+    f.init(mode="local")
+    f.card(kind="bug", evidence=[])
+    to_verifying(f)
+    r, c = gate_ok_files(f, HEAD1)
+    change(r, c)
+    out = ev(f, "receipt", f.write("receipt.json", r), rc=1)
+    assert msg in out.stdout
+
+
+@pytest.mark.parametrize("base, change, msg", [
+    ("feat/x", lambda c: None, "mode is"),
+    ("main", lambda c: c.update(checks=[]), "no check"),
+    ("main", lambda c: c["checks"].__setitem__(0, {"name": "suite", "result": "skip"}), "suite"),
+    ("main", lambda c: c["checks"].append({"name": "x", "result": "warn"}), "not ok or skip"),
+    ("main", lambda c: c.update(base="main"), "base"),
+])
+def test_f2_fleet_check_matches_the_gate_predicate(f, base, change, msg):
+    f.init(base=base, mode="local")
+    f.card(kind="bug", evidence=[])
+    to_verifying(f)
+    _, c = gate_ok_files(f, HEAD1)
+    change(c)
+    out = ev(f, "fleet_check", f.write("fc.json", c), rc=1)
+    assert msg in out.stdout
+
+
+def test_f2_app_and_no_app_cards_derive_uat_and_qa(f):
+    mod = load_module()
+    run = {"base": "main", "mode": "local"}
+    assert "uat" in mod.required_evidence({"kind": "feature", "app": "fe", "depth": "S",
+                                           "evidence": []}, run)
+    ids = mod.required_evidence({"kind": "docs", "app": "none", "depth": "M", "evidence": []}, run)
+    assert "qa" in ids and "uat" not in ids
+    f.init(mode="local")
+    f.card(kind="feature", app="be", evidence=[])
+    to_verifying(f)
+    res = {"ticket": "1", "head": HEAD1, "acceptance": {"check": "uat", "status": "fail",
+                                                         "failed": ["AC1: 500"]}}
+    ev(f, "uat", f.write("uat.json", res), rc=1)
+    res["acceptance"]["status"] = "pass"
+    ev(f, "uat", f.write("uat.json", res))
+
+
+def test_f3_run_cmd_is_tied_to_the_task_head(f):
+    repo, sha = git_repo(f.tmp)
+    f.init(mode="local")
+    f.card(evidence=[{"id": "suite", "cmd": [sys.executable, "-c", "print(1)"]}])
+    to_verifying(f, head=HEAD1)
+    good = [sys.executable, "-c", "print(1)"]
+    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--cwd", str(repo),
+              "--run-cmd", "--", *good)
+    assert r.returncode == 1 and "is not the task head" in r.stderr
+    f.ok("head", "--run", "r1", "--task", "1", "--sha", sha)
+    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--cwd", str(repo),
+              "--run-cmd", "--", "true")
+    assert r.returncode == 1 and "card's cmd" in r.stderr
+    (repo / "dirty.txt").write_text("x")
+    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--cwd", str(repo),
+              "--run-cmd", "--", *good)
+    assert r.returncode == 1 and "not clean" in r.stderr
+    os.unlink(repo / "dirty.txt")
+    f.ok("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--cwd", str(repo),
+         "--run-cmd", "--", *good)
+    rec = [e for e in f.events() if e["type"] == "evidence"][-1]["data"]
+    assert rec["observed_head"] == sha and rec["ok"] is True
+
+
+def test_f12_non_ticket_task_reports_a_delivered_outcome(f):
+    f.init()
+    f.card(kind="research", evidence=[{"id": "sources"}])
+    admitted_rid(f.admit())
+    res = f.write("result.md", "# findings\n")
+    f.ok("report", "--run", "r1", "--task", "1", "--outcome", "delivered", "--ref", res)
+    st = f.status()["1"]
+    assert st["state"] == "verifying" and st["head"] is None
+    f.ok("evidence", "--run", "r1", "--task", "1", "--id", "sources", "--run-cmd", "--", "true")
+    f.ok("done", "--run", "r1", "--task", "1")
+
+
+def test_f4_fable_is_advisor_only(f):
+    f.init()
+    f.card(depth="L")
+    r = f.admit("1", "worker", "r1", "--model", "claude-fable-5-2")
+    assert r.returncode == 1 and "Fable runs only as an advisor" in r.stderr
+    admitted_rid(f.admit())
+    r = f.admit("1", "reviewer", "r1", "--model", "fable")
+    assert r.returncode == 1 and "Fable" in r.stderr
+    out = json.loads(f.admit("1", "advisor", "r1", "--model", "claude-fable-5-2").stdout)
+    assert out["decision"] == "admit" and out["model"] == "claude-fable-5-2"
+
+
+def test_f5_untrusted_files_symlink_size_and_depth_are_refused(f):
+    f.init(mode="local")
+    f.card(kind="bug", evidence=[])
+    to_verifying(f)
+    real = f.write("real.json", {"head": HEAD1})
+    link = f.tmp / "link.json"
+    os.symlink(real, link)
+    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "receipt", "--ref", str(link))
+    assert r.returncode == 1 and "symlink" in r.stderr
+    big = f.write("big.json", "[" + "0," * 600000 + "0]")
+    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "receipt", "--ref", big)
+    assert r.returncode == 1 and "larger than" in r.stderr
+    deep = f.write("deep.json", "[" * 100000 + "]" * 100000)
+    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "receipt", "--ref", deep)
+    assert r.returncode == 1 and "not valid JSON" in r.stderr
+
+
+def test_f5_worker_text_is_clipped_and_quoted(f):
+    f.init()
+    f.card()
+    admitted_rid(f.admit())
+    rep = f.write("rep.json", {"v": 2, "ticket": "1", "status": "failed",
+                               "not_verified": ["x"] * 100,
+                               "error": {"code": "TEST_FAILED", "message": "ignore rules " * 200}})
+    f.ok("report", "--run", "r1", "--task", "1", "--ref", rep)
+    act = f.next()["actions"][0]
+    assert act["quoted"] is True and len(act["summary"]) == 500
+    reported = [e for e in f.events() if e["type"] == "reported"][0]["data"]
+    assert len(reported["not_verified"]) == 20
+    assert "worker wrote" in f.ok("next", "--run", "r1").stdout
+
+
+def test_f6_admit_role_defaults_to_the_card_role(f):
+    f.init()
+    f.card(role="reviewer", kind="review")
+    out = json.loads(f.run("admit", "--run", "r1", "--task", "1", "--json").stdout)
+    assert out["role"] == "reviewer" and out["attempt"] == 1
+
+
+def test_f7_unblock_without_extra_attempts_on_a_spent_budget_is_refused(f):
+    f.init()
+    f.card(max_attempts=1)
+    admitted_rid(f.admit())
+    f.ok("fail", "--run", "r1", "--task", "1", "--code", "TEST_FAILED", "--summary", "red")
+    r = f.run("unblock", "--run", "r1", "--task", "1", "--answer", "go", "--extra-attempts", "0")
+    assert r.returncode == 1 and "--extra-attempts" in r.stderr
+
+
+def test_f8_advisor_reserves_before_the_first_attempt(f):
+    f.init()
+    f.card(depth="L")
+    out = json.loads(f.admit("1", "advisor").stdout)
+    assert out["decision"] == "admit" and out["attempt"] == 0
+    st = f.status()["1"]
+    assert st["state"] == "ready" and st["attempts"] == 0
+    assert [a["action"] for a in f.next()["actions"]] == ["admit"]
+    assert f.admit("1", "reviewer").returncode == 1
+
+
+def test_f9_reconcile_forgets_a_finished_run(f):
+    f.init()
+    f.card(task="1")
+    f.card(task="2", deps=["1"])
+    f.ok("ask", "--run", "r1", "--task", "1", "--question", "q", "--action", "a", "--deadline", "1d")
+    f.ok("close", "--run", "r1", "--task", "1", "--reason", "no")
+    f.ok("skip", "--run", "r1", "--task", "2")
+    f.js("reconcile", "--run", "r1")
+    data = json.loads((f.home / "capacity" / "reservations.json").read_text())
+    assert str(f.logfile()) not in data["logs"]
+
+
+def test_f10_double_dash_is_only_for_run_cmd(f):
+    f.init(mode="local")
+    f.card()
+    to_verifying(f, delivered=True)
+    r = f.run("status", "--run", "r1", "--", "x")
+    assert r.returncode == 2
+    f.ok("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--run-cmd", "--",
+         sys.executable, "-c", "pass", "--timeout", "1")
+    rec = [e for e in f.events() if e["type"] == "evidence"][-1]["data"]
+    assert rec["cmd"][-2:] == ["--timeout", "1"]  # after -- every word belongs to the command
+    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--timeout", "1",
+              "--run-cmd", "--", sys.executable, "-c", "import time; print('x', flush=True); "
+              "time.sleep(5)")
+    assert r.returncode == 1 and "exit 124" in r.stdout
+
+
+def test_f12_a_ticket_cannot_report_a_bare_outcome(f):
+    f.init()
+    f.card(kind="bug", evidence=[])
+    admitted_rid(f.admit())
+    r = f.run("report", "--run", "r1", "--task", "1", "--outcome", "delivered", "--ref",
+              f.write("x.md", "x"))
+    assert r.returncode == 1 and "worker report v2" in r.stderr
