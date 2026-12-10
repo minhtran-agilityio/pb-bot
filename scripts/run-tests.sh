@@ -90,9 +90,8 @@ echo "== L1: STE linter self-test and prose baseline =="
 # The self-test can fail the suite. The baseline check reports only and always exits 0.
 if command -v python3 >/dev/null 2>&1; then
   python3 plugins/pd-bot/skills/pd-asd-ste100/scripts/ste-lint.py --selftest || fail "ste-lint.py --selftest"
-  python3 scripts/check_ste_baseline.py
 else
-  skip_python "ste-lint and STE baseline" "no python3"
+  skip_python "ste-lint selftest" "no python3"
 fi
 
 # Build the shared pytest venv once, before anything runs concurrently: on a fresh machine

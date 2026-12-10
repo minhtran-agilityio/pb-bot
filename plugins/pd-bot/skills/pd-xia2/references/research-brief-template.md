@@ -9,16 +9,11 @@ Written <YYYY-MM-DD>. Pins: <repo short sha the claims were checked against>
 Recommendation (reuse / adapt upstream / built-in / build new), why, and the next step.
 
 ## What exists here
-Local code, tests and config the change can reuse or must respect. Cite file:line.
+Code, tests and config the change can reuse or must respect, with file:line.
 
 ## External sources
-Only when the change has an external surface (it adds or upgrades a dependency, integrates an external
-system, or relies on a version-specific API): official docs (with version) and upstream links.
-Omit this section otherwise.
+Only for an external surface: versioned official docs and upstream links.
 
-## Options and risks
-The alternatives considered, why each lost, and what could go wrong.
-
-## Open questions
-Anything that would change the recommendation.
+## Options, risks and open questions
+What else was considered and why it lost; what could go wrong; what would change the answer.
 ```

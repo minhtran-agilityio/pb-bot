@@ -11,7 +11,7 @@ date: 2026-11-20
 
 ## Context
 
-The role can be suggested (context text) or enforced (a hook or a permission rule that limits tools for that session). The `pd-bot:pd-orchestrate` skill has the orchestrator write its ledger, create ticket branches, start in-process agents, run the evidence check, push and open pull requests, so a rule such as no Write and no Bash would break it. `plugins/pd-bot/hooks/pr-opened.sh` tells the main session to run /code-review after `gh pr create`, which contradicts the fleet rule that the orchestrator does not review alone.
+The role can be suggested (context text) or enforced (a hook or a permission rule that limits tools for that session). The `pd-bot:pd-orchestrate` skill has the orchestrator write its ledger, create ticket branches, start in-process agents, run the evidence check, push and open pull requests, so a rule such as no Write and no Bash would break it. `plugins/pd-bot/hooks/pr-opened.sh` tells the main session to run /code-review after `gh pr create`, which contradicts the fleet rule that the orchestrator does not review alone. (historical)
 
 ## Options
 

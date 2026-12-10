@@ -125,8 +125,7 @@ def test_not_a_git_checkout_is_named(tmp_path):
 
 def test_bedrock_and_vertex_model_ids_are_accepted(checkout):
     for m in ("us.anthropic.claude-opus-5-5-v1:0", "claude-opus-5-5@20261101"):
-        r = run("--checkout", str(checkout), "--role", "worker", "--model", m, "--mode", "auto",
-                "--depth", "L")
+        r = run("--checkout", str(checkout), "--role", "worker", "--model", m, "--mode", "auto")
         assert r.returncode == 0, r.stderr
 
 
@@ -213,13 +212,11 @@ def test_refuses_a_non_object_env(checkout):
     ["--show", "--ticket="],
     ["--show", "--run="],
     ["--show", "--model="],
-    ["--show", "--depth", "L"],
-    ["--show", "--escalated"],
     ["--show", "--effort", "high"],
     ["--restore", "--effort", "high"],
     ["--role", "worker", "--model", "m", "--mode", "auto", "--effort", "max"],
     ["--restore", "--keep-connectors"],
-    ["--role", "worker", "--model", "m", "--mode", "auto", "--depth", "XL"],
+    ["--role", "worker", "--model", "m", "--mode", "auto", "--depth", "L"],
 ])
 def test_usage_errors_exit_2(checkout, args):
     assert run("--checkout", str(checkout), *args).returncode == 2
@@ -312,28 +309,12 @@ def test_show_exits_0_and_reports_invalid_when_the_restore_state_path_is_a_direc
     assert r.stdout.splitlines()[-1] == "restore state: present (invalid)"
 
 
-@pytest.mark.parametrize("model", ["claude-opus-5-5", "claude-fable-5-2", "opus", "best", "default",
-                                   "opusplan", "us.anthropic.claude-opus-5-5-v1:0"])
-def test_a_worker_on_opus_or_fable_is_refused_below_depth_l(checkout, model):
-    for extra in ([], ["--depth", "S"], ["--depth", "M"]):
-        r = run("--checkout", str(checkout), "--role", "worker", "--model", model, "--mode", "auto", *extra)
-        assert r.returncode == 1 and "worker runs Sonnet" in r.stderr, (extra, r.stderr)
-    assert not settings(checkout).exists() and not state(checkout).exists()
-
-
-@pytest.mark.parametrize("extra", [["--depth", "L"], ["--escalated"], ["--depth", "M", "--escalated"]])
-def test_a_worker_on_opus_is_allowed_at_depth_l_or_escalated(checkout, extra):
-    r = run("--checkout", str(checkout), "--role", "worker", "--model", "claude-opus-5-5",
-            "--mode", "auto", *extra)
+@pytest.mark.parametrize("role, model", [("worker", "claude-opus-5-5"), ("worker", "claude-fable-5-2"),
+                                         ("worker", "sonnet"), ("reviewer", "claude-opus-5-5")])
+def test_any_model_is_written_for_any_role(checkout, role, model):
+    """The orchestrator picks the model by judgment; the script does not second-guess it."""
+    r = run("--checkout", str(checkout), "--role", role, "--model", model, "--mode", "auto")
     assert r.returncode == 0, r.stderr
-
-
-def test_other_roles_and_sonnet_workers_are_not_guarded(checkout):
-    for role, model in (("reviewer", "claude-opus-5-5"), ("advisor", "claude-fable-5-2"),
-                        ("worker", "claude-sonnet-5-5"), ("worker", "sonnet"), ("worker", "haiku"),
-                        ("worker", "us.anthropic.claude-sonnet-5-5-v1:0")):
-        r = run("--checkout", str(checkout), "--role", role, "--model", model, "--mode", "auto")
-        assert r.returncode == 0, r.stderr
 
 
 def test_keep_connectors_writes_no_connector_trim_and_no_compact_window(checkout):

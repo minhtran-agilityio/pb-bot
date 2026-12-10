@@ -6,18 +6,16 @@
           {
             "type": "command",
             "command": "bash",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/session-rules.sh"]
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/session-rules.sh"
+            ]
           },
           {
             "type": "command",
             "command": "bash",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/session-role.sh"],
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "bash",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/stop-evidence-baseline.sh"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/session-role.sh"
+            ],
             "timeout": 10
           }
         ]
@@ -28,21 +26,11 @@
           {
             "type": "command",
             "command": "bash",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/clean-worktrees.sh", "SessionStart"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/clean-worktrees.sh",
+              "SessionStart"
+            ],
             "timeout": 30
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/stop-evidence.sh"],
-            "timeout": 120,
-            "statusMessage": "Checking for command output…"
           }
         ]
       }
@@ -54,15 +42,19 @@
           {
             "type": "command",
             "command": "bash",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/secrets-scan.sh"],
-            "statusMessage": "Secrets scan (staged changes)…"
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/secrets-scan.sh"
+            ],
+            "statusMessage": "Secrets scan (staged changes)\u2026"
           },
           {
             "type": "command",
             "command": "bash",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/merge-guard.sh"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/merge-guard.sh"
+            ],
             "timeout": 30,
-            "statusMessage": "Merge guard (asks the owner unless the base is feat/*)…"
+            "statusMessage": "Merge guard (asks the owner unless the base is feat/*)\u2026"
           }
         ]
       },
@@ -72,9 +64,11 @@
           {
             "type": "command",
             "command": "bash",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/merge-guard.sh"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/merge-guard.sh"
+            ],
             "timeout": 30,
-            "statusMessage": "Merge guard (an MCP merge asks the owner)…"
+            "statusMessage": "Merge guard (an MCP merge asks the owner)\u2026"
           }
         ]
       }
@@ -86,13 +80,10 @@
           {
             "type": "command",
             "command": "bash",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/pr-opened.sh"],
-            "timeout": 15
-          },
-          {
-            "type": "command",
-            "command": "bash",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/clean-worktrees.sh", "PostToolUse"]
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/clean-worktrees.sh",
+              "PostToolUse"
+            ]
           }
         ]
       }

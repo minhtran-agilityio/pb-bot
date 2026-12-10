@@ -1,7 +1,7 @@
 ---
 ticket: none
 stage: decision
-status: accepted
+status: superseded
 confidence: medium
 decided_by: owner
 date: 2026-12-09
@@ -9,13 +9,15 @@ date: 2026-12-09
 
 # 0007. The fleet run log is an append-only event log with capacity admission
 
+Superseded by ADR 0008 (`docs/adr/0008-the-flow-gives-the-model-goals-and-criteria-not-policing-scripts.md`).
+
 ## Context
 
 The orchestrator kept its memory in a free-form ledger file (`ledger.json`) that it rewrote at every state change and copied to the git directory with `ledger-backup.py`. The model had to remember the schema, the next step and every limit. Nothing checked a transition (a ticket could be `done` without evidence), nothing checked that the host had room for another Claude Code session, and a crash between a write and its backup lost the last change. Competitor research before the design (other agent runners) showed a common pattern: durable state outside the model, a typed hand-off, a retry budget, and a dead letter at the end.
 
 ## Decision
 
-`plugins/pd-bot/scripts/fleet-run.py` (stdlib only, Python 3.9) is the orchestrator's memory.
+`plugins/pd-bot/scripts/fleet-run.py` (stdlib only, Python 3.9) is the orchestrator's memory. (historical)
 
 - One append-only JSONL run log per run, in `<git dir>/pd-bot/runs/<run>/runlog.jsonl`. No event is rewritten. State is a fold of the events. Each command folds, checks the transition and appends under one lock.
 - One hand-off card per task (`objective`, `done_when`, `evidence`, `deps`, `max_attempts`). The script derives the required evidence from the outcome contract, and `done` is refused until every id is ok for the current head.

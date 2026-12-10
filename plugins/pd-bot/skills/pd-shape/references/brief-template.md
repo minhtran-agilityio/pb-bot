@@ -1,8 +1,7 @@
 # Brief template
 
-One brief per feature, in `specs/<slug>/brief.md`. It is local scratch: `pd-tickets` copies what
-each ticket needs into the ticket, so a worker on a clean clone never needs this file. Keep each
-section short. Drop a section that has nothing to say, except `Out of scope`.
+`specs/<slug>/brief.md`, local scratch: `pd-tickets` copies what each ticket needs into the ticket.
+Keep sections short; drop an empty one, except `Out of scope`.
 
 ```markdown
 # <feature name>
@@ -10,7 +9,7 @@ section short. Drop a section that has nothing to say, except `Out of scope`.
 Source: <prototype path, issue or "owner text"> · Date: <YYYY-MM-DD>
 
 ## Goal
-<who uses it, which problem it solves, what success looks like, in 1-3 sentences>
+<who uses it, which problem it solves, what success looks like>
 
 ## Scope
 - <each thing this version does, as visible behavior>
@@ -18,20 +17,13 @@ Source: <prototype path, issue or "owner text"> · Date: <YYYY-MM-DD>
 ## Out of scope
 - <each thing this version does not do>
 
-## Rules
-- <business rules, limits, calculations>
-
-## Edge cases and errors
+## Rules, edge cases, data and permissions
+- <business rule, limit or calculation>
 - <case> -> <expected behavior>
-
-## Data and permissions
 - <what is stored, where it comes from, who can see or change it>
 
-## Non-functional
-- <speed, security, supported devices>
-
-## Priority
-1. <what comes first>
+## Non-functional and priority
+- <speed, security, devices; what comes first>
 
 ## Decisions
 - <decision> -- why: <reason>. Owner first answer: <text | none>.

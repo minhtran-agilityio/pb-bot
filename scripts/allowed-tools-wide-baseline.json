@@ -37,21 +37,9 @@
     "Glob",
     "Bash"
   ],
-  "pd-implement": [
-    "Read",
-    "Write",
-    "Grep",
-    "Glob",
-    "Bash"
-  ],
   "pd-intake": [
     "Read",
     "Write",
-    "Grep",
-    "Glob"
-  ],
-  "pd-intent-review": [
-    "Read",
     "Grep",
     "Glob"
   ],
@@ -63,7 +51,6 @@
     "Glob",
     "Bash(podbay-dev *)",
     "Bash(podbay *)",
-    "Bash(tmux send-keys *)",
     "Bash(git *)",
     "Bash(gh issue *)",
     "Bash(gh pr *)"

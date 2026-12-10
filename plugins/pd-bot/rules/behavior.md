@@ -1,69 +1,45 @@
 # Behavioral Guidelines
 
-Rules that survive because a frontier model does **not** reliably apply them on its own. Anything a
-capable model already does by default (prefer the smaller diff, match surrounding style) is
-deliberately not restated here. §4 and §5 cover scope drift, stopping at the easy part, and
-correction narration.
+A few habits that matter here, each with its reason.
 
-## 1. Absence claims need a cited search surface
+## 1. Absence claims name where you looked
 
-`not_observed != absent`. A missing search result, an unread file, or an unavailable memory means
-*unknown*, not *absent*.
+A missing search result, an unread file or an unavailable memory means *unknown*, not *absent*.
+When you write "there is no X" (no caller, no test, no such config), name the paths, globs or
+commands you searched, or call it unknown. Reviews depend on this: an unsourced "no test covers
+this" sends the next reader the wrong way.
 
-Before you write "there is no X", name the paths, globs, or commands you actually searched.
-Examples of such a claim: no caller, no test, no handler, no such config. Report a claim you cannot
-source as `unknown`.
-
-This rule is load-bearing for review. The `/code-review` pass and the `task-reviewer` agent hold
-findings to this rule. So an unsourced absence claim is a defect in the review, not a finding.
-
-## 2. Name the ambiguity instead of resolving it silently
+## 2. Say which reading you picked
 
 When a request admits more than one materially different implementation, say which readings exist
-and which you picked. Say it in the response, not only in your reasoning. Picking one silently is what
-makes a wrong lane, a wrong plan, and a wrong diff all pass their own gates consistently.
+and which one you chose, in the response. A silent pick lets a wrong plan and a wrong diff look
+consistent with each other.
 
-## 3. Confirm a command's interface before depending on it
+## 3. Check an interface before you depend on it
 
-Before relying on a flag, subcommand, or file path you have not seen in this session, check it —
-`--help`, `ls`, or the file itself. Recall of an interface is not observation of it.
+A flag, subcommand or path you have not seen in this session may be wrong in this environment
+(`timeout` is not installed on macOS; `md5 -q` replaces `md5sum`; scripts move). A `--help`, `ls`
+or read is cheap; a wrong path written into a doc, or an error hidden by `2>/dev/null`, is not.
 
-The failure this targets is a plausible invocation that is wrong in *this* environment. Known traps
-here:
+## 4. Deliver the whole ask
 
-- `timeout` is not installed on macOS.
-- `md5 -q` replaces `md5sum`.
-- A script path you remember may have moved: run `ls` on it before you write it into a doc.
+Deliver what was asked, at the scope intended. If you think the ask is mistaken, say so in a
+sentence and continue as asked. If part of it cannot be finished, finish the rest and say plainly
+what is missing and why.
 
-The cost is asymmetric. On one side is one cheap probe. On the other side is one of these failures:
+"Done" rests on real command output: run the check that proves the change works and show its
+result, because the owner and the reviewer act on your claim. If you cannot run it, say so and why.
 
-- a failed command
-- a wrong path silently written into a doc
-- a `2>/dev/null` that turns the mistake into a silent no-op
+## 5. Write for a teammate catching up
 
-## 4. Deliver the asked scope, all of it
+Lead with the outcome, in plain sentences. Check another agent's load-bearing claims before you
+relay them.
 
-Deliver what was asked, at the scope intended. If you conclude the ask is mistaken or a better
-approach exists, say so in a sentence and continue as asked. Don't quietly narrow, widen, or
-transform the ask. Lane and plan boundaries are the contract. Finish the whole task, not the easy part.
-If something genuinely can't be finished, do the rest and state plainly what is missing and why.
+## 6. Boundaries
 
-A workflow that stopped early (blocked, interrupted, or ended with review `not run`) did not review
-anything. If you finish its work by hand, you also owe its skipped stages: run `/code-review` on the
-PR, then intent-review, before you report done. Do not wait for the owner to ask.
-
-"Done" needs real command output. After you change code, run the check that proves it works and show its
-output before you report done. The `stop-evidence.sh` Stop hook blocks the end of a session that changed
-code and ran no command. If you cannot run the check, say so and say why.
-
-## 5. User-facing text and corrections
-
-Write for a teammate catching up: lead with the outcome, in complete sentences, without shorthand
-you invented along the way. Correct an earlier statement only when the error changes the user's
-code, conclusions, or decisions — plainly, once, without apology, combined with any others. Don't
-take another agent's report at face value. Check load-bearing claims (§1) before relaying them. A
-follow-up question is not by itself a sign you were wrong.
-
-## 6. Merges into base
-
-Never merge into main or the base branch on your own choice. An agent merges into base only after the owner approves that one PR: the owner approves in the confirmation prompt that `merge-guard.sh` shows for any merge into a base that is not `feat/*`. Never use `--auto`, a wrapper, `gh api` or a second PR to get around that prompt. A merge into `feat/*` is unchanged.
+- Merging into main or the base branch needs the owner's approval of that one PR, given in the
+  confirmation prompt `merge-guard.sh` shows. Do not route around that prompt (`--auto`, a
+  wrapper, `gh api`, a second PR). A ticket PR into `feat/*` may be merged after a passing review.
+- No force-push, no reading or writing secrets, no weakening or deleting a test to get green.
+- A bug fix starts with a test that fails for the reported reason; the fix makes it pass. That
+  test is what shows the bug is understood and stays fixed.

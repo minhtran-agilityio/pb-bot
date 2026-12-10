@@ -7,7 +7,7 @@
 #         in the main workspace (src) and "<project>/<repo>@NN" in a parallel workspace (src-NN).
 #         These options are not documented by Pod Bay: when they are missing, the hook is silent.
 # Order   1. Only an interactive session (CLAUDE_CODE_ENTRYPOINT=cli): a nested `claude -p` (the
-#            stop-evidence judge is one) inherits TMUX_PANE and PD_BOT_ROLE and must not get the role.
+#            pd-bot ran none of its own) inherits TMUX_PANE and PD_BOT_ROLE and must not get the role.
 #         2. PD_BOT_ROLE: "orchestrator" gives the role, any other value gives none. It wins over
 #            the project config by design, so set it for one session (PD_BOT_ROLE=... claude),
 #            never in a shell profile.
@@ -16,7 +16,7 @@
 #         4. @tn_context has no @NN suffix.
 #         5. <project>/.claude/pd-bot.json does not say {"orchestrator": "off"}.
 # Output  The SessionStart JSON envelope with hooks/orchestrator-role.md as additionalContext.
-#         With --role: the word "orchestrator" or nothing (pr-opened.sh asks this way).
+#         With --role: the word "orchestrator" or nothing.
 # Fails open: any doubt or error prints nothing and exits 0. No jq, no timeout.
 MODE="${1:-}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -33,7 +33,6 @@ canon() { (cd "$1" 2>/dev/null && pwd -P) || printf '%s' "${1%/}"; }
 # is_orchestrator: exit 0 when this session has the role. Sets CONTEXT when tmux gave a plain one.
 is_orchestrator() {
   [ "${CLAUDE_CODE_ENTRYPOINT:-}" = "cli" ] || return 1
-  [ -z "${STOP_EVIDENCE_GUARD:-}" ] || return 1
   if [ -n "${PD_BOT_ROLE:-}" ]; then
     [ "$PD_BOT_ROLE" = "orchestrator" ]; return
   fi

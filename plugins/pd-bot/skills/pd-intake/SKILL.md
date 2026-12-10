@@ -1,48 +1,36 @@
 ---
 name: pd-intake
-description: "Readiness gate for one ticket (issue number, issue URL or free text). Judges READY, CONFIRM, GRILL or BLOCKED and picks a depth of S, M or L before any research, planning or edit. Use before starting work on a ticket."
+description: "Readiness check for one ticket (issue number, issue URL or free text): READY, CONFIRM, GRILL or BLOCKED, and a size of S, M or L. Use before starting work on a ticket."
 allowed-tools: Read, Write, Grep, Glob, AskUserQuestion, Bash(gh issue view *), Bash(ls *), Bash(test -n *)
 ---
 
-# Intake — is this ticket ready?
+# Intake: is this ticket ready?
 
-Judge one ticket and return a verdict. Write only `specs/<slug>/intent.md`; do not plan or implement.
-
-## Steps
-
-1. Read the ticket. For an issue number or URL run `gh issue view <n> --comments`. For free text,
-   use the text. Quote the owner's request verbatim in an intent line.
-2. Look up facts yourself (code, docs, issue state, dependencies). Never ask the owner for a fact.
-3. Judge the verdict, then the depth.
-4. Write `specs/<slug>/intent.md` (local scratch) from
-   `${CLAUDE_PLUGIN_ROOT}/templates/specs/intent.md`; it names the slug rule.
+Goal: whoever works the ticket can start without guessing what the owner wants, and can tell when
+it is done. Read the ticket (`gh issue view <n> --comments`, or the free text), look up facts
+yourself in the code and docs (the owner answers decisions, not facts), and write
+`specs/<slug>/intent.md` from `${CLAUDE_PLUGIN_ROOT}/templates/specs/intent.md` with the owner's
+request quoted verbatim. Do not plan or implement.
 
 ## Verdict
 
-- **READY**: the goal fits one sentence; each acceptance criterion is checkable by a command or
-  visible behavior; scope and out-of-scope are stated; dependencies are done or in the batch; no
-  decision is left that belongs to a human; a `Verify:` row exists (a line starting `Verify:`
-  anywhere in the ticket body or in a Confirmed decisions comment; no format check).
-- **CONFIRM**: 1-3 small decisions remain. Write each as a question with a recommended answer,
-  worded so that "yes" accepts it. A missing `Verify:` row is one of them: draft the row as the
-  recommended answer. The accepted row goes into the Confirmed decisions comment.
-  If the row logs in, check its login variables first: `references/verify-login.md`.
-- **GRILL**: the ticket is important or its design tree is deep: auth or security, data migration
-  or deletion, a public contract, quota or money, an irreversible action, cross-module
-  architecture, or the label `grill`. Hand off: run `pd-bot:pd-shape`.
-- **BLOCKED**: the ticket is too large (propose a split) or a dependency is missing (name it).
+- **READY**: the goal fits one sentence; each acceptance criterion can be checked by a command or
+  visible behavior; scope is clear; dependencies are done; no decision is left for a human; and
+  a `Verify:` row exists (a line starting `Verify:` in the body or a Confirmed decisions comment).
+- **CONFIRM**: one to three small decisions remain. Ask each with a recommended answer that "yes"
+  accepts. A missing `Verify:` row is one of them: draft the row as the recommended answer. The
+  accepted row goes into the Confirmed decisions comment. If the row logs in, check the login
+  variables first: `references/verify-login.md`.
+- **GRILL**: the ticket is important or its decisions run deep (auth or security, data migration
+  or deletion, a public contract, money, an irreversible action, cross-module design, or the label
+  `grill`): `pd-bot:pd-shape` with the owner.
+- **BLOCKED**: too large (propose a split) or a dependency is missing (name it).
 
-## Depth
-
-- **S**: `pd-bot:pd-writing-plans` (one or two steps), then `pd-bot:pd-implement`.
-- **M**: `pd-bot:pd-shape` (design), then the same.
-- **L**: `pd-bot:pd-shape`, `pd-bot:pd-xia2` research, then the same.
-
-A bug fix goes to `pd-bot:pd-diagnosing-bugs` first: Read `${CLAUDE_PLUGIN_ROOT}/skills/pd-diagnosing-bugs/SKILL.md` (it blocks the Skill tool).
+Size (**S** small and local, **M** several parts or a design choice, **L** cross-cutting or risky)
+is a hint for effort and model choice. A bug fix goes through
+`${CLAUDE_PLUGIN_ROOT}/skills/pd-diagnosing-bugs/SKILL.md` (Read it; it blocks the Skill tool).
 
 ## Output
-
-Return this block to the caller:
 
 ```text
 Intent: "<the owner's request, verbatim>"
@@ -54,25 +42,10 @@ Questions: <numbered, each with a recommended answer, or none>
 Reason: <one or two sentences>
 ```
 
-Examples (short):
-
-```text
-Ticket has no Verify: row  -> Verdict: CONFIRM
-Questions: 1. Add "Verify: bash tests/scripts/x.test.sh exits 0"? Recommended: yes.
-Ticket has "Verify: bash scripts/run-tests.sh" -> Verdict: READY
-```
-
 ## Auto mode
 
-- The caller names the mode in the prompt: `Mode: interactive` (default) or `Mode: auto`.
-- Interactive: you may ask the owner with AskUserQuestion, one batch at a time, each question with a
-  recommended answer.
-- Auto: never ask the owner. On any ambiguity pick the recommended option and record it in
-  `decisions[]`: `{title, context, options, decision, why, consequences, how_to_reverse,
-  confidence: high|medium|low, needs_review: boolean}`. Do not write ADR or `specs/` files.
-- In auto mode, CONFIRM resolves itself: take each recommended answer and record it as a decision.
-  A drafted `Verify:` row is a decision with `needs_review: true`; append its text to the
-  ticket's confirmed text.
-- Set `needs_advisor: true` with `advisor_question` when you are BLOCKED, have low confidence, or a
-  decision affects other tickets or a public contract. The calling script runs the advisor. Do
-  not spawn agents (`docs/adr/0001-workflow-capabilities.md`).
+With `Mode: auto` the caller cannot answer questions. Take each recommended answer and return it
+in `decisions[]` (`{title, context, options, decision, why, consequences, how_to_reverse,
+confidence, needs_review}`). A drafted `Verify:` row is a decision with `needs_review: true`;
+append it to the ticket's confirmed text. When you are blocked or unsure, say so with
+`needs_advisor: true` and the question.

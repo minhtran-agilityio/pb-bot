@@ -19,29 +19,29 @@ Skills are Markdown prompt programs you summon with `/pd-bot:skill-name`. The ha
 ## How a change flows
 
 ```
-ticket -> /pd-bot:pd-intake -> verdict + depth -> build -> review -> ship
+ticket -> intake (verdict + size) -> shape when unclear -> build -> one independent review -> PR
 ```
 
-- `/pd-bot:pd-intake` returns a verdict (READY, CONFIRM, GRILL or BLOCKED) and a depth (S, M or L).
-- Depth S runs `writing-plans` (one or two steps), then `implement`. Depth M adds `shape` (design) first. Depth L adds `shape` and `xia2` (research) first.
-- A GRILL ticket runs `shape`, which settles the open decisions with the owner before any plan.
-- A bug fix first runs `diagnosing-bugs`: the root cause is proved before any fix.
-- `/code-review` and `intent-review` check the diff. `finishing-a-development-branch` pushes and opens the PR.
+- `/pd-bot:pd-intake` says whether a ticket is ready (READY, CONFIRM, GRILL or BLOCKED) and how big it is (S, M or L).
+- An unclear or important ticket goes to `shape`, which settles the open decisions with the owner first.
+- A bug fix starts from a failing repro test (`diagnosing-bugs` helps find the root cause).
+- The worker chooses its own method: a plan, research, subagents, or none of these.
+- A different session reviews the finished work once, against the owner's request, and runs the tests itself. Then the PR opens, and a human merges into main.
 
-One principle drives it: **ceremony scales with the size of the change, and human interruption scales with ambiguity.**
+One principle drives it: **give the model the goal, the reasons and the completion criteria, not a procedure.** pd-bot keeps only real boundaries: owner approval for merges into main, a secrets scan, no force-push (ADR 0008).
 
-See [plugins/pd-bot/skills/README.md](plugins/pd-bot/skills/README.md) for every skill and handoff, and the Hooks table in [CLAUDE.md](CLAUDE.md) for what the seven hooks enforce, including `merge-guard.sh`, which lets a plain `gh pr merge <n>` into `feat/*` run and asks the owner about every other merge, a push to main or master, and an MCP merge tool; in a subagent, where nobody can answer, it denies (ADR 0004).
+See [plugins/pd-bot/skills/README.md](plugins/pd-bot/skills/README.md) for every skill, and the Hooks table in [CLAUDE.md](CLAUDE.md) for the hooks. `merge-guard.sh` lets a plain `gh pr merge <n>` into `feat/*` run. It asks the owner about every other merge, a push to main or master, and an MCP merge tool. In a subagent, where nobody can answer, it denies (ADR 0004).
 
 ## Run tickets with a fleet
 
-`/pd-bot:pd-orchestrate <milestone | #n ... | free text> [base=<branch>] [local]` is the only way to run tickets with agents. The main session is the orchestrator: it triages every ticket, asks the owner every open question once, then gives each ticket to its own Pod Bay session. Each session works in its own workspace (a clean clone), so no git worktree is needed.
+`/pd-bot:pd-orchestrate <milestone | #n ... | free text> [base=<branch>] [local]` runs tickets with agents. The main session is the orchestrator. It reads the tickets, asks the owner the open questions once, then gives each ticket to its own Pod Bay session. Each session works in its own workspace (a clean clone), so no git worktree is needed.
 
 | Role | Skill | What it does |
 |---|---|---|
-| Orchestrator | `pd-orchestrate` | Assigns tickets, keeps the run log (`fleet-run.py`: cards, capacity admission), pushes and opens the PRs |
-| Worker | `pd-work` | Builds one ticket and reports with evidence |
-| Reviewer | `pd-review` | A different session: re-runs the tests, judges the diff against the request, runs the acceptance check and `fleet-check.sh` |
-| Advisor | `pd-advise` | A Fable 5.2 session that researches a problem when the orchestrator is stuck |
+| Orchestrator | `pd-orchestrate` | Splits and routes the work, keeps the run notes, watches the machine's capacity, pushes and opens the PRs |
+| Worker | `pd-work` | Builds one ticket by its own method and reports what it ran |
+| Reviewer | `pd-review` | A different session: runs the tests and judges the work against the request |
+| Advisor | `pd-advise` | A strong-model session that researches a problem when the orchestrator is stuck |
 
 For a milestone, the tickets go into one `feat/<slug>` branch, and the owner merges that branch into main. `/pd-bot:pd-tickets` turns a brief into tickets that `pd-orchestrate` can start with no new question.
 
