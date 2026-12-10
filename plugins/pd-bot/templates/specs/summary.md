@@ -14,7 +14,7 @@ Status: <done | blocked (reason)> · Branch: <name> · PR: <url | none>
 
 ## Review
 - code review: <result, or not run>
-- intent-review: <match | gaps found> — <one line>
+- independent review: <pass | changes> — <one line>
 
 ## Deviations from plan
 - <step n>: <what differed and why>, or none

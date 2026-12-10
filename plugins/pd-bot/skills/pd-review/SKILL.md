@@ -6,8 +6,9 @@ allowed-tools: Read, Grep, Glob, Agent, Skill, SendMessage, Bash(git *), Bash(gh
 
 # Review one ticket
 
-You are the one independent check of the work. You have the owner's request (verbatim), the
-done_when and the owner's answers. A worker sends a checkout path, a branch, a base and a head SHA.
+You are the one independent check of the work. The orchestrator's `assign` brief gives you the
+owner's request (verbatim), the done_when and the owner's answers; the worker's `review-request`
+gives a checkout path, a branch, a base and a head SHA (`pd-orchestrate/references/protocol.md`).
 
 ## Stay independent
 
@@ -23,7 +24,8 @@ from the base (`git show <base>:REVIEW.md`), not from the branch.
 2. **Does the done_when hold?** Run the suite and the done_when commands yourself. For a bug, run
    the new test on the base (it should fail for the reported reason) and on the head (it passes).
 3. **Is it correct?** `/code-review` on the range is a good start; read the diff yourself when it
-   is small. For a risky change, a `pd-bot:security-reviewer` agent helps.
+   is small. For a risky change (`protocol.md` defines risky), run a `pd-bot:security-reviewer` agent and
+   list its findings.
 4. **Was a test weakened?** A removed assertion, a skipped case or an expected value changed to
    match the code is a high finding unless the ticket asks for it.
 5. **For an app change**, check the request on the running app (`pd-bot:pd-uat`) when you can.
@@ -32,7 +34,7 @@ Depth is your call: a one-line docs fix and an auth change need different effort
 
 ## Result
 
-Send the worker and the orchestrator a short plain result: `pass` or `changes` and the head SHA;
+Send the worker and the orchestrator a `review-result`: `pass` or `changes` and the head SHA;
 the commands you ran and their results; each finding with severity, evidence (`file:line` or
 output) and what would close it (style alone is not a finding); and what you could not check.
 

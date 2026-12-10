@@ -39,7 +39,7 @@ relay them.
 
 - Merging into main or the base branch needs the owner's approval of that one PR, given in the
   confirmation prompt `merge-guard.sh` shows. Do not route around that prompt (`--auto`, a
-  wrapper, `gh api`, a second PR). A merge into `feat/*` is unchanged.
+  wrapper, `gh api`, a second PR). A ticket PR into `feat/*` may be merged after a passing review.
 - No force-push, no reading or writing secrets, no weakening or deleting a test to get green.
 - A bug fix starts with a test that fails for the reported reason; the fix makes it pass. That
   test is what shows the bug is understood and stays fixed.

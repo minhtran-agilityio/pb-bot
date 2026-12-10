@@ -39,8 +39,7 @@ any order that is not obvious.
 
 The shape is in `protocol.md`. Add the project's full-suite command, the reviewer's session name,
 your own session name and "Follow the `pd-bot:pd-work` skill". A UI change should show before and
-after screenshots (`pd-finishing-a-development-branch/references/ui-evidence.md`). Never send
-a worker anything it must not see, such as hidden acceptance tests.
+after screenshots (`pd-finishing-a-development-branch/references/ui-evidence.md`).
 
 A session that builds Rust keeps `CARGO_TARGET_DIR` unset or inside its workspace; if it sets it
 elsewhere it reports the folder, so clean-up can find it (`podbay.md`, Clean up).
@@ -51,9 +50,11 @@ whatever model you pick.
 
 ## Review
 
-When a worker reports, send `review-request` to a reviewer session in its own workspace
-(`pd-bot:pd-review`): the reviewer checks the head once against `done_when`, runs the tests, and
-answers with a short result, so test output stays out of your context. `changes` goes back to the
+Start the reviewer with the worker: a session in its own workspace (`pd-bot:pd-review`) with an
+`assign` brief that holds the ticket text verbatim, the owner's answers and `done_when`. The worker
+sends that reviewer its `review-request` itself, and the reviewer runs the tests and answers both
+of you, so test output stays out of your context. Before you open the PR, check that the passing
+`review-result` is for the head the worker reported. `changes` goes back to the
 worker as `findings`; a new head needs a new review. You decide a disputed finding with the
 advisor's help, not alone.
 

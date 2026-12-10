@@ -3,7 +3,7 @@ Ticket: #<n> · Depth: S|M|L · Date: <YYYY-MM-DD>
 <!-- Slug (the folder name): the issue number and a short title, for example 412-profile-page; a short kebab name for free text. -->
 
 ## Original request
-<the owner's words, verbatim. Nothing else goes in this section: it is the only part intent-review may read.>
+<the owner's words, verbatim. Nothing else goes in this section: the reviewer judges the work against it.>
 
 ## Goal
 <one sentence>

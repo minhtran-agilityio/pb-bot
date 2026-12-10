@@ -9,7 +9,6 @@ Part of `pd-bot:pd-work`. Options, not steps: use one when it helps.
 | Unknown code or library | `pd-bot:pd-xia2`, or a `pd-bot:researcher` agent for a narrow lookup |
 | More than one sound approach | `pd-bot:pd-shape` in auto mode; the `pd-bot:advisor` agent for a second opinion |
 | Many moving parts | `pd-bot:pd-writing-plans`, then `pd-bot:implementer` agents for independent steps |
-| Acceptance tests already on your branch (`Add acceptance tests for #<n>`) | they are the target; do not edit them. If one is wrong, tell the orchestrator with the evidence |
 | A risky change (auth, secrets, data deletion, public contract) | the `pd-bot:security-reviewer` agent on your diff before review |
 | The same check failed twice after a fix | the `pd-bot:advisor` agent; if still stuck, tell the orchestrator |
 | A choice a reader might not expect | `pd-bot:pd-decision-record` |

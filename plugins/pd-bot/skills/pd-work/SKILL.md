@@ -23,7 +23,7 @@ At the head commit of your branch:
 
 ## Review
 
-Commit, then send the reviewer the checkout path, branch, base and head SHA. Send the request, not
+Commit, then send the reviewer a `review-request` (`pd-orchestrate/references/protocol.md`): the checkout path, branch, base and head SHA. Send the request, not
 an argument for the change: the reviewer judges the diff against the owner's request. For each
 finding, fix it or show evidence that it is wrong, commit, and send the new SHA. After three rounds
 without a pass, tell the orchestrator and let it decide.

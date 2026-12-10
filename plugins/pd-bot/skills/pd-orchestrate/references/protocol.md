@@ -19,7 +19,7 @@ text unless the type says otherwise.
 | `assign` | orchestrator → any | the brief (below) |
 | `question` | any → orchestrator | one question, the options you see, the one you recommend |
 | `answer` | orchestrator → asker | the answer, and whether the owner gave it |
-| `review-request` | worker or orchestrator → reviewer | checkout path, branch, base ref, head SHA, `done_when` |
+| `review-request` | worker → reviewer | checkout path, branch, base ref, head SHA |
 | `review-result` | reviewer → orchestrator and worker | the result (below) |
 | `report` | worker → orchestrator | branch, head SHA, the evidence for each `done_when` item, what nobody verified, decisions made |
 | `findings` | orchestrator → worker | what the review or CI found; the ticket is open again |
@@ -41,14 +41,10 @@ the outcome, not the steps; the session picks its own method.
 
 ## Review result
 
-```json
-{"head": "<sha checked>", "verdict": "pass | changes",
- "done_when": [{"item": "...", "met": true, "evidence": "command and exit code, or file:line"}],
- "findings": [{"severity": "critical | high | medium | low", "title": "...", "evidence": "..."}],
- "not_checked": ["..."]}
-```
-
-A result is valid for its head only. A ticket is risky when it touches login, sessions,
+Plain text: `pass` or `changes` and the head SHA checked; each `done_when` item with the command
+(and its exit code) or `file:line` that shows it; each finding with severity (critical, high,
+medium, low), evidence and what would close it; and what was not checked. A result is valid for
+its head only. A ticket is risky when it touches login, sessions,
 permissions, payments, secrets, personal data, bulk or irreversible deletion, or a path under
 `hooks/`, `scripts/`, `.github/`, `migrations/` or a settings file; the reviewer of a risky ticket
 also runs a security review and lists its findings.
