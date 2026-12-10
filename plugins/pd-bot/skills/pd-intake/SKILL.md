@@ -16,9 +16,13 @@ request quoted verbatim. Do not plan or implement.
 
 - **READY**: the goal fits one sentence; each acceptance criterion can be checked by a command or
   visible behavior; scope is clear; dependencies are done; no decision is left for a human; and
-  a `Verify:` row exists (a line starting `Verify:` in the body or a Confirmed decisions comment).
+  a `Verify:` row exists (a line starting `Verify:` in the body or a Confirmed decisions comment),
+  or the ticket itself states the exact check (a repro with its expected result, or criteria with
+  exact values). Then write that check as the `Verify:` row in `intent.md` and say so in Reason:
+  it restates the owner's words, so it is not a decision to ask about.
 - **CONFIRM**: one to three small decisions remain. Ask each with a recommended answer that "yes"
-  accepts. A missing `Verify:` row is one of them: draft the row as the recommended answer. The
+  accepts. A missing `Verify:` row that the ticket's words do not settle is one of them: draft the row as
+  the recommended answer. The
   accepted row goes into the Confirmed decisions comment. If the row logs in, check the login
   variables first: `references/verify-login.md`.
 - **GRILL**: the ticket is important or its decisions run deep (auth or security, data migration
