@@ -37,8 +37,8 @@ a READY / CONFIRM / GRILL / BLOCKED gate before work; "done" names what was and 
 
 Workflow issues (apps/ is out of scope for the workflow goal):
 - #201: F4 (secrets-scan) and F5 (merge-guard) are fixed in PR #210; F2, F3 and F6 are moot
-  (stop-evidence and the py39 checker are gone). Left: secrets-scan `git -C "$VAR"` fails open,
-  and it has no hooks.json timeout.
+  (stop-evidence and the py39 checker are gone); the run-time directory case is a stated limit of
+  secrets-scan and the hook has a 30 s timeout. Nothing open: close #201 after the merge.
 - #194, #151, #187 and the wiki epic #149 (#140–#148) concern removed or experimental tooling
   (fleet-check, wiki_gen.py): close or rescope them.
 

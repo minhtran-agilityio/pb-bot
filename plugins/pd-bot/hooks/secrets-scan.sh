@@ -10,6 +10,8 @@
 # Limits (ADR 0004: this stops habitual commits, not hostile ones):
 #  - a wrapper is not read: `bash -c '...'`, `find -exec git add`, `git --git-dir=D --work-tree=W commit`,
 #    `GIT_DIR=...`, `pushd`; a `git add` hidden in a wrapper is only seen as text (scanned as add -A);
+#  - a directory named at run time (`git -C "$VAR"`, `cd "$WT"`) cannot be read, so only the
+#    directory where the hook started is scanned;
 #  - the scan reads the repository it names (`-C`, `cd`). It turns off the common routes by which a
 #    repository's own config runs code (hooks, fsmonitor, filters, textconv, diff drivers, lazy fetch),
 #    but a hostile .git/config or .git/hooks is out of scope.

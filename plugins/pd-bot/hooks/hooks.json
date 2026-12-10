@@ -45,7 +45,8 @@
             "args": [
               "${CLAUDE_PLUGIN_ROOT}/hooks/secrets-scan.sh"
             ],
-            "statusMessage": "Secrets scan (staged changes)\u2026"
+            "statusMessage": "Secrets scan (staged changes)\u2026",
+            "timeout": 30
           },
           {
             "type": "command",
