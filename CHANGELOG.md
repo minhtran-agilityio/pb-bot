@@ -9,16 +9,48 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [0.7.0] — 2026-12-10
 
-- Changed: the flow gives the model goals, reasons and completion criteria instead of policing scripts (ADR 0008, after "Unhobbling agent harnesses"). The orchestrator splits and orders the work, picks models and effort by judgment, reads the machine's free capacity with plain shell before it starts a session, keeps its run notes in a plain file in the git directory, and has one independent session review the finished work once. Workers choose their own method. Boosters and fixed step orders are gone from the skills.
-- Removed: `fleet-run.py` (run log CLI, cards, admission, done gate), `fleet-check.sh`, `fleet-gate.sh`, `plan_groups.py`, the `stop-evidence` and `pr-opened` hooks, the worker model guard in `fleet-settings.py` (`--depth`, `--escalated`), the agents `test-runner`, `task-reviewer`, `intent-reviewer`, `qa-writer`, `qa-verifier`, the skills `pd-intent-review` and `pd-implement`, and the STE prose baseline check. ADR 0007 is superseded. Kept as boundaries: `merge-guard.sh`, `secrets-scan.sh`, the deny rules, `clean-worktrees.sh`.
-- Added: `plugins/pd-bot/scripts/fleet-run.py`, the orchestrator's durable state (ADR 0007). An append-only run log in the git directory, one hand-off card per ticket, a done gate that parses the evidence, retries with an attempt plan, `needs_you` with a deadline that ends in `dead_letter`, idempotent side effects (`--key`), and a capacity preflight (RAM, CPU, disk, GPU, run slots) that admits every worker, reviewer, tester and advisor session. `pd-orchestrate` (`SKILL.md`, `protocol.md`, `run.md`, `stuck.md`, `podbay.md`, `milestone.md`) asks `fleet-run.py next` and routes the work instead of writing `specs/fleet/<run>/ledger.json`.
-- Added: `fleet-run.py card amend` fixes a card without losing the task's state and history (`card add` again would start the task over). Free text and `needs` can be rewritten; the gate's inputs only grow (`done_when` items, evidence ids, a `cmd` for an item that has none, deps on a live task without a cycle), and a change that would lower the done gate or the budget is refused. A `fleet-run.py` older than this one ignores `card_amended` events and folds the first card: run a log with one version of the script. `card add` now refuses an evidence item that nothing could ever record (an id the script does not read from a file, without `cmd`); run aisdlc-1 had such a card and could not reach `done`.
-- Removed: `plugins/pd-bot/scripts/ledger-backup.py` and its test. The run log is in the git directory already, so it needs no backup. An old `ledger.json` is no longer read.
-- Audit fixes: secrets-scan, merge-guard, stop-evidence, Python 3.9, clean-worktrees (PR #200)
-- fleet-check: the mirror's origin/main is --base, so the suite's shrink check runs (#172) (PR #205)
-- Fleet run log: append-only state, hand-off cards, capacity preflight (fleet-run.py) (PR #206)
-- fleet-run: card amend keeps a task's history; card add refuses an unrecordable evidence item (PR #207)
-- Simplify the flow: goals and criteria instead of policing scripts (ADR 0008) (PR #208)
+**Main change:** the flow now gives the model goals, reasons and completion criteria instead of procedures and checking scripts (ADR 0008, after Anthropic's "Unhobbling agent harnesses"). Current models check their own work. Structure that polices them adds cost without adding accuracy. pd-bot keeps only the owner's approvals and real boundaries.
+
+### Changed
+
+- **Orchestrator (`pd-orchestrate`).** About a fifth of its old size.
+  - It splits, orders and parallelizes the work itself, and picks each session's model and effort by judgment.
+  - It reads the machine's free memory, disk and CPU with plain shell before it starts a session, and waits rather than overloads the machine.
+  - It keeps the run's state in a plain notes file, `<git dir>/pd-bot/runs/<run>/notes.md`. A new orchestrator resumes by reading it.
+  - A failed task gets a few tries, then the owner gets one specific question.
+- **Worker (`pd-work`).** It owns its ticket and chooses its own method (a plan, research, subagents, or none). It reports in plain text what it ran and what it did not verify.
+- **Reviewer (`pd-review`).** One independent check at the end. It reads the owner's verbatim request and `done_when` from the orchestrator's brief and runs the tests itself. It returns `pass` or `changes` with findings, and runs a security review on a risky change.
+- **Skills.** `pd-intake`, `pd-shape`, `pd-writing-plans` (now optional), `pd-diagnosing-bugs`, `pd-finishing-a-development-branch`, `pd-uat`, `pd-xia2`, `pd-decision-record`, `rules/behavior.md`, `CLAUDE.md` and `README.md` are rewritten as goals with reasons. Capital-letter boosters and fixed step orders are gone.
+- **Model choice.** `fleet-settings.py` writes the model the orchestrator picks. The rule that refused Opus for a worker is gone, and so are `--depth` and `--escalated`.
+- **Spec files.** The files in `specs/<slug>/` are written when they help, not required at every depth.
+- **Fleet check (#172).** In a fleet run, the suite check no longer fails for a false reason (PR #205).
+
+### Removed
+
+- **Scripts:** `fleet-check.sh`, `fleet-gate.sh` and `plan_groups.py`. `ledger-backup.py` too: the orchestrator no longer writes `specs/fleet/<run>/ledger.json`, and an old ledger is not read.
+- **Hooks:** `stop-evidence` (it blocked the end of a session until it saw test output) and `pr-opened` (a review reminder).
+- **Agents:** `test-runner`, `task-reviewer`, `intent-reviewer`, `qa-writer`, `qa-verifier`.
+- **Skills:** `pd-intent-review`, now part of `pd-review`, and `pd-implement`: the worker uses `implementer` agents when it judges they help.
+- **CI:** the STE prose baseline check.
+
+### Kept as boundaries
+
+- `merge-guard.sh`: a merge into main needs the owner's approval of that PR.
+- `secrets-scan.sh` and the `permissions.deny` rules.
+- No force-push, no weakened test, a failing repro test before a bug fix.
+- `clean-worktrees.sh`.
+
+### Fixes
+
+- Audit fixes in secrets-scan, merge-guard, Python 3.9 compatibility and clean-worktrees (PR #200).
+
+### Upgrade notes
+
+- A project that calls `/pd-bot:pd-intent-review` or `/pd-bot:pd-implement`, or names one of the removed agents, must switch: use `pd-review` for an intent check, and the `implementer` agent directly.
+- A fleet run started on an older version cannot be resumed. Start it again; the new orchestrator keeps `notes.md`.
+- During this release cycle, PRs #206 and #207 added a run log CLI (`fleet-run.py`, ADR 0007). PR #208 removed it before the release, so no version shipped it.
+
+PRs: #200, #205, #206, #207, #208.
 
 ## [0.6.3] — 2026-11-27
 
