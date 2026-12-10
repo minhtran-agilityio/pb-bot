@@ -105,6 +105,41 @@ t "git commit -a on a deleted file passes"
 run_hook "$R" $H "$(json_cmd 'git commit -am x')"
 assert_rc 0
 
+# ---- a commit that only deletes a secret or a .env file is not blocked (issue #201 F4) ----
+R=$(new_repo $H)
+stage "$R" src/old.py "$FAKE"
+git -C "$R" commit -q --no-verify -m seed
+git -C "$R" rm -q --cached src/old.py
+t "a commit that only removes a secret line passes"
+run_hook "$R" $H "$(json_cmd 'git commit -m x')"
+assert_rc 0
+R=$(new_repo $H)
+stage "$R" src/old.py "print(1)
+$FAKE"
+git -C "$R" commit -q --no-verify -m seed
+printf 'print(1)\n' > "$R/src/old.py"; git -C "$R" add src/old.py
+t "a commit that edits a secret line out passes"
+run_hook "$R" $H "$(json_cmd 'git commit -m x')"
+assert_rc 0
+R=$(new_repo $H)
+stage "$R" .env.local 'FOO=bar'
+git -C "$R" commit -q --no-verify -m seed
+t "git rm --cached .env.local && git commit passes"
+run_hook "$R" $H "$(json_cmd 'git rm --cached .env.local && git commit -m x')"
+assert_rc 0
+git -C "$R" rm -q --cached .env.local
+t "a staged deletion of .env.local passes"
+run_hook "$R" $H "$(json_cmd 'git commit -m x')"
+assert_rc 0
+R=$(new_repo $H)
+stage "$R" src/ok.py 'print(1)'
+git -C "$R" commit -q --no-verify -m seed
+stage "$R" src/ok.py "print(1)
+$FAKE"
+t "a commit that adds a secret line to an existing file still blocks"
+run_hook "$R" $H "$(json_cmd 'git commit -m x')"
+assert_rc 2
+
 # ---- git -C <dir> and cd <dir> scan the named repo ----
 R=$(base_repo)
 O=$(new_repo)

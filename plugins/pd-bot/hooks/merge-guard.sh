@@ -54,6 +54,7 @@ resolves_to_main() {  # <dir> <push.default> <cur-branch or ""> <remote or ""> <
   done <<<"$cfgr"$'\n'"$(git -C "$d" config --get-all "remote.${remote:-origin}.push" 2>/dev/null)"
   return 1
 }
+bt='`'; dl='$'; q=${q//$bt/$dl$bt}  # a backtick splits a command like `$(`: mark it with `$` so the push before it still sees a run-time word
 cwd=$(field .cwd); moved=""; tomain=0; nl=$'\n'; sep='[;&|()`]'  # one command per line
 while IFS= read -r seg; do
   read -ra tk <<<"$seg"; i=0; n=${#tk[@]}
@@ -96,6 +97,7 @@ while IFS= read -r seg; do
         -o|--push-option|--repo|--receive-pack|--exec) j=$((j+1)) ;;
         --recurse-submodules) case "${tk[j+1]:-}" in check|on-demand|only|no) j=$((j+1)) ;; esac ;;
         -*) ;;
+        *'$'*) ask "The refspec of this git push is built at run time ($a), so it was not read." ;;
         :|*\**) ask "git push $a pushes every matching branch, main included." ;;
         *) is_main "$a" && ask "This command pushes to main or master."
            is_main "${a##*[:/]}" && ask "This command pushes to main or master."
