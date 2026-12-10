@@ -7,6 +7,8 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-10
+
 ### Fixed
 
 - `pd-intake` gives READY, not CONFIRM, to a ticket that states its own exact check (a repro with the expected result). It writes that check as the `Verify:` row. Measured: 8/8 such runs were CONFIRM before, 4/4 READY after; a vague ticket still gets GRILL (2/2).
@@ -27,6 +29,9 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 - Fixed (#202): this repo's deny rules sat in a root `settings.json`, which Claude Code never reads. They now live in `.claude/settings.json`, and a test keeps them in step with `merge-deny.sh`.
 - Fixed (#201): `secrets-scan.sh` no longer blocks a commit that only removes a secret or deletes a `.env` file; `merge-guard.sh` asks when a push refspec is built at run time (`git push origin "$BR"`). `secrets-scan.sh` has a 30 s timeout and names a run-time directory (`git -C "$VAR"`) as a limit.
 - `HANDOFF.md` records the project's state, the comparison with similar tools, and what is left.
+- refactor!: drop Python scripts and non-dev skills (ADR 0009) (PR #210)
+- docs(handoff): open work after #210 (PR #211)
+- fix(intake): READY when the ticket states its own exact check (PR #212)
 
 ## [0.7.0] — 2026-12-10
 
