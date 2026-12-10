@@ -21,8 +21,11 @@ from the base (`git show <base>:REVIEW.md`), not from the branch.
 ## What to find out
 
 1. **Does it do what the owner asked?** What is missing, what drifted, what is extra.
-2. **Does the done_when hold?** Run the suite and the done_when commands yourself. For a bug, run
-   the new test on the base (it should fail for the reported reason) and on the head (it passes).
+2. **Does the done_when hold?** Run the done_when commands and the targeted tests yourself
+   (`pd-work/references/test-scope.md`). Check the worker's targeted list against the diff: a
+   spec it missed is a finding. On a later round, run the tests the new commits can affect. Run the
+   full suite once, on the head you are about to `pass`, unless CI runs it on the PR. For a bug,
+   run the new test on the base (it should fail for the reported reason) and on the head (it passes).
 3. **Is it correct?** `/code-review` on the range is a good start; read the diff yourself when it
    is small. For a risky change (`protocol.md` defines risky), run a `pd-bot:security-reviewer` agent and
    list its findings.

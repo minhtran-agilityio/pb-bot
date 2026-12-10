@@ -19,6 +19,7 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ### Changed
 
+- Tests run to the change (`pd-work/references/test-scope.md`). Each round runs the tests and e2e specs the diff can affect. The full suite runs once per ticket, by CI or by the reviewer, unless the change touches shared ground. A known failure on the base is proven once, and a long suite runs in the background. `pd-work`, `pd-review`, `pd-finishing-a-development-branch`, `pd-setup` and the orchestrator brief point to it. Measured on a sample with a slow e2e suite (4 specs, 20 s each): a change to one module ran 1 spec instead of 4 (53 s instead of 111 s wall); a change to a shared module ran the 2 specs that use it instead of 4 (85–94 s instead of 124–138 s). The hidden checks passed in every run. On Gyre ticket PS-import, the worker ran full Playwright (16–24 min) 7 times.
 - `pd-compound` is a one-page goal: the model writes the lesson or ADR and updates `docs/solutions/INDEX.md` itself.
 - `pd-shape` writes an accepted ADR by hand in its worktree.
 - Worker toolbox: list an unexpected choice under `## Decisions` in the PR body, and run `pd-compound` before the PR when the ticket taught something that will recur.

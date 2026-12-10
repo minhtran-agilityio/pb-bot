@@ -18,7 +18,9 @@ At the head commit of your branch:
 - The ticket's behavior is there, and nothing outside the ticket changed.
 - The done_when holds, and you ran the commands that show it. For a bug, a test fails on the base
   for the reported reason and passes on your head.
-- The project's full suite passes, and you saw that output yourself.
+- The tests this change can affect pass, and you saw that output yourself: the targeted list in
+  `references/test-scope.md`, run again each round. The full suite runs once per ticket, by CI or
+  by the reviewer; run it yourself only for shared ground or when you cannot tell what is affected.
 - The reviewer named in your brief reviewed this commit and returned `pass`.
 
 ## Review

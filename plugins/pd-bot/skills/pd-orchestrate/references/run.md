@@ -37,7 +37,8 @@ any order that is not obvious.
 
 ## The brief you send
 
-The shape is in `protocol.md`. Add the project's full-suite command, the reviewer's session name,
+The shape is in `protocol.md`. Add the project's targeted and full test commands, whether CI runs the full suite on the PR
+(`pd-work/references/test-scope.md`), the reviewer's session name,
 your own session name and "Follow the `pd-bot:pd-work` skill". A UI change should show before and
 after screenshots (`pd-finishing-a-development-branch/references/ui-evidence.md`).
 

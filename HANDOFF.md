@@ -18,6 +18,9 @@ tickets at once with Pod Bay sessions. Hooks block secrets in commits and ask be
   prose are gone; the suite is bash only.
 - Skills kept: setup, intake, shape, xia2 (research), writing-plans, diagnosing-bugs, work, review,
   uat, verify, finishing-a-development-branch, tickets, orchestrate, advise, compound.
+- Test scope (`pd-work/references/test-scope.md`): each round runs only the tests the diff can affect;
+  the full suite runs once per ticket (CI or the reviewer). Gyre ticket PS-import ran full Playwright
+  7 times per worker (~2 h 15 min); a targeted run takes ~30 s.
 
 ## How pd-bot compares (READMEs read 2026-12-10)
 
