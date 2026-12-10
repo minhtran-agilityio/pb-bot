@@ -21,6 +21,7 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 - `pd-writing-plans` sizes a plan to intake's S / M / L; the orchestrator's final report names what slowed the workers.
 - `pd-shape` keeps a glossary in the brief and names which scope items each decision blocks.
 - Fixed (#202): this repo's deny rules sat in a root `settings.json`, which Claude Code never reads. They now live in `.claude/settings.json`, and a test keeps them in step with `merge-deny.sh`.
+- Fixed (#201): `secrets-scan.sh` no longer blocks a commit that only removes a secret or deletes a `.env` file; `merge-guard.sh` asks when a push refspec is built at run time (`git push origin "$BR"`).
 - `HANDOFF.md` records the project's state, the comparison with similar tools, and what is left.
 
 ## [0.7.0] — 2026-12-10
