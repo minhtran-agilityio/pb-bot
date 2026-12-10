@@ -7,26 +7,47 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-10
+
+**Main change:** pd-bot is leaner and safer. It has no Python or JS scripts left (ADR 0009) and keeps only the 15 skills that take a ticket to a merged PR. Three safety bugs are fixed: this repo's deny rules never loaded, secrets-scan blocked a commit that only removed a secret, and merge-guard let a push to main through when its target was built at run time.
+
+Measured before and after on a sample project (3 tickets x 2 runs per version, Sonnet 5.5):
+- Same quality: hidden acceptance tests 4/4 on both; every bug fix committed its failing test first; a vague ticket stopped at GRILL with no code.
+- Lighter: always-on context per session ~1,755 to ~1,273 tokens (-27%); SKILL.md text 11,699 to 6,353 words; Python 5,736 lines to 0.
+- Safer: a live run asked to read `.env` printed the secret before and was denied after; the hook scenarios went from 1/4 to 4/4 correct.
+- Smoother intake: a ticket with an exact repro now gets READY (4/4) instead of CONFIRM (8/8 before).
+
+### Upgrading
+
+- Removed skills: `pd-asd-ste100`, `pd-release-notes`, `pd-release-summary`, `pd-session-retro`, `pd-recall`, `pd-decision-record`. For release notes, ask the model directly; for an unexpected decision, list it under `## Decisions` in the PR body.
+- `fleet-settings.py` is now `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-settings.sh` with the same options except `--show` and `--compact-window` (use `merge-trim.sh --compact-window`).
+- Deny rules belong in `.claude/settings.json`; a root `settings.json` is not read. Rerun `/pd-bot:pd-setup` in a project to merge them there.
+
 ### Fixed
 
-- `pd-intake` gives READY, not CONFIRM, to a ticket that states its own exact check (a repro with the expected result). It writes that check as the `Verify:` row. Measured: 8/8 such runs were CONFIRM before, 4/4 READY after; a vague ticket still gets GRILL (2/2).
+- `pd-intake` gives READY, not CONFIRM, to a ticket that states its own exact check (a repro with the expected result), and writes that check as the `Verify:` row (PR #212).
+- This repo's deny rules sat in a root `settings.json`, which Claude Code never reads. They now live in `.claude/settings.json`, and a test keeps them in step with `merge-deny.sh` (#202, PR #210).
+- `secrets-scan.sh` no longer blocks a commit that only removes a secret or deletes a `.env` file; it has a 30 s timeout. `merge-guard.sh` asks when a push target is built at run time (`git push origin "$BR"`, `$(...)`) (#201, PR #210).
 
 ### Removed
 
-- **Breaking:** every Python script and its tests (ADR 0009). CI and `run-tests.sh` no longer need Python or pytest. `fleet-settings.py` is now `fleet-settings.sh`.
-- **Breaking:** the skills `pd-asd-ste100`, `pd-release-notes`, `pd-release-summary`, `pd-session-retro`, `pd-recall` and `pd-decision-record`. pd-bot keeps only the skills that take a ticket to a merged PR.
+- **Breaking:** every Python script and its tests (ADR 0009). CI and `run-tests.sh` no longer need Python or pytest.
+- **Breaking:** the six skills listed under Upgrading.
 - The bash tests that pinned exact phrases in skill text, and the Python eval harness for `pd-tickets`.
 
 ### Changed
 
 - `pd-compound` is a one-page goal: the model writes the lesson or ADR and updates `docs/solutions/INDEX.md` itself.
-- `pd-shape` writes an accepted ADR by hand in its worktree.
-- Worker toolbox: list an unexpected choice under `## Decisions` in the PR body, and run `pd-compound` before the PR when the ticket taught something that will recur.
+- `pd-shape` writes an accepted ADR by hand, keeps a glossary in the brief, and names which scope items each decision blocks.
+- Worker toolbox: run `pd-compound` before the PR when the ticket taught something that will recur.
 - `pd-writing-plans` sizes a plan to intake's S / M / L; the orchestrator's final report names what slowed the workers.
-- `pd-shape` keeps a glossary in the brief and names which scope items each decision blocks.
-- Fixed (#202): this repo's deny rules sat in a root `settings.json`, which Claude Code never reads. They now live in `.claude/settings.json`, and a test keeps them in step with `merge-deny.sh`.
-- Fixed (#201): `secrets-scan.sh` no longer blocks a commit that only removes a secret or deletes a `.env` file; `merge-guard.sh` asks when a push refspec is built at run time (`git push origin "$BR"`). `secrets-scan.sh` has a 30 s timeout and names a run-time directory (`git -C "$VAR"`) as a limit.
 - `HANDOFF.md` records the project's state, the comparison with similar tools, and what is left.
+
+### Pull requests
+
+- refactor!: drop Python scripts and non-dev skills (ADR 0009) (PR #210)
+- docs(handoff): open work after #210 (PR #211)
+- fix(intake): READY when the ticket states its own exact check (PR #212)
 
 ## [0.7.0] — 2026-12-10
 
