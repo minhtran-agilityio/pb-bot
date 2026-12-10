@@ -150,9 +150,6 @@ else fail "rc=$RC out: $(printf '%s' "$OUT" | head -c 200)"; fi
 t "PD_BOT_ROLE=orchestrator does not reach a nested claude -p (entry point sdk-cli)"
 reset; ROLE_ENV="orchestrator"; ENTRY="sdk-cli"; run; is_none
 
-t "the stop-evidence judge (STOP_EVIDENCE_GUARD set) gets nothing"
-reset; EXTRA="STOP_EVIDENCE_GUARD=1"; run; is_none
-
 t "a symlinked path to the project still matches the directory Pod Bay recorded"
 reset; LD=$(mktemp -d); _CLEANUP_DIRS+=("$LD"); ln -s "$PROJ" "$LD/link"; CDIR="$LD/link"; run; is_orchestrator
 

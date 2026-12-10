@@ -19,9 +19,7 @@ session start:
                              ~/.claude/settings.json (or Claude Code's own window) applies;
                              --restore puts the value this workspace had (or its absence) back.
 
-Model guard: a worker runs Sonnet. For --role worker, a model that is not a Sonnet or Haiku id or
-alias (Opus, Fable, or an alias such as `best` that can resolve to Opus) is refused unless --depth L
-or --escalated (a Sonnet worker already failed once on this ticket) is given.
+The orchestrator chooses the model for each session; this script writes whatever model it is given.
 
 Every other key is kept. The values those keys had before (or that they were absent, or that the
 file did not exist) are saved in the checkout's git directory (`pd-bot-fleet-settings.json` under
@@ -40,7 +38,7 @@ Safety:
 Usage:
   fleet-settings.py --checkout DIR --role worker|reviewer|tester|advisor|keeper --model ID
                     --mode auto|acceptEdits [--ticket ID] [--run ID]
-                    [--depth S|M|L] [--escalated] [--keep-connectors]
+                    [--keep-connectors]
                     [--effort low|medium|high|xhigh] [--compact-window N]
   fleet-settings.py --checkout DIR --restore
   fleet-settings.py --checkout DIR --show
@@ -69,7 +67,6 @@ KEYS = (("model",), ("permissions", "defaultMode"), ("env", "PD_BOT_ROLE"),
         ("env", "PD_BOT_TICKET"), ("env", "PD_BOT_RUN"), ("effortLevel",))
 ABSENT = {"absent": True}
 TRIM_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fleet-trim.json")
-WORKER_MODEL_RE = re.compile(r"sonnet|haiku", re.I)
 CONNECTOR_KEYS = ("disableClaudeAiConnectors", "enabledPlugins")
 WINDOW_KEY = ("autoCompactWindow",)
 MIN_WINDOW, MAX_WINDOW = 100000, 999999999
@@ -307,14 +304,12 @@ def main(argv):
     p.add_argument("--mode", choices=MODES)
     p.add_argument("--ticket")
     p.add_argument("--run")
-    p.add_argument("--depth", choices=("S", "M", "L"))
-    p.add_argument("--escalated", action="store_true")
     p.add_argument("--keep-connectors", action="store_true")
     p.add_argument("--effort", choices=("low", "medium", "high", "xhigh"))
     p.add_argument("--compact-window", type=int, metavar="N")
     a = p.parse_args(argv)
-    apply_opts = (a.role, a.model, a.mode, a.ticket, a.run, a.depth, a.effort,
-                  a.escalated or None, a.keep_connectors or None, a.compact_window)
+    apply_opts = (a.role, a.model, a.mode, a.ticket, a.run, a.effort,
+                  a.keep_connectors or None, a.compact_window)
     if a.show:
         if a.restore or any(v is not None for v in apply_opts):
             p.error("--show takes only --checkout")
@@ -335,10 +330,6 @@ def main(argv):
         v = getattr(a, name)
         if v is not None and not ID_RE.match(v):
             p.error(f"--{name} must be letters, digits, dot, dash or underscore")
-    if (a.role == "worker" and not WORKER_MODEL_RE.search(a.model)
-            and not (a.depth == "L" or a.escalated)):
-        refuse(f"a worker runs Sonnet; {a.model} needs --depth L, or --escalated after a Sonnet "
-               "worker failed once on this ticket")
     apply(a)
 
 

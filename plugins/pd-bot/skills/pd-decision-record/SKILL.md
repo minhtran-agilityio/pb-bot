@@ -1,66 +1,43 @@
 ---
 name: pd-decision-record
-description: Record every decision a model makes on its own during an autonomous run. Stage agents return `decisions[]`; the final ADR stage lists all of them in the PR table and writes `docs/adr/NNNN-*.md` by script only for those with impact and a real trade-off (`adr: true`). Use when a stage decides without asking a human.
+description: Record decisions a model makes on its own during an autonomous run, so the owner can see and reverse them. Agents return `decisions[]`; `write_adrs.py` lists them all in the PR and writes `docs/adr/NNNN-*.md` only for decisions with real impact and a real trade-off (`adr: true`). Use when work decides something without asking a human.
 allowed-tools: Read, Write, Bash, Skill
 ---
 
 # Decision Record
 
-## When to record
+The owner did not see these decisions being made. Recording them lets the owner find, question
+and reverse them; writing a file for every small choice would bury the ones that matter.
 
-| Situation | Action |
+## Which kind
+
+| Situation | Record as |
 |---|---|
-| Reversible and inside the ticket | `adr: false`, `needs_review: false`. PR table only. |
-| Restates an owner-confirmed answer | `owner_confirmed: true`. No file unless `adr: true`. |
-| Changes harness behavior, a data or config contract, or how users work, and had at least two viable options | `adr: true`. Only this gets a file. |
-| Affects another ticket, a public contract, stored data, security or cost, or is costly to reverse | Choose the safer option. `needs_review: true`: listed under `## Needs your decision` for the owner. No file by itself. |
-| Contradicts a confirmed answer, or is dangerous | Do not do that part. `needs_review: true`, `adr: false`. |
-| A scope note (title starts with `Boundary: `) or a `UAT not run` event | `needs_review: true`, `adr: false`. Never a file. |
+| Reversible and inside the ticket | `adr: false`, `needs_review: false` (PR table only) |
+| Restates an owner-confirmed answer | `owner_confirmed: true` |
+| Changes harness behavior, a data or config contract, or how users work, and had at least two viable options | `adr: true` (the only kind that gets a file) |
+| Affects another ticket, a public contract, stored data, security or cost, or is costly to reverse | take the safer option; `needs_review: true` |
+| Contradicts a confirmed answer, or is dangerous | do not do that part; `needs_review: true` |
+| A scope note (title starts `Boundary: `) or a `UAT not run` event | `needs_review: true`, never a file |
 
-One store per record type: decisions in `docs/adr/`, lessons in `docs/solutions/`.
+## What an item holds
 
-## Which decisions get a file
+`ticket`, `stage`, `title` (the decision, not the topic), `context`, `options` (including the
+rejected ones and why), `decision`, `why` (the evidence), `consequences`, `how_to_reverse` (exact
+steps), `confidence` (`low` for a guess), `needs_review`, `adr`, and optionally `owner_confirmed`.
+Each also goes in `specs/<slug>/decision.md`. Agents return items; they do not write ADR files.
 
-`write_adrs.py` applies this rule; agents do not filter.
+## Writing them
 
-1. Merge duplicates: same ticket and (same title slug or identical non-empty context). Keep the
-   item with the highest `confidence` (high, then medium, then low; a tie keeps the first); if any
-   merged item has `adr` true, keep the highest-confidence `adr` true item whole. `needs_review`
-   is OR-ed; `owner_confirmed` is AND-ed.
-2. Write a file only if `adr: true`, `options` lists two real options, and `stage` is a stage
-   before implement (else it is late: `references/late-decisions.md`). `adr` wins over
-   `owner_confirmed`; `needs_review` and `confidence` never make a file.
-3. Always born `accepted`. An ADR in the folder for the same numeric ticket with the same
-   title slug or context makes the decision `already recorded (ADR NNNN)`: no second file.
-4. Every decision is one row in the `## Decisions` PR table (`ADR file`, `owner-confirmed`,
-   `already recorded (ADR NNNN)` or `table only`).
+`write_adrs.py` merges duplicates (the item with the highest `confidence` wins; `adr` wins over
+`owner_confirmed`), writes a file only for an `adr: true` item with two real
+options from an early stage (`intake`, `grilling`, `intent`, `research`, `design`, `plan`,
+`plan-review`), skips one already recorded, and renders the PR table. A later or stageless
+`adr: true` item gets no file and is forced to `needs_review`, because the code already depends on it.
 
-A `dangerous` or `contradicts_confirmed` decision stops the ticket and gets no file. `## Needs your decision` in the PR body lists each `needs_review` decision with its text.
-
-## What a good ADR says
-
-- `title`: the decision, not the topic.
-- `options`: each option you weighed, including the rejected one and why.
-- `why`: the evidence that made this option win.
-- `how_to_reverse`: the exact undo steps.
-- `confidence`: `low` for a guess.
-
-## How an agent returns it
-
-Return `decisions[]` in your result. Each item has `ticket`, `stage`, `title`, `context`, `options`,
-`decision`, `why`, `consequences`, `how_to_reverse`, `confidence`, `needs_review`, `adr` (required; input without it exits 2), and optionally `owner_confirmed`. Never write an ADR file.
-
-## Other places
-
-Every decision is an entry in `specs/<slug>/decision.md`. A depth L design from `pd-shape` is a decision with `stage: design` and `adr: true`.
-
-## The ADR stage
-
-1. Save all `decisions[]` of the run, each with `decided_by`, as `{"run": "<slug>", "decisions": [...]}`.
-2. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/write_adrs.py --input <file> [--dry-run] [--table-out <file>]`. Exit 2 means bad input.
-3. Commit the new files in `docs/adr/` to the PR branch.
-4. Run `write_adrs.py --render-section <written.json>`; put the output, then the table file, in the PR body as `## Decisions`.
-
-## Auto mode
-
-The ADR stage never asks the owner. After two failed runs of step 2, return `blocked`.
+1. Save the run's decisions as `{"run": "<slug>", "decisions": [...]}`, each with `decided_by`.
+2. `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/write_adrs.py --input <file> [--dry-run] [--table-out <file>]`
+   (exit 2: bad input).
+3. Commit the new `docs/adr/` files to the PR branch.
+4. `write_adrs.py --render-section <written.json>`; put its output and the table in the PR body as
+   `## Decisions`. Each `needs_review` item goes under `## Needs your decision`.

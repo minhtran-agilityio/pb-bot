@@ -43,7 +43,7 @@ check_path() { # check_path <doc> <raw-path>
     *'<'*|*'>'*|*'*'*|*'{'*|*'['*|*'$'*|*'…'*) return ;;   # placeholders / globs / vars
     specs/*) return ;;                                      # local-only by design
     docs|docs/*) return ;;                                  # local-only (gitignored); plugin docs mean a consumer's docs/
-    agents/PROJECT.md) return ;;                            # legacy file: setup migrates it, test-runner falls back to it
+    agents/PROJECT.md) return ;;                            # legacy file: setup migrates it
     .claude/*) p="${p#.claude/}" ;;                         # a consumer's own .claude/ folder
   esac
   [ -e "$p" ] && return
@@ -119,7 +119,7 @@ import os, re, sys
 plug = sys.argv[1]
 ROOTS = ("skills/", "rules/", "hooks/", "agents/", "templates/", "workflows/", "scripts/")
 # Paths a consumer legitimately does not have: illustrative examples, run-time artifacts, and the
-# consumer's own files (agents/PROJECT.md is the legacy file that setup migrates and test-runner still falls back to).
+# consumer's own files (agents/PROJECT.md is the legacy file that setup migrates).
 SKIP = {"foo.py", "plan.md", "kb-embedding/voyage.md", "agents/PROJECT.md"}
 BT = chr(96)   # literal backtick, built at runtime
 SPAN = re.compile(BT + "([^" + BT + "]+)" + BT)

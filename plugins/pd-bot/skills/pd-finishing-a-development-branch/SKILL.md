@@ -1,54 +1,39 @@
 ---
 name: pd-finishing-a-development-branch
-description: Verify a finished branch, push it, and open a pull request with a structured body. Opens the PR only: never merges, force-pushes, discards work, or amends commits. Use when a branch is complete and ready for a pull request.
+description: Verify a finished branch, push it, and open a pull request with a clear body. Opens the PR only; a human merges. Use when a branch is complete and ready for a pull request.
 allowed-tools: Read, Write, Grep, Glob, Bash
 ---
 
 # Finishing a Development Branch
 
-## Steps
+Goal: a pushed branch and one open PR that a human can review and merge with confidence.
 
-1. Find the branch, its base and the changes: `git branch --show-current`,
-   `git diff --stat <base>...HEAD`. Ask the owner only if the base is unclear (interactive mode).
-2. Verify. Run the repository's test command (`CLAUDE.md` → `## Run and test`; if absent, detect it from the manifests), or the
-   targeted tests for the change. Fix failures and retry at most twice. Never push a failing branch.
+1. Find the branch, its base and the changes (`git diff --stat <base>...HEAD`). Ask the owner only
+   if the base is unclear.
+2. Verify: run the project's tests (`CLAUDE.md`, `## Run and test`, or what the manifests show).
+   A failing branch is not ready to push; fix it or report what fails.
 3. Push without force: `git push -u origin <branch>`.
-4. Open one PR against the base with `gh pr create`.
-   A UI change needs before and after screenshots on the PR, with no escape; Read `${CLAUDE_PLUGIN_ROOT}/skills/pd-finishing-a-development-branch/references/ui-evidence.md`
-   for the definition, the privacy check and the two ways to attach them. Skip this when the caller says a later step attaches them.
-5. Write `specs/<slug>/summary.md` (local scratch; never stage it) from
-   `${CLAUDE_PLUGIN_ROOT}/templates/specs/summary.md`: the real command output, the review results
-   when they exist, and each deviation from `plan.md`. Return the URL and stop. A human reviews
-   and merges.
+4. Open one PR against the base with `gh pr create`. A UI change needs before and after screenshots
+   on the PR: `references/ui-evidence.md` (skip when the caller says a later step attaches them).
+5. Return the URL. A human reviews and merges.
 
 ## PR body
-
-Use these sections, in this order:
 
 - **Summary**: what changed, in two or three sentences.
 - **Why**: the problem or ticket (`Closes #n`).
 - **Changes**: the behavior changes a reviewer should know, not a file list.
-- **Decisions**: link the ADR files when present; otherwise list the decisions from
-  the run, with how to reverse each.
+- **Decisions**: ADR links, or the decisions made on the way and how to reverse each.
 - **Testing**: the real commands run and their counts (for example `pytest: 42 passed`).
 - **Risk**: what could break and how likely.
-- **How to revert**: the exact command (for example `git revert <sha>`).
+- **How to revert**: the exact command.
 - **Notes**: follow-ups, limitations, open questions.
 
 ## Safety
 
-Never merge, force-push, run `git add -A`, `git clean`, discard work or amend a commit. Stage
-named files only.
+Never merge, force-push, amend, `git clean` or discard work: the branch may hold work you did not
+write, and the owner decides the merge. Stage named files, not `git add -A`.
 
 ## Auto mode
 
-- The caller names the mode in the prompt: `Mode: interactive` (default) or `Mode: auto`.
-- Interactive: you may ask the owner with AskUserQuestion, one batch at a time, each question with a
-  recommended answer.
-- Auto: never ask the owner. On any ambiguity pick the recommended option and record it in
-  `decisions[]`: `{title, context, options, decision, why, consequences, how_to_reverse,
-  confidence: high|medium|low, needs_review: boolean}`. Do not write ADR files or `specs/` files:
-  the calling script returns the `summary.md` text and the main session writes it.
-- Set `needs_advisor: true` with `advisor_question` when tests keep failing, you have low
-  confidence, or a decision affects other tickets or a public contract. The calling script runs the
-  advisor. Do not spawn agents (`docs/adr/0001-workflow-capabilities.md`).
+With `Mode: auto` the caller cannot answer: take the recommended option on any ambiguity and list
+it under Decisions in the PR body. When tests keep failing, stop and report instead of pushing.

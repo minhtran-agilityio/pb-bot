@@ -1,69 +1,37 @@
 ---
 name: pd-diagnosing-bugs
-description: Find and prove the root cause of a bug in six gated phases before any fix. Runs for an `Input-type: bug fix` that `intake` routes here, or from `/pd-bot:pd-diagnosing-bugs`. Use when a bug needs a proven root cause before a fix.
+description: Find and prove the root cause of a bug before fixing it, and land the fix with a test that failed first. Use when a bug fix is the work, from `/pd-bot:pd-diagnosing-bugs` or when intake routes a bug here.
 disable-model-invocation: true
-allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Task, Bash
+allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Bash
 ---
 
 # Diagnosing Bugs
 
-## Redaction
+Goal: a fix for the actual cause, shown by a test that failed for the reported reason before the
+fix and passes after it. A fix for a guessed cause tends to move the symptom, and without a test
+that failed first nobody can tell whether the bug is gone. Replace each secret with `<REDACTED>`
+in anything you show or write.
 
-Replace each secret with `<REDACTED>` before you show or write a command or an output.
+Work on a branch of your own (`fix/<slug>` from the base, unless you already are on one). Keep
+notes in `specs/<slug>/diagnosis.md` (`references/diagnosis-template.md`); they are what a reviewer
+and `pd-compound` read later.
 
-## Scope
+## What has to be true before the fix
 
-Every depth (S, M, L) runs all six phases. No "cause known" shortcut exists.
+- **A feedback loop.** One fast, repeatable command that goes red on this bug, run without a pipe
+  so its exit code shows. `references/phases.md` lists ways to build one. When a human must act,
+  start from `${CLAUDE_SKILL_DIR}/scripts/hitl-loop.template.sh`. When no loop is possible, ask the
+  owner and say what you tried.
+- **A minimal repro.** Each remaining input element is needed to show the symptom the user
+  described.
+- **A confirmed cause.** Write a few ranked hypotheses, each with a prediction that tells it apart
+  from the others, before you probe. Probe one variable at a time with a unique `[DEBUG-xxxx]` tag
+  on each log. If every hypothesis falls, write new ones; after a second round with nothing, ask
+  the owner. The cause is confirmed when probe evidence supports one hypothesis.
 
-## Isolation
+## Fix and clean up
 
-Create the isolation before Phase 1.
-Run `git checkout -b fix/<slug>`: at depth S only from a shared branch (else keep the current
-branch), at depth M and L from the base branch.
-Do every probe, harness and fix edit there, never on a shared branch.
-
-## Phases
-
-Write `specs/<slug>/diagnosis.md` from `references/diagnosis-template.md`.
-`references/phases.md` lists the techniques for Phases 1 to 4.
-
-1. **Feedback loop.** Make one fast, deterministic command that an agent can run and that goes
-   red on this bug. Run it as written, with no pipe, so its exit code shows the red.
-   When a human must act, copy
-   `${CLAUDE_SKILL_DIR}/scripts/hitl-loop.template.sh`. Ask the human to run it and paste the output.
-   When no loop is possible, stop and ask the owner. List what you tried and need.
-   Done when: `Loop:` holds the command and its redacted red output.
-2. **Reproduce and minimise.** Delete one input element at a time. Add no probe or debug log.
-   Done when: the loop shows the symptom that the user described, and each element in `Repro:` is necessary.
-3. **Hypothesise.** Write three to five ranked hypotheses, `H1` to `H5`, each with a prediction,
-   into `Hypotheses:`. Commit diagnosis.md before the first probe.
-   Then post the list to the user. Do not wait for a reply.
-   Done when: `Hypotheses:` holds three to five ranked entries, each with a prediction.
-4. **Instrument.** Change one variable in each probe.
-   Tag each debug log with a unique `[DEBUG-xxxx]` prefix. Do not commit a probe.
-   When the probes refute every hypothesis, go back to Phase 3 with a new list.
-   After a second full refutation, stop and ask the owner.
-   After you confirm one hypothesis, delete every probe and throwaway harness.
-   Done when: `Confirmed:` names one hypothesis that the probe evidence supports, and no probe stays in the working tree.
-
-## Diagnosis review
-
-Dispatch the `task-reviewer` to Read `${CLAUDE_SKILL_DIR}/references/diagnosis-review-prompt.md` first and follow it.
-Give it the `diagnosis.md` path, not the prompt text.
-Start Phase 5 only after `spec_verdict: pass` and `quality_verdict: approved`.
-On any other verdict, revise `diagnosis.md` and review again.
-After a second failure, stop and ask the owner.
-
-## Phases 5 and 6
-
-5. **Fix.** At depth S, write the red test at the `diagnosis.md` `Seam:`.
-   Commit the red test. Then commit the fix.
-   Report the red and green commands and their exit codes in your final message.
-   When `diagnosis.md` has `Seam: none — <reason>`, write `Red test exempt: <reason>` in your final message.
-   At depth M and L, continue with `pd-bot:pd-writing-plans` and `pd-bot:pd-implement`, with `diagnosis.md` as an input.
-   Done when: the red test commit comes before the fix commit, or the final message has `Red test exempt: <reason>`.
-6. **Cleanup.** Run the Phase 1 loop again.
-   Search for `[DEBUG-` in the fix diff and in the working tree, untracked files included.
-   Delete each tagged log or throwaway harness that you find.
-   Name the confirmed hypothesis in the commit message and in the final message.
-   Done when: the loop is green, the search finds no tag, and both texts name the confirmed hypothesis.
+Commit a test at the seam where the symptom is observable, red, then the fix that turns it green.
+When no seam exists, say so with the reason (`Seam: none — <reason>`). Run the loop again, remove
+every probe and `[DEBUG-` tag (untracked files too), and name the confirmed cause in the commit
+message and your report, with the red and green commands and their exit codes.

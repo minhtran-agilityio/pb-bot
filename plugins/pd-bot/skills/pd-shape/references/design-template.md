@@ -1,27 +1,19 @@
 # Design template
 
-A design at depth M and L goes to `specs/<slug>/design.md`; at depth L it also goes to the ADR. Write it to `specs/<slug>/design.md` (local scratch) from
-`${CLAUDE_PLUGIN_ROOT}/templates/specs/design.md`, which has the same fields. At depth L also return it as a
-`decisions[]` entry with `stage: design`; the ADR stage of `decision-record` writes
-`docs/adr/NNNN-*.md`. Keep each field short; drop one that has nothing to say.
+Write `specs/<slug>/design.md` (local scratch; same fields as
+`${CLAUDE_PLUGIN_ROOT}/templates/specs/design.md`). When the design is also an ADR, return it as a
+`decisions[]` entry with `stage: design`. Drop a field that has nothing to say.
 
 ```text
 title: <the chosen design, as a decision>
 ticket: <ticket>
 stage: design
-context: |
-  Goal in one or two sentences. Current state: what exists that the change builds on, with file
-  pointers. Pins: <repo short sha the claims were checked against>, <YYYY-MM-DD>.
-options: |
-  Two or three approaches, their trade-offs, and which one was chosen.
-decision: |
-  The design: components, data flow, interfaces, error behavior.
-why: |
-  The evidence that made this approach win.
-consequences: |
-  Tests (commands and expected results) and non-goals (what this change does not do).
-how_to_reverse: |
-  The exact steps to undo it.
+context: <goal; what exists that the change builds on, with file pointers; Pins: <short sha>, <YYYY-MM-DD>>
+options: <two or three approaches, their trade-offs, which one was chosen>
+decision: <components, data flow, interfaces, error behavior>
+why: <the evidence that made this approach win>
+consequences: <tests (commands, expected results) and non-goals>
+how_to_reverse: <exact undo steps>
 confidence: high | medium | low
 needs_review: true | false
 ```
