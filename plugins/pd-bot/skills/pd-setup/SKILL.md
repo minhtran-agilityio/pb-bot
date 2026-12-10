@@ -13,7 +13,10 @@ Run once per project, after `claude plugin install pd-bot@pd-bot`. Work in the p
 1. **Scaffold.** Run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/init-structure.sh --root ${CLAUDE_PROJECT_DIR}`.
    It creates `specs/` and `docs/solutions/` README files, and never overwrites.
 2. **Run and test.** If `${CLAUDE_PROJECT_DIR}/CLAUDE.md` has no `## Run and test` section, propose
-   one (test, targeted test, lint, full suite), detected from the manifests, and show it. Write it
+   one, detected from the manifests, and show it. It lists the commands for unit tests, a targeted
+   run (one module, one e2e spec), lint, the full suite and full e2e, with rough times when they
+   are known. It also says whether CI runs the full suite on every PR, and which paths are shared
+   ground that needs the full suite (`skills/pd-work/references/test-scope.md`). Write it
    only after the owner agrees (AskUserQuestion), with Edit (or Write if `CLAUDE.md` does not
    exist). If an old `agents/PROJECT.md` exists, propose moving its *Test execution* into that
    section, and ask before deleting the file (`rm -- ${CLAUDE_PROJECT_DIR}/agents/PROJECT.md`). Running it twice is safe:

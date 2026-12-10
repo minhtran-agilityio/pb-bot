@@ -21,7 +21,7 @@ text unless the type says otherwise.
 | `answer` | orchestrator → asker | the answer, and whether the owner gave it |
 | `review-request` | worker → reviewer | checkout path, branch, base ref, head SHA |
 | `review-result` | reviewer → orchestrator and worker | the result (below) |
-| `report` | worker → orchestrator | branch, head SHA, the evidence for each `done_when` item, what nobody verified, decisions made |
+| `report` | worker → orchestrator | branch, head SHA, the evidence for each `done_when` item, the tests run (targeted or full, with times; `pd-work/references/test-scope.md`), `known_base_failures`, what nobody verified, decisions made |
 | `findings` | orchestrator → worker | what the review or CI found; the ticket is open again |
 | `escalate` | any → orchestrator | why you stopped, what you tried with its output; then wait for an answer |
 | `advise-request` | orchestrator → advisor | the problem brief (`pd-bot:pd-advise`) and who to answer |

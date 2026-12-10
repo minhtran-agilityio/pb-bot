@@ -7,6 +7,10 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Changed
+
+- Tests run to the change (`pd-work/references/test-scope.md`). Each round runs the tests and e2e specs the diff can affect. The full suite runs once per ticket, by CI or by the reviewer, unless the change touches shared ground. A known failure on the base is proven once, and a long suite runs in the background. `pd-work`, `pd-review`, `pd-finishing-a-development-branch`, `pd-setup` and the orchestrator brief point to it. Measured on a sample with a slow e2e suite (4 specs, 20 s each): a change to one module ran 1 spec instead of 4 (53 s instead of 111 s wall); a change to a shared module ran the 2 specs that use it instead of 4 (85–94 s instead of 124–138 s). The hidden checks passed in every run. On Gyre ticket PS-import, the worker ran full Playwright (16–24 min) 7 times.
+
 ## [0.8.0] — 2026-12-10
 
 **Main change:** pd-bot is leaner and safer. It has no Python or JS scripts left (ADR 0009) and keeps only the 15 skills that take a ticket to a merged PR. Three safety bugs are fixed: this repo's deny rules never loaded, secrets-scan blocked a commit that only removed a secret, and merge-guard let a push to main through when its target was built at run time.

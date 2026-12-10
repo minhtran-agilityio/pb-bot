@@ -10,8 +10,11 @@ Goal: a pushed branch and one open PR that a human can review and merge with con
 
 1. Find the branch, its base and the changes (`git diff --stat <base>...HEAD`). Ask the owner only
    if the base is unclear.
-2. Verify: run the project's tests (`CLAUDE.md`, `## Run and test`, or what the manifests show).
-   A failing branch is not ready to push; fix it or report what fails.
+2. Verify: run the tests this branch can affect (`CLAUDE.md`, `## Run and test`, or what the
+   manifests show; scope in
+   `${CLAUDE_PLUGIN_ROOT}/skills/pd-work/references/test-scope.md`). Skip what already ran on this
+   exact head SHA, such as a reviewer's pass, and say so. Leave the full suite to CI when CI runs
+   it. A failing branch is not ready to push; fix it or report what fails.
 3. Push without force: `git push -u origin <branch>`.
 4. Open one PR against the base with `gh pr create`. A UI change needs before and after screenshots
    on the PR: `references/ui-evidence.md` (skip when the caller says a later step attaches them).
