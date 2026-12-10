@@ -7,6 +7,20 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** every Python script and its tests (ADR 0009). CI and `run-tests.sh` no longer need Python or pytest. `fleet-settings.py` is now `fleet-settings.sh`.
+- **Breaking:** the skills `pd-asd-ste100`, `pd-release-notes`, `pd-release-summary`, `pd-session-retro`, `pd-recall` and `pd-decision-record`. pd-bot keeps only the skills that take a ticket to a merged PR.
+- The bash tests that pinned exact phrases in skill text, and the Python eval harness for `pd-tickets`.
+
+### Changed
+
+- `pd-compound` is a one-page goal: the model writes the lesson or ADR and updates `docs/solutions/INDEX.md` itself.
+- `pd-shape` writes an accepted ADR by hand in its worktree.
+- Worker toolbox: list an unexpected choice under `## Decisions` in the PR body, and run `pd-compound` before the PR when the ticket taught something that will recur.
+- `pd-writing-plans` sizes a plan to intake's S / M / L; the orchestrator's final report names what slowed the workers.
+- `HANDOFF.md` records the project's state, the comparison with similar tools, and what is left.
+
 ## [0.7.0] — 2026-12-10
 
 **Main change:** the flow now gives the model goals, reasons and completion criteria instead of procedures and checking scripts (ADR 0008, after Anthropic's "Unhobbling agent harnesses"). Current models check their own work. Structure that polices them adds cost without adding accuracy. pd-bot keeps only the owner's approvals and real boundaries.

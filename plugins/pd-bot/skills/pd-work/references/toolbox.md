@@ -11,6 +11,7 @@ Part of `pd-bot:pd-work`. Options, not steps: use one when it helps.
 | Many moving parts | `pd-bot:pd-writing-plans`, then `pd-bot:implementer` agents for independent steps |
 | A risky change (auth, secrets, data deletion, public contract) | the `pd-bot:security-reviewer` agent on your diff before review |
 | The same check failed twice after a fix | the `pd-bot:advisor` agent; if still stuck, tell the orchestrator |
-| A choice a reader might not expect | `pd-bot:pd-decision-record` |
+| A choice a reader might not expect | list it under `## Decisions` in the PR body: what, why, how to reverse |
+| The ticket taught something that will recur | `pd-bot:pd-compound` before the PR, so the lesson ships with the fix |
 | A UI change | before and after screenshots of each changed screen, paths in your report, untracked; check them for personal data and secrets. Attaching them to the PR: `${CLAUDE_PLUGIN_ROOT}/skills/pd-finishing-a-development-branch/references/ui-evidence.md` |
 | You build Rust | keep `CARGO_TARGET_DIR` unset or inside your workspace; if it is elsewhere, list the folder as `cargo_target_dirs` in your report so clean-up can delete it |

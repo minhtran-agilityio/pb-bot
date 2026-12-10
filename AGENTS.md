@@ -14,7 +14,7 @@ and handoff map. Read both before you change a skill, an agent, a hook or a scri
 - `plugins/pd-bot/hooks/` - `hooks.json` plus the Bash hooks listed in the `CLAUDE.md` Hooks table.
 - `plugins/pd-bot/rules/behavior.md` - the one behavioral rule, delivered at session start.
 - `plugins/pd-bot/templates/` and `plugins/pd-bot/scripts/` - scaffold files and the runtime scripts the skills call.
-- `scripts/` - CI, lint, validation and release scripts for this repository, with their `test_*.py` tests.
+- `scripts/` - CI, lint, validation and release scripts for this repository (bash only).
 - `tests/` - `hooks/` and `scripts/` hold contract and integration tests, `fixtures/` their inputs, `evals/tickets/` the ticket evals.
 - `apps/pod-board/` - the Pod Bay session board (a Tauri menu bar app).
 - `assets/` - images that the READMEs show.

@@ -21,7 +21,7 @@ The repository was imported without its docs folder: `.gitignore` held the line 
 
 ## Decision
 
-`.gitignore` ignores /docs/* and re-includes /docs/adr/. New ADRs start at 0001 and are written by `plugins/pd-bot/scripts/write_adrs.py`. The old ADRs are not copied. `scripts/check-md-links.sh` checks the links of the tracked ADR files like every tracked markdown file, and `scripts/lint-adr-paths.sh` checks the paths they cite.
+`.gitignore` ignores /docs/* and re-includes /docs/adr/. New ADRs start at 0001 and were written by `plugins/pd-bot/scripts/write_adrs.py` (historical): ADR 0009 removed it, and agents now write ADRs by hand. The old ADRs are not copied. `scripts/check-md-links.sh` checks the links of the tracked ADR files like every tracked markdown file, and `scripts/lint-adr-paths.sh` checks the paths they cite.
 
 ## Why
 

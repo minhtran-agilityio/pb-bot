@@ -19,6 +19,8 @@ why it did not. How you split, order and parallelize the work is your call.
 - Every question only the owner could answer was asked, in as few batches as you could manage, and
   the answers are recorded in your notes and on the issue.
 - The owner has your final report (`references/run.md`), and the sessions you started are stopped.
+- The report ends with up to three lines on what slowed the workers and which skill text to change,
+  because a stage of the flow stays only while a recorded miss justifies it (ADR 0008).
 
 ## Where things are
 

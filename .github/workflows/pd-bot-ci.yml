@@ -47,8 +47,6 @@ jobs:
       - name: Run harness test suite
         env:
           REQUIRE_CLAUDE_CLI: "1"
-          # A missing pytest or python3 fails the run instead of skipping the python layer.
-          REQUIRE_PYTEST: "1"
         run: bash scripts/run-tests.sh
 
   # Plugin gates that must not degrade to a local-only skip. The suite above already runs the
@@ -74,8 +72,6 @@ jobs:
         env:
           REQUIRE_SHELLCHECK: "1"
         run: bash scripts/check-shellcheck.sh
-      - name: Skill and agent frontmatter contract
-        run: python3 scripts/check_frontmatter_contract.py
       - name: Markdown link check
         run: bash scripts/check-md-links.sh
       - name: Plugin version matches VERSION

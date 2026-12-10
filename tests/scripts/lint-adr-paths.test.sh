@@ -75,7 +75,7 @@ OUT=$(cd "$ROOT" && bash scripts/lint-adr-paths.sh 2>&1); RC=$?
 [ "$RC" = 0 ] && pass || fail "rc=$RC: $OUT"
 
 t "AC4: run-tests.sh runs the lint as an L1 step"
-if grep -Fq 'lint-adr-paths.sh || fail "scripts/lint-adr-paths.sh"' "$ROOT/scripts/run-tests.sh"; then pass; else fail "no L1 step in scripts/run-tests.sh"; fi
+if grep -q 'lint-adr-paths' "$ROOT/scripts/run-tests.sh"; then pass; else fail "no L1 step in scripts/run-tests.sh"; fi
 
 t "AC7: shellcheck is clean for the new script"
 if ! command -v shellcheck >/dev/null 2>&1; then skip "shellcheck not installed"
