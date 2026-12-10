@@ -104,8 +104,13 @@ commands that change state. Run `fleet-run.py --help` and `<command> --help` for
   Fields: `task` (the ticket number), `title`, `kind` (bug, feature, docs, review, research, preflight, other),
   `depth`, `risky`, `app` (`fe`, `be`, `none`), `objective`, `context`, `done_when` (a list of
   checks that a person can run), `evidence` (a list of `{"id", "desc", "cmd"}`; `cmd` is an argv list; add to the ids that the
-  script requires), `deps`, `max_attempts` (default 3), `needs`, `role`, `budget_min`. The script
-  refuses an unknown key. `done_when` and `evidence` are what a worker and a reviewer must show;
+  script requires; an id that the script does not read from a file must carry `cmd`), `deps`,
+  `max_attempts` (default 3), `needs`, `role`, `budget_min`. The script refuses an unknown key.
+  To fix a card later, `card amend --run <run> --file card.json` replaces it and keeps the task's
+  state and history. Free text (`title`, `objective`, `context`, an evidence `desc`) and `needs`
+  can be rewritten (a card without `needs` keeps the old one); the rest only grows (`done_when`
+  items, evidence ids, a `cmd` an item lacks, deps on a live task, without a cycle). It refuses a change of `kind`, `depth`, `risky`, `app`, `role`, `max_attempts`, `budget_min`,
+  `head` or `base_sha`, or a changed `cmd` (more attempts come from `unblock --extra-attempts`). `done_when` and `evidence` are what a worker and a reviewer must show;
   the ticket text, `touches`, branch and base go in `context` or in the brief.
 - **Evidence.** The script derives the required evidence ids from the card and the run (receipt,
   fleet check, security for a risky ticket, gate on a `feat/*` base, pull request, CI). Record each

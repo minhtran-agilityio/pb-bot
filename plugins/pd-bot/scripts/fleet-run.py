@@ -382,6 +382,8 @@ def apply_event(st: dict, ev: dict) -> None:
     if typ == "card":
         card = d["card"]
         st["tasks"][card["task"]] = new_task(card, len(st["tasks"]))
+    elif typ == "card_amended" and ev.get("task") in st["tasks"]:
+        st["tasks"][ev["task"]]["card"] = d["card"]
     t = st["tasks"].get(ev.get("task") or "")
     if t is None:
         return
@@ -509,7 +511,7 @@ def required_evidence(card: dict, run: dict) -> List[str]:
     return ids
 
 
-def validate_card(card: Any, st: dict) -> dict:
+def validate_card(card: Any, st: dict, amend: bool = False) -> dict:
     if not isinstance(card, dict):
         raise Refuse("the card is not a JSON object")
     unknown = set(card) - set(CARD_KEYS)
@@ -518,8 +520,8 @@ def validate_card(card: Any, st: dict) -> dict:
     task = card.get("task")
     if not isinstance(task, str) or not ID_RE.match(task):
         raise Refuse("task must match ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-    if task in st["tasks"]:
-        raise Refuse(f"task {task} already has a card in this run")
+    if task in st["tasks"] and not amend:
+        raise Refuse(f"task {task} already has a card in this run (change it with card amend)")
     c = dict(card)
     c.setdefault("kind", "other")
     if c["kind"] not in KINDS:
@@ -563,6 +565,10 @@ def validate_card(card: Any, st: dict) -> dict:
             raise Refuse(f"evidence id {e['id']} is listed twice")
         seen.add(e["id"])
         norm.append(e)
+    for e in norm:
+        if e["id"] not in PARSED_IDS and e["id"] != "pr" and "cmd" not in e:
+            raise Refuse(f"evidence {e['id']}: an id the outcome contract does not read from a file "
+                         "needs a cmd, or nothing can ever record it")
     c["evidence"] = norm
     deps = c.get("deps", [])
     if not isinstance(deps, list) or not all(isinstance(x, str) and ID_RE.match(x) for x in deps):
@@ -1339,6 +1345,85 @@ def cmd_card_add(a: argparse.Namespace) -> int:
         return already(a)
     note = f" (deps not in the run yet: {', '.join(res['unknown_deps'])})" if res["unknown_deps"] else ""
     emit(a, res, f"{PROG}: card {res['task']} added, ready{note}")
+    return 0
+
+
+AMEND_FIXED = ("kind", "depth", "risky", "app", "role", "max_attempts", "budget_min", "head",
+               "base_sha")
+
+
+def amend_problems(old: dict, new: dict, st: dict) -> List[str]:
+    """card amend only adds: it never lowers the gate or the budget (that is unblock's job)."""
+    probs = [f"{k} cannot change ({old.get(k)!r} -> {new.get(k)!r})"
+             for k in AMEND_FIXED if old.get(k) != new.get(k)]
+    gone = [x for x in old.get("done_when", []) if x not in new["done_when"]]
+    if gone:
+        probs.append(f"done_when item(s) removed: {'; '.join(clip(x) for x in gone)}")
+    new_ev = {e["id"]: e for e in new["evidence"]}
+    for e in old.get("evidence", []):
+        n = new_ev.get(e["id"])
+        if n is None:
+            probs.append(f"evidence {e['id']} removed")
+        elif "cmd" in e and n.get("cmd") != e["cmd"]:
+            probs.append(f"evidence {e['id']}: its cmd cannot change once set")
+    lost = [x for x in old.get("deps", []) if x not in new["deps"]]
+    if lost:
+        probs.append(f"deps removed: {', '.join(lost)}")
+    for d in (x for x in new["deps"] if x not in old.get("deps", [])):
+        dt = st["tasks"].get(d)
+        if dt is None:
+            probs.append(f"added dep {d} has no card in this run")
+        elif dt["state"] in ("dead_letter", "skipped"):
+            probs.append(f"added dep {d} is {dt['state']}: it would end the task without the gate")
+        elif depends_on(st, d, new["task"]):
+            probs.append(f"added dep {d} depends on {new['task']}: a cycle")
+    return probs
+
+
+def depends_on(st: dict, start: str, target: str) -> bool:
+    """Whether task `start` reaches `target` through deps."""
+    seen, todo = set(), [start]
+    while todo:
+        cur = todo.pop()
+        if cur == target:
+            return True
+        if cur in seen or cur not in st["tasks"]:
+            continue
+        seen.add(cur)
+        todo.extend(st["tasks"][cur]["card"].get("deps", []))
+    return False
+
+
+def cmd_card_amend(a: argparse.Namespace) -> int:
+    try:
+        card = json.loads(sys.stdin.read() if a.file == "-" else safe_read(a.file).decode("utf-8"))
+    except (UnicodeDecodeError, ValueError, RecursionError) as e:
+        raise Refuse(f"cannot read the card {a.file}: {e}")
+
+    def build(st):
+        task = card.get("task") if isinstance(card, dict) else None
+        if task not in st["tasks"]:
+            raise Refuse(f"card amend: task {clip(str(task))} has no card in this run (use card add)")
+        t = st["tasks"][task]
+        if t["state"] in TERMINAL:
+            raise Refuse(f"card amend: task {task} is {t['state']}")
+        if "needs" not in card and "needs" in t["card"]:
+            card["needs"] = t["card"]["needs"]  # leaving it out keeps it, not resets it
+        c = validate_card(card, st, amend=True)
+        probs = amend_problems(t["card"], c, st)
+        if probs:
+            raise Refuse("card amend: " + "; ".join(probs))
+        changed = sorted(k for k in set(c) | set(t["card"]) if c.get(k) != t["card"].get(k))
+        if not changed:
+            raise Refuse(f"card amend: the card of {task} is unchanged")
+        d = {"card": c, "changed": changed}
+        return [("card_amended", task, d)], {"task": task, "changed": changed}
+
+    res, _, _ = mutate(a, build)
+    if res is None:
+        return already(a)
+    emit(a, res, f"{PROG}: card {res['task']} amended ({', '.join(res['changed'])}); state and "
+         "history kept")
     return 0
 
 
@@ -2165,6 +2250,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--mode", choices=("pr", "local"), default="pr")
     sp.add_argument("--max-parallel", type=int, default=3)
     add("add", cmd_card_add, "--file", parent=card_sub)
+    add("amend", cmd_card_amend, "--file", parent=card_sub)
     sp = add("preflight", cmd_preflight, mutating=False, run_required=False)
     for o in ("--profile", "--need", "--path"):
         sp.add_argument(o)
