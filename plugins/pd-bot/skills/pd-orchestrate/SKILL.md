@@ -2,7 +2,7 @@
 name: pd-orchestrate
 description: "Lead a fleet of agent sessions from tickets to reviewed pull requests: split the work, start worker sessions in Pod Bay workspaces, have an independent reviewer check each result, and ask the owner only what only the owner can decide. Use when the owner asks to run one or more tickets (bug or feature) with agents, or to coordinate sessions across workspaces."
 argument-hint: "<milestone | #n [#m ...] | free text> [base=<branch>] [local]"
-allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Skill, Artifact, SendMessage, ListAgents, AskUserQuestion, Bash(podbay-dev *), Bash(podbay *), Bash(git *), Bash(gh issue *), Bash(gh pr *), Bash(gh repo view *), Bash(free -g), Bash(df -h), Bash(nproc), Bash(uptime), Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-settings.py *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-clean-rust.sh *)
+allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Skill, Artifact, SendMessage, ListAgents, AskUserQuestion, Bash(podbay-dev *), Bash(podbay *), Bash(git *), Bash(gh issue *), Bash(gh pr *), Bash(gh repo view *), Bash(free -g), Bash(df -h), Bash(nproc), Bash(uptime), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-settings.sh *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-clean-rust.sh *)
 ---
 
 # Orchestrate a fleet

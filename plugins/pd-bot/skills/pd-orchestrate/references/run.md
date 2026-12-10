@@ -45,7 +45,7 @@ A session that builds Rust keeps `CARGO_TARGET_DIR` unset or inside its workspac
 elsewhere it reports the folder, so clean-up can find it (`podbay.md`, Clean up).
 
 Models: workers usually run Sonnet 5.5, raising effort for hard work; reviewers Sonnet 5.5 at
-`high`, Opus 5.5 for depth L or risky tickets. Choose by what the task needs; `fleet-settings.py` writes
+`high`, Opus 5.5 for depth L or risky tickets. Choose by what the task needs; `fleet-settings.sh` writes
 whatever model you pick.
 
 ## Review

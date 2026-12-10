@@ -21,8 +21,8 @@ The orchestrator chooses the model and the effort for each session and subagent 
 - Pass `model` to an agent that has no model in its frontmatter: otherwise it inherits the main session's model.
 - Effort: Sonnet 5.5 `medium` for well-specified work, `high` for harder work. Opus 5.5 starts at `medium`. To get less thinking, lower the effort rather than adding prompt text.
 - Run independent tasks in parallel; run in sequence only when one needs another's result.
-- Context size: no pd-bot file caps it (#180). To cap every session on a machine, set `{"autoCompactWindow": 400000}` in `~/.claude/settings.json`. `fleet-settings.py --compact-window N` caps one workspace. After a compaction the orchestrator reads its run notes (`pd-orchestrate`) and carries on.
-- Token trim: the repo's `.claude/settings.json` turns off unused plugins and denies claude.ai connectors except Claude Docs and Context7. `fleet-settings.py` writes `plugins/pd-bot/scripts/fleet-trim.json` (no connectors) into each fleet workspace.
+- Context size: no pd-bot file caps it (#180). To cap every session on a machine, set `{"autoCompactWindow": 400000}` in `~/.claude/settings.json`. `plugins/pd-bot/skills/pd-setup/scripts/merge-trim.sh --compact-window N` caps one project. After a compaction the orchestrator reads its run notes (`pd-orchestrate`) and carries on.
+- Token trim: the repo's `.claude/settings.json` turns off unused plugins and denies claude.ai connectors except Claude Docs and Context7. `fleet-settings.sh` writes `plugins/pd-bot/scripts/fleet-trim.json` (no connectors) into each fleet workspace.
 
 ## Workflow
 
@@ -56,7 +56,7 @@ All hooks are registered in `plugins/pd-bot/hooks/hooks.json` and fail open; `me
 | Hook | Trigger | Action | Wired |
 |---|---|---|---|
 | `session-rules.sh` | SessionStart | Delivers `rules/behavior.md` as session context | ✅ |
-| `session-role.sh` | SessionStart | In the Pod Bay session of the main workspace (`src`), adds the orchestrator role text (`hooks/orchestrator-role.md`); silent in `src-NN`, in a nested `claude -p` and outside Pod Bay. `PD_BOT_ROLE` decides first (`orchestrator` gives the role, any other value none; `fleet-settings.py` sets it). Off with `{"orchestrator": "off"}` in `<repo>/.claude/pd-bot.json` | ✅ |
+| `session-role.sh` | SessionStart | In the Pod Bay session of the main workspace (`src`), adds the orchestrator role text (`hooks/orchestrator-role.md`); silent in `src-NN`, in a nested `claude -p` and outside Pod Bay. `PD_BOT_ROLE` decides first (`orchestrator` gives the role, any other value none; `fleet-settings.sh` sets it). Off with `{"orchestrator": "off"}` in `<repo>/.claude/pd-bot.json` | ✅ |
 | `secrets-scan.sh` | PreToolUse (Bash) | On `git commit`, scans what the commit will hold and blocks a secret pattern or a staged `.env` file (except `.env.example`). It stops habitual commits, not hostile ones (ADR 0004) | ✅ |
 | `merge-guard.sh` | PreToolUse (Bash, MCP merge tools) | A plain `gh pr merge <n>` / `glab mr merge <n>` into `feat/*` runs; every other merge, a push that reaches main or master, and an MCP merge tool asks the owner; in a subagent it denies; `--auto` and `--admin` are denied | ✅ |
 | `clean-worktrees.sh` | PostToolUse (Bash), SessionStart | After a merge and at session start, removes the worktree and branch of merged branches; skips protected names and worktrees a live process uses | ✅ |
