@@ -78,7 +78,7 @@ assert_rc_contains 1 "'demo.sh' is wired but it is not in"
 
 t "a repo settings.json that also wires hooks is caught (it would run twice)"
 r=$(lint_repo)
-printf '{"hooks":{"PreToolUse":[{"hooks":[{"command":"x"}]}]}}\n' > "$r/settings.json"
+mkdir -p "$r/.claude"; printf '{"hooks":{"PreToolUse":[{"hooks":[{"command":"x"}]}]}}\n' > "$r/.claude/settings.json"
 run_lint "$r"
 assert_rc_contains 1 "would run twice"
 

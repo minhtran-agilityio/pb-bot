@@ -36,14 +36,14 @@ a READY / CONFIRM / GRILL / BLOCKED gate before work; "done" names what was and 
 ## Open work
 
 Workflow issues (apps/ is out of scope for the workflow goal):
-- #202 check that the repo-root `settings.json` deny rules load at all.
 - #201 follow-ups on secrets-scan and merge-guard (stop-evidence and the py39 checker parts are
   now moot: both were removed).
 - #194, #151, #187 and the wiki epic #149 (#140–#148) concern removed or experimental tooling
   (fleet-check, wiki_gen.py): close or rescope them.
 
-Ideas from the comparison not yet taken: a short glossary kept during `pd-shape`; decision tickets
-with blocking edges for work too large for one session (Pocock's wayfinder).
+All eight ideas from the comparison are in, or were already there: `pd-shape` keeps a glossary and
+names which scope items each decision blocks; review already covers spec and correctness;
+`pd-diagnosing-bugs` already reproduces and minimizes.
 
 ## Stale branches
 

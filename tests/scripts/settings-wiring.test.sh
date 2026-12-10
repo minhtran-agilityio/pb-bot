@@ -36,16 +36,20 @@ for f in plugins/pd-bot/hooks/*.sh; do
 done
 [ "$ok" -eq 1 ] && pass || fail "a hook script is on disk but not wired"
 
-t "the repo's settings.json wires no hooks (the plugin's hooks.json does)"
-if jq -e '(.hooks // {}) | length == 0' settings.json >/dev/null 2>&1; then pass
-else fail "settings.json has hooks: $(jq -c .hooks settings.json)"; fi
+t "the repo's .claude/settings.json wires no hooks (the plugin's hooks.json does)"
+if jq -e '(.hooks // {}) | length == 0' .claude/settings.json >/dev/null 2>&1; then pass
+else fail "settings.json has hooks: $(jq -c .hooks .claude/settings.json)"; fi
 
 t "permissions.deny holds the approved rules and settings.json has no allow rules"
-if jq -e '(.permissions.deny | index("Read(./.env)") and index("Edit(./.env)") and index("Bash(git push --force*)") and index("Bash(git push * main)")) and (.permissions | has("allow") | not)' settings.json >/dev/null; then pass
-else fail "permissions: $(jq -c .permissions settings.json)"; fi
+if jq -e '(.permissions.deny | index("Read(./.env)") and index("Edit(./.env)") and index("Bash(git push --force*)") and index("Bash(git push * main)")) and (.permissions | has("allow") | not)' .claude/settings.json >/dev/null; then pass
+else fail "permissions: $(jq -c .permissions .claude/settings.json)"; fi
 
 t "permissions.deny also covers the push forms that name main or master by other spellings (ticket #190)"
-if jq -e '.permissions.deny as $d | ["Bash(git push *--all*)","Bash(git push *--mirror*)","Bash(git push *:main)","Bash(git push *:refs/heads/master)","Bash(git push * +main)","Bash(git push * \"main\")","Bash(git push * '"'"'master'"'"')"] | all(. as $r | $d | index($r))' settings.json >/dev/null; then pass
-else fail "missing push deny rule(s): $(jq -c '.permissions.deny' settings.json)"; fi
+if jq -e '.permissions.deny as $d | ["Bash(git push *--all*)","Bash(git push *--mirror*)","Bash(git push *:main)","Bash(git push *:refs/heads/master)","Bash(git push * +main)","Bash(git push * \"main\")","Bash(git push * '"'"'master'"'"')"] | all(. as $r | $d | index($r))' .claude/settings.json >/dev/null; then pass
+else fail "missing push deny rule(s): $(jq -c '.permissions.deny' .claude/settings.json)"; fi
+
+t "the repo's deny list holds every rule pd-setup's merge-deny.sh installs (#202)"
+OUT=$(bash "$ROOT/plugins/pd-bot/skills/pd-setup/scripts/merge-deny.sh" --dry-run "$ROOT/.claude/settings.json" 2>&1); RC=$?
+if [ "$RC" -eq 0 ] && ! printf '%s' "$OUT" | grep -q '^+'; then pass; else fail "missing: $OUT"; fi
 
 finish

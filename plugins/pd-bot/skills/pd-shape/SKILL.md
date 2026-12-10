@@ -17,7 +17,12 @@ Read what exists first: `docs/solutions/INDEX.md` (a solved problem can settle a
 prototype or `gh issue view <n> --comments`, and the code involved. Look up facts yourself; ask the
 owner only for decisions. For a prototype, `references/prototype-topics.md` lists what a prototype
 cannot show. Order the decisions so each is asked after the ones it depends on. When the request
-spans parts that share no files or data, shape them as separate designs.
+spans parts that share no files or data, shape them as separate designs. When it is too large for
+one session, name which scope items each decision blocks, so `pd-tickets` can order the work.
+
+Keep a short glossary in the brief as terms come up: each domain word in the owner's meaning, and
+the code's name for it when that differs. Workers and reviewers then use the owner's words, and
+a misread term surfaces before code.
 
 ## Ask
 
