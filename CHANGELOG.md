@@ -7,11 +7,18 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-10
+
 - Changed: the flow gives the model goals, reasons and completion criteria instead of policing scripts (ADR 0008, after "Unhobbling agent harnesses"). The orchestrator splits and orders the work, picks models and effort by judgment, reads the machine's free capacity with plain shell before it starts a session, keeps its run notes in a plain file in the git directory, and has one independent session review the finished work once. Workers choose their own method. Boosters and fixed step orders are gone from the skills.
 - Removed: `fleet-run.py` (run log CLI, cards, admission, done gate), `fleet-check.sh`, `fleet-gate.sh`, `plan_groups.py`, the `stop-evidence` and `pr-opened` hooks, the worker model guard in `fleet-settings.py` (`--depth`, `--escalated`), the agents `test-runner`, `task-reviewer`, `intent-reviewer`, `qa-writer`, `qa-verifier`, the skills `pd-intent-review` and `pd-implement`, and the STE prose baseline check. ADR 0007 is superseded. Kept as boundaries: `merge-guard.sh`, `secrets-scan.sh`, the deny rules, `clean-worktrees.sh`.
 - Added: `plugins/pd-bot/scripts/fleet-run.py`, the orchestrator's durable state (ADR 0007). An append-only run log in the git directory, one hand-off card per ticket, a done gate that parses the evidence, retries with an attempt plan, `needs_you` with a deadline that ends in `dead_letter`, idempotent side effects (`--key`), and a capacity preflight (RAM, CPU, disk, GPU, run slots) that admits every worker, reviewer, tester and advisor session. `pd-orchestrate` (`SKILL.md`, `protocol.md`, `run.md`, `stuck.md`, `podbay.md`, `milestone.md`) asks `fleet-run.py next` and routes the work instead of writing `specs/fleet/<run>/ledger.json`.
 - Added: `fleet-run.py card amend` fixes a card without losing the task's state and history (`card add` again would start the task over). Free text and `needs` can be rewritten; the gate's inputs only grow (`done_when` items, evidence ids, a `cmd` for an item that has none, deps on a live task without a cycle), and a change that would lower the done gate or the budget is refused. A `fleet-run.py` older than this one ignores `card_amended` events and folds the first card: run a log with one version of the script. `card add` now refuses an evidence item that nothing could ever record (an id the script does not read from a file, without `cmd`); run aisdlc-1 had such a card and could not reach `done`.
 - Removed: `plugins/pd-bot/scripts/ledger-backup.py` and its test. The run log is in the git directory already, so it needs no backup. An old `ledger.json` is no longer read.
+- Audit fixes: secrets-scan, merge-guard, stop-evidence, Python 3.9, clean-worktrees (PR #200)
+- fleet-check: the mirror's origin/main is --base, so the suite's shrink check runs (#172) (PR #205)
+- Fleet run log: append-only state, hand-off cards, capacity preflight (fleet-run.py) (PR #206)
+- fleet-run: card amend keeps a task's history; card add refuses an unrecordable evidence item (PR #207)
+- Simplify the flow: goals and criteria instead of policing scripts (ADR 0008) (PR #208)
 
 ## [0.6.3] — 2026-11-27
 
