@@ -7,6 +7,10 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Fixed
+
+- `pd-intake` gives READY, not CONFIRM, to a ticket that states its own exact check (a repro with the expected result). It writes that check as the `Verify:` row. Measured: 8/8 such runs were CONFIRM before, 4/4 READY after; a vague ticket still gets GRILL (2/2).
+
 ### Removed
 
 - **Breaking:** every Python script and its tests (ADR 0009). CI and `run-tests.sh` no longer need Python or pytest. `fleet-settings.py` is now `fleet-settings.sh`.
