@@ -68,26 +68,6 @@ assert_rc_not_contains() { # assert_rc_not_contains <rc> <substring>
   else fail "want rc=$1 and no '$2' — rc=$RC out: $(echo "$OUT" | head -4 | tr '\n' ' ')"; fi
 }
 
-# Shared pytest venv (created once per machine, reused across runs) + a `python` shim dir
-# to prepend to PATH — hooks prefer `python`, macOS/CI often only have `python3`.
-ensure_pyenv() {
-  # One venv per python major.minor, so sessions that run with different python3 on PATH
-  # (system 3.9, Homebrew 3.14) never delete each other's venv.
-  local ver
-  ver="$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null)" || return 1
-  PYENV_DIR="${TMPDIR:-/tmp}/pd-bot-tests-venv-$ver"
-  if [ ! -x "$PYENV_DIR/bin/python" ]; then
-    python3 -m venv "$PYENV_DIR" >/dev/null 2>&1 || return 1
-  fi
-  if ! "$PYENV_DIR/bin/python" -c 'import pytest, pytest_cov' 2>/dev/null; then
-    "$PYENV_DIR/bin/pip" install -q pytest pytest-cov >/dev/null 2>&1 || return 1
-  fi
-  "$PYENV_DIR/bin/python" -c 'import pytest, pytest_cov' 2>/dev/null || return 1
-  PYSHIM=$(mktemp -d); _CLEANUP_DIRS+=("$PYSHIM")
-  printf '#!/bin/bash\nexec "%s/bin/python" "$@"\n' "$PYENV_DIR" > "$PYSHIM/python"
-  chmod +x "$PYSHIM/python"
-}
-
 finish() {
   local rc=0
   [ "$FAIL" -gt 0 ] && rc=1

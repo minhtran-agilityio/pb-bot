@@ -8,6 +8,9 @@ Keep sections short; drop an empty one, except `Out of scope`.
 
 Source: <prototype path, issue or "owner text"> · Date: <YYYY-MM-DD>
 
+## Glossary
+- <term> -- <meaning in the owner's words>; code name: <identifier, if different>
+
 ## Goal
 <who uses it, which problem it solves, what success looks like>
 
@@ -26,7 +29,7 @@ Source: <prototype path, issue or "owner text"> · Date: <YYYY-MM-DD>
 - <speed, security, devices; what comes first>
 
 ## Decisions
-- <decision> -- why: <reason>. Owner first answer: <text | none>.
+- <decision> -- why: <reason>. Owner first answer: <text | none>. Blocks: <scope items, or none>
 
 ## Assumptions that would break this
 - <assumption> -- check: <how>

@@ -15,7 +15,7 @@
 #      (per-skill docs reference their own files relative to the skill dir).
 #   3. CLAUDE.md hook table: every `hook.sh` row exists in plugins/pd-bot/hooks/; ✅ rows
 #      are registered in hooks/hooks.json, ⬜ rows are not; every hooks/*.sh appears in the
-#      table; every script hooks.json registers exists; the repo's settings.json wires no hooks.
+#      table; every script hooks.json registers exists; the repo's .claude/settings.json wires no hooks.
 #   4. Plugin docs: each backticked path in plugins/pd-bot/**/*.md resolves inside the plugin.
 #
 # Known limitations: bare tokens without a slash (e.g. `.mcp.json`) are only caught
@@ -44,7 +44,7 @@ check_path() { # check_path <doc> <raw-path>
     specs/*) return ;;                                      # local-only by design
     docs|docs/*) return ;;                                  # local-only (gitignored); plugin docs mean a consumer's docs/
     agents/PROJECT.md) return ;;                            # legacy file: setup migrates it
-    .claude/*) p="${p#.claude/}" ;;                         # a consumer's own .claude/ folder
+    .claude/*) return ;;                                    # a consumer's own .claude/ folder: not in this repo
   esac
   [ -e "$p" ] && return
   # Docs inside the plugin cite plugin paths relative to the plugin root or a skill dir.
@@ -101,9 +101,9 @@ done
 for h in $REGISTERED; do
   [ -f "$PLUGIN/hooks/$h" ] || err "$HOOKS_JSON registers a script that does not exist: $h"
 done
-# A hook wired in both the plugin and the repo's settings.json would run twice.
-if [ -f settings.json ] && jq -e '(.hooks // {}) | length > 0' settings.json >/dev/null 2>&1; then
-  err "settings.json wires hooks; the plugin's hooks.json already does, so each would run twice"
+# A hook wired in both the plugin and the repo's .claude/settings.json would run twice.
+if [ -f .claude/settings.json ] && jq -e '(.hooks // {}) | length > 0' .claude/settings.json >/dev/null 2>&1; then
+  err ".claude/settings.json wires hooks; the plugin's hooks.json already does, so each would run twice"
 fi
 
 # ---- 4: plugin-side truth — lint the plugin tree, which is what a consumer receives ----

@@ -39,7 +39,7 @@ One session per workspace, so no two share a working tree. Before `start`, set t
 model, mode and role in its checkout:
 
 ```
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-settings.py --checkout <checkout> \
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-settings.sh --checkout <checkout> \
   --role worker|reviewer|tester|advisor|keeper --model <model id> --mode auto|acceptEdits \
   --ticket <id> --run <run> [--effort low|medium|high|xhigh]
 ```
@@ -70,7 +70,7 @@ sends its done message.
 ## Clean up
 
 Stop each session when its work is finished (`podbay-dev stop <name>`), then run
-`fleet-settings.py --checkout <checkout> --restore`. A ticket's sessions stay until its review
+`fleet-settings.sh --checkout <checkout> --restore`. A ticket's sessions stay until its review
 passed, since a failed check reopens it. By the end of the run, no session you started still runs.
 
 Remove a workspace yourself once every ticket that used it has a PR that is MERGED or CLOSED, its

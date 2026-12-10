@@ -10,6 +10,8 @@
 # Limits (ADR 0004: this stops habitual commits, not hostile ones):
 #  - a wrapper is not read: `bash -c '...'`, `find -exec git add`, `git --git-dir=D --work-tree=W commit`,
 #    `GIT_DIR=...`, `pushd`; a `git add` hidden in a wrapper is only seen as text (scanned as add -A);
+#  - a directory named at run time (`git -C "$VAR"`, `cd "$WT"`) cannot be read, so only the
+#    directory where the hook started is scanned;
 #  - the scan reads the repository it names (`-C`, `cd`). It turns off the common routes by which a
 #    repository's own config runs code (hooks, fsmonitor, filters, textconv, diff drivers, lazy fetch),
 #    but a hostile .git/config or .git/hooks is out of scope.
@@ -162,14 +164,15 @@ scan() {
     fi
   fi
   local diff
-  diff=$(gitx "$dir" diff --cached --no-textconv --no-ext-diff --ignore-submodules=all -U0 -- ':!*tests/*' ':!*__tests__/*' ':!*.example' ':!*.md' ':!docs/' 2>/dev/null)
+  # only added lines: a commit that removes a secret must pass (the `+++ ` file headers are dropped too)
+  diff=$(gitx "$dir" diff --cached --no-textconv --no-ext-diff --ignore-submodules=all -U0 -- ':!*tests/*' ':!*__tests__/*' ':!*.example' ':!*.md' ':!docs/' 2>/dev/null | grep -E '^\+' | grep -v '^+++ ')
   if printf '%s\n' "$diff" | grep -qEi -e "$PATTERN" ||
      printf '%s\n' "$diff" | grep -Eio -e "$AWS" | grep -qvEi -e "$CODEVAL" ||
      printf '%s\n' "$diff" | grep -Eo -e "$ENVPAT" | grep -qvE -e "$CODEVAL"; then
     block "potential secret in the changes this commit would include. Run 'git diff HEAD', move the value to an env var, re-stage. If it is a fake test value, ask the owner."
   fi
   local envfile
-  envfile=$(gitx "$dir" -c core.quotepath=off diff --cached --no-textconv --no-ext-diff --ignore-submodules=all --name-only 2>/dev/null | grep -E '(^|/)([^/]*\.env|\.env\.[^/]*)$' | grep -vE '(^|/)[^/]*\.env\.example$' | head -n 1)
+  envfile=$(gitx "$dir" -c core.quotepath=off diff --cached --no-textconv --no-ext-diff --ignore-submodules=all --diff-filter=d --name-only 2>/dev/null | grep -E '(^|/)([^/]*\.env|\.env\.[^/]*)$' | grep -vE '(^|/)[^/]*\.env\.example$' | head -n 1)
   if [ -n "$envfile" ]; then
     block "a .env file is staged ($envfile). Unstage it (git restore --staged <file>), gitignore it, and commit a .env.example instead."
   fi

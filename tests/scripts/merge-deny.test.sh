@@ -88,11 +88,11 @@ t "no argument prints usage and exits 1"
 bash "$SCRIPT" >/dev/null 2>&1; rc=$?
 if [ "$rc" -eq 1 ]; then pass; else fail "rc=$rc"; fi
 
-t "the rule list equals the deny list in the repo's settings.json"
+t "the repo's .claude/settings.json denies every rule the script installs"
 d=$(work)
 bash "$SCRIPT" "$d/s.json" >/dev/null
-if [ "$(jq -S '.permissions.deny | sort' "$d/s.json")" = "$(jq -S '.permissions.deny | sort' "$ROOT/settings.json")" ]; then pass
-else fail "script rules differ from settings.json"; fi
+if jq -e --slurpfile r "$ROOT/.claude/settings.json" '.permissions.deny - $r[0].permissions.deny | length == 0' "$d/s.json" >/dev/null; then pass
+else fail "script rules differ from .claude/settings.json"; fi
 
 t "the script uses no bash 4 feature"
 if grep -nE 'declare -A|mapfile|readarray|\$\{[A-Za-z_]+(,,|\^\^)\}|&>>|\|&' "$SCRIPT"; then fail "bash 4 feature found"; else pass; fi

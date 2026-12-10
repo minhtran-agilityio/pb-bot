@@ -7,7 +7,8 @@ allowed-tools: Read, Write, Grep, Glob, AskUserQuestion
 # Writing Plans
 
 A plan is worth writing when the work has several moving parts, or when steps go to separate
-agents that need a clear contract. For a one-step change, skip it.
+agents that need a clear contract. Size it to intake's size: S needs no plan; M a few steps; L a
+plan a reader with no context could follow, with exact paths and a check per step.
 
 Read `specs/<slug>/intent.md`, and `specs/<slug>/design.md`, a design ADR in `docs/adr/` and
 `research-brief.md` when they exist. Write `specs/<slug>/plan.md` (local scratch) from

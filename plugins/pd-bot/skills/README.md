@@ -33,24 +33,18 @@ A bug fix starts with a test that fails for the reported reason (`pd-diagnosing-
 | `pd-uat` | Checking the running app against the owner's words, blind to plan and diff | A scenario table with PASS or FAIL per AC |
 | `pd-verify` | A ticket has a `Verify:` row and its code is ready | A pass or fail table from assertions |
 | `pd-finishing-a-development-branch` | The branch is done | Tests run, branch pushed, one PR; never merges |
-| `pd-decision-record` | An agent decided something without asking | `decisions[]`, ADR files for the few that warrant one, a PR `## Decisions` section |
 | `pd-tickets` | The owner has a brief and wants issues (user-invoked) | GitHub issues, an epic, an optional milestone |
 | `pd-orchestrate` | The owner asks to run tickets with agent sessions | One PR per ticket, a final report |
 | `pd-advise` | An advisor session gets a request | A solution with diagnosis and risks |
 | `pd-compound` | A session produced a reusable learning | `docs/solutions/<category>/<slug>.md`, rebuilt `INDEX.md` |
-| `pd-recall` | Starting a task, to see what `docs/solutions/` knows (user-invoked, read-only) | Matching records and a search surface |
-| `pd-session-retro` | After a session with friction (user-invoked) | Ranked fix proposals; edits nothing |
-| `pd-release-notes` | Drafting GitHub Release notes (`/pd-bot:pd-release-notes`); breaking changes come from a `!:` title, a `BREAKING CHANGE:` footer or a breaking label | A draft plus a fact-list JSON |
-| `pd-release-summary` | A plain-language release summary from that fact list (user-invoked) | `docs/releases/v<version>-summary.md` |
-| `pd-asd-ste100` | Writing English that an agent or tool must read without help | Text in ASD-STE100 style |
 
 Agents in `agents/`: `implementer`, `researcher`, `advisor`, and `security-reviewer` for risky
 changes.
 
 ## Knowledge
 
-`pd-compound` writes lessons to `docs/solutions/` and rebuilds its `INDEX.md`; `pd-shape`,
-`pd-xia2` and `pd-recall` read them. Decisions go to `docs/adr/`. Schema:
+`pd-compound` writes lessons to `docs/solutions/` and updates its `INDEX.md`; `pd-shape` and
+`pd-xia2` read them. Decisions go to `docs/adr/`. Schema:
 `docs/solutions/README.md` (scaffolded by `/pd-bot:pd-setup`).
 
 ## Hooks

@@ -17,7 +17,12 @@ Read what exists first: `docs/solutions/INDEX.md` (a solved problem can settle a
 prototype or `gh issue view <n> --comments`, and the code involved. Look up facts yourself; ask the
 owner only for decisions. For a prototype, `references/prototype-topics.md` lists what a prototype
 cannot show. Order the decisions so each is asked after the ones it depends on. When the request
-spans parts that share no files or data, shape them as separate designs.
+spans parts that share no files or data, shape them as separate designs. When it is too large for
+one session, name which scope items each decision blocks, so `pd-tickets` can order the work.
+
+Keep a short glossary in the brief as terms come up: each domain word in the owner's meaning, and
+the code's name for it when that differs. Workers and reviewers then use the owner's words, and
+a misread term surfaces before code.
 
 ## Ask
 
@@ -28,9 +33,9 @@ rounds: record the recommended answer with `needs_review: true`.
 
 When a decision meets all 3 conditions in `references/adr.md` (repo-wide, hard to reverse, real
 options), ask: "Make this an ADR?" Each yes follows that file. Every other decision stays in the
-brief. Git, `gh issue comment`, `gh pr create` and `write_adrs.py` each show the owner a permission
+brief. Git, `gh issue comment` and `gh pr create` each show the owner a permission
 prompt.
-<!-- pd-bot:owner-approves git; gh issue comment; gh pr create; python3 ${CLAUDE_PLUGIN_ROOT}/scripts/write_adrs.py -->
+<!-- pd-bot:owner-approves git; gh issue comment; gh pr create -->
 
 ## Output
 

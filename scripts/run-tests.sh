@@ -1,6 +1,6 @@
 #!/bin/bash
 # Test entry point — run everything CI runs:
-#   L1  syntax (bash -n) + doc-truth and adr-paths lints
+#   L1  syntax (bash -n) and repo lints
 #   L2  hook contract tests          (tests/hooks/*.test.sh)
 #   L3  script integration tests     (tests/scripts/*.test.sh)
 # Usage: bash scripts/run-tests.sh
@@ -11,19 +11,9 @@ FAILED=0
 # failed instead of leaving it to be found in ~1000 lines of output.
 FAILED_STEPS=()
 fail() { FAILED=1; FAILED_STEPS+=("$1"); }
-# A skipped Python step is named in the final summary. With REQUIRE_PYTEST=1 (CI sets it) a skip
-# is a failure instead.
-SKIPPED_STEPS=()
-skip_python() { # skip_python <step> <reason>
-  if [ "${REQUIRE_PYTEST:-}" = 1 ]; then
-    echo "  ✗ $1: $2 (REQUIRE_PYTEST=1)"; fail "$1: $2"
-  else
-    echo "  skip — $2"; SKIPPED_STEPS+=("$1: $2")
-  fi
-}
 STEP_LOG="$(mktemp)"
-# Suites and pytest run through tee, so their stdout is a pipe; keep colour on a terminal.
-if [ -t 1 ]; then export PD_BOT_TEST_COLOR=1; PYTEST_COLOR=--color=yes; else PYTEST_COLOR=--color=no; fi
+# Suites run through a pipe; keep colour on a terminal.
+if [ -t 1 ]; then export PD_BOT_TEST_COLOR=1; fi
 ESC="$(printf '\033')"
 # record_details <ERE>: add each STEP_LOG line matching the marker <ERE>, minus the marker, to
 # the summary. Colour codes are removed first so they cannot hide a marker.
@@ -42,65 +32,11 @@ for f in plugins/pd-bot/hooks/*.sh plugins/pd-bot/scripts/*.sh scripts/*.sh test
 done
 echo "  ✓ bash -n clean"
 
-echo "== L1: doc-truth lint =="
-bash scripts/lint-doc-truth.sh || fail "scripts/lint-doc-truth.sh"
-
-echo "== L1: adr-paths lint =="
-bash scripts/lint-adr-paths.sh || fail "scripts/lint-adr-paths.sh"
-
-echo "== L1: skill-bash lint =="
-bash scripts/lint-skill-bash.sh || fail "scripts/lint-skill-bash.sh"
-
-echo "== L1: hook repo-root source =="
-bash scripts/check-hook-root-source.sh || fail "scripts/check-hook-root-source.sh"
-
-echo "== L1: plugin validate (skills + agents frontmatter) =="
-bash scripts/check-plugin-validate.sh || fail "scripts/check-plugin-validate.sh"
-
-echo "== L1: plugin.json version matches VERSION =="
-bash scripts/check-plugin-version.sh || fail "scripts/check-plugin-version.sh"
-
-echo "== L1: markdown links =="
-bash scripts/check-md-links.sh || fail "scripts/check-md-links.sh"
-
-echo "== L1: skill allowed-tools =="
-bash scripts/check-allowed-tools.sh || fail "scripts/check-allowed-tools.sh"
-if command -v python3 >/dev/null 2>&1; then
-  python3 scripts/check_allowed_tools_wide.py || fail "scripts/check_allowed_tools_wide.py"
-else
-  skip_python "scripts/check_allowed_tools_wide.py" "no python3"
-fi
-
-echo "== L1: python 3.9 compatibility (macOS system python3) =="
-if command -v python3 >/dev/null 2>&1; then
-  python3 scripts/check_py39_compat.py || fail "scripts/check_py39_compat.py"
-else
-  skip_python "scripts/check_py39_compat.py" "no python3"
-fi
-
-echo "== L1: skill and agent registry (scanned from disk) =="
-if command -v python3 >/dev/null 2>&1; then
-  python3 scripts/check_frontmatter_contract.py || fail "scripts/check_frontmatter_contract.py"
-  python3 scripts/check_skill_tool_conformance.py || fail "scripts/check_skill_tool_conformance.py"
-else
-  skip_python "frontmatter and tool-conformance checks" "no python3"
-fi
-
-echo "== L1: STE linter self-test and prose baseline =="
-# The self-test can fail the suite. The baseline check reports only and always exits 0.
-if command -v python3 >/dev/null 2>&1; then
-  python3 plugins/pd-bot/skills/pd-asd-ste100/scripts/ste-lint.py --selftest || fail "ste-lint.py --selftest"
-else
-  skip_python "ste-lint selftest" "no python3"
-fi
-
-# Build the shared pytest venv once, before anything runs concurrently: on a fresh machine
-# (every CI run) parallel suites calling ensure_pyenv would race on venv creation + pip.
-# pytest-xdist is best-effort — the pytest step below uses it only when it imports.
-PYENV_BIN="$(bash -c 'source tests/lib.sh; ensure_pyenv && rm -rf "$PYSHIM" && echo "$PYENV_DIR/bin"' 2>/dev/null)"
-if [ -n "$PYENV_BIN" ] && ! "$PYENV_BIN/python" -c 'import xdist' 2>/dev/null; then
-  "$PYENV_BIN/pip" install -q pytest-xdist >/dev/null 2>&1 || true
-fi
+for lint in lint-doc-truth lint-adr-paths lint-skill-bash check-hook-root-source \
+            check-plugin-validate check-plugin-version check-md-links check-allowed-tools; do
+  echo "== L1: $lint =="
+  bash "scripts/$lint.sh" || fail "scripts/$lint.sh"
+done
 
 # Suites are hermetic (each works in its own mktemp repo — see tests/lib.sh), so they run
 # in parallel. Each writes its own log, replayed below in glob order so output reads as if
@@ -133,35 +69,7 @@ for suite in "${SUITES[@]}"; do
 done
 
 echo ""
-echo "== L2: python unit tests =="
-# Prefer the shared venv lib.sh builds; else system python3; skip if pytest is unavailable.
-PYBIN=""
-[ -n "$PYENV_BIN" ] && PYBIN="$PYENV_BIN/python"
-[ -x "$PYBIN" ] || PYBIN="$(command -v python3 || true)"
-if [ -n "$PYBIN" ] && "$PYBIN" -c 'import pytest' >/dev/null 2>&1; then
-  # Every unit test under scripts/ and plugins/pd-bot/ — collected, not hand-listed: the
-  # hand list drifted and left four test files running nowhere.
-  PYTESTS="$(find scripts plugins/pd-bot -name 'test_*.py' -not -path '*/__pycache__/*' | LC_ALL=C sort | tr '\n' ' ')"
-  XDIST=""
-  "$PYBIN" -c 'import xdist' >/dev/null 2>&1 && XDIST="-n $SUITE_JOBS"
-  # shellcheck disable=SC2086
-  "$PYBIN" -m pytest $PYTESTS $XDIST -q --no-header --no-cov -p no:cacheprovider "$PYTEST_COLOR" 2>&1 | tee "$STEP_LOG"
-  if [ "${PIPESTATUS[0]}" -ne 0 ]; then
-    fail "pytest"
-    record_details '^(FAILED|ERROR) '
-  fi
-else
-  skip_python "pytest layer" "no python3 with pytest available (offline pip install?)"
-fi
-
-echo ""
-if [ "${#SKIPPED_STEPS[@]}" -gt 0 ]; then
-  echo "SKIPPED (not run, so not proven):"
-  printf '  %s\n' "${SKIPPED_STEPS[@]}"
-fi
-if [ "$FAILED" -eq 0 ] && [ "${#SKIPPED_STEPS[@]}" -gt 0 ]; then
-  echo "GREEN WITH SKIPS (set REQUIRE_PYTEST=1 to make a skip fail)"
-elif [ "$FAILED" -eq 0 ]; then
+if [ "$FAILED" -eq 0 ]; then
   echo "ALL GREEN"
 else
   echo "FAILURES:"
