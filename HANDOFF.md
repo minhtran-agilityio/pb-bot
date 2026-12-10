@@ -14,7 +14,7 @@ tickets at once with Pod Bay sessions. Hooks block secrets in commits and ask be
 ## State
 
 - v0.7.0 (PR #208, ADR 0008): goals and criteria instead of procedures and checking scripts.
-- This branch (ADR 0009): no Python or JS left; 15 dev-workflow skills; tests that only grep skill
+- v0.7.0 + PR #210 (ADR 0009): no Python or JS left; 15 dev-workflow skills; tests that only grep skill
   prose are gone; the suite is bash only.
 - Skills kept: setup, intake, shape, xia2 (research), writing-plans, diagnosing-bugs, work, review,
   uat, verify, finishing-a-development-branch, tickets, orchestrate, advise, compound.
@@ -35,12 +35,10 @@ a READY / CONFIRM / GRILL / BLOCKED gate before work; "done" names what was and 
 
 ## Open work
 
-Workflow issues (apps/ is out of scope for the workflow goal):
-- #201: F4 (secrets-scan) and F5 (merge-guard) are fixed in PR #210; F2, F3 and F6 are moot
-  (stop-evidence and the py39 checker are gone); the run-time directory case is a stated limit of
-  secrets-scan and the hook has a 30 s timeout. Nothing open: close #201 after the merge.
-- #194, #151, #187 and the wiki epic #149 (#140–#148) concern removed or experimental tooling
-  (fleet-check, wiki_gen.py): close or rescope them.
+No workflow issue is open except #17 (a `--show` option for the fleet settings script; the bash
+port in #210 dropped it because nothing called it). #201 and #202 were fixed in #210; the
+fleet-check, test-venv and wiki issues (#194, #151, #187, #149, #140–#148) were closed as not
+planned. The other open issues concern `apps/` (Pod Board, Shape Board), outside the workflow.
 
 All eight ideas from the comparison are in, or were already there: `pd-shape` keeps a glossary and
 names which scope items each decision blocks; review already covers spec and correctness;
