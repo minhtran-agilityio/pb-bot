@@ -35,9 +35,8 @@ a READY / CONFIRM / GRILL / BLOCKED gate before work; "done" names what was and 
 
 ## Open work
 
-No workflow issue is open except #17 (a `--show` option for the fleet settings script; the bash
-port in #210 dropped it because nothing called it). #201 and #202 were fixed in #210; the
-fleet-check, test-venv and wiki issues (#194, #151, #187, #149, #140–#148) were closed as not
+No workflow issue is open. #201 and #202 were fixed in #210; the
+fleet-check, test-venv and wiki issues (#194, #151, #187, #149, #140–#148) and #17 were closed as not
 planned. The other open issues concern `apps/` (Pod Board, Shape Board), outside the workflow.
 
 All eight ideas from the comparison are in, or were already there: `pd-shape` keeps a glossary and
