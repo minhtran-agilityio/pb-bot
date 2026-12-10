@@ -7,9 +7,19 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.8.1] — 2026-12-10
+
+**Main change:** each round now runs only the tests and e2e specs the change can affect. The full suite runs once per ticket, by CI or the reviewer. On a ticket with a long e2e suite this saves hours: Gyre PS-import ran full Playwright (16–24 min) 7 times, and a targeted run takes ~30 s.
+
+**Upgrading:** `claude plugin update pd-bot@pd-bot`, then restart the session. Projects set up earlier can rerun `/pd-bot:pd-setup` to add targeted test commands and shared-ground paths to `## Run and test`; this is optional.
+
 ### Changed
 
 - Tests run to the change (`pd-work/references/test-scope.md`). Each round runs the tests and e2e specs the diff can affect. The full suite runs once per ticket, by CI or by the reviewer, unless the change touches shared ground. A known failure on the base is proven once, and a long suite runs in the background. `pd-work`, `pd-review`, `pd-finishing-a-development-branch`, `pd-setup` and the orchestrator brief point to it. Measured on a sample with a slow e2e suite (4 specs, 20 s each): a change to one module ran 1 spec instead of 4 (53 s instead of 111 s wall); a change to a shared module ran the 2 specs that use it instead of 4 (85–94 s instead of 124–138 s). The hidden checks passed in every run. On Gyre ticket PS-import, the worker ran full Playwright (16–24 min) 7 times.
+
+### Pull requests
+
+- #214 perf(workflow): run the tests the change can affect, full suite once per ticket
 
 ## [0.8.0] — 2026-12-10
 
