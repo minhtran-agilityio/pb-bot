@@ -68,7 +68,7 @@ class Fleet:
 
     def card(self, run="r1", **kw):
         c = {"task": "1", "kind": "other", "objective": "do it", "done_when": ["it is done"],
-             "evidence": [{"id": "suite", "desc": "suite green"}]}
+             "evidence": [{"id": "suite", "desc": "suite green", "cmd": ["true"]}]}
         c.update(kw)
         p = self.tmp / f"card-{c['task']}.json"
         p.write_text(json.dumps(c))
@@ -934,11 +934,98 @@ def test_f3_run_cmd_is_tied_to_the_task_head(f):
 
 def test_r2_f1_run_cmd_needs_a_card_cmd(f):
     f.init(mode="local")
-    f.card()  # the suite item has no cmd
+    r = f.card(evidence=[{"id": "suite"}])  # an item nothing could ever record
+    assert r.returncode == 1 and "needs a cmd" in r.stderr
+    assert f.card(evidence=[{"id": "security"}, {"id": "pr"}]).returncode == 0  # read from a file
+
+
+def amend(f, **kw):
+    c = {"task": "1", "kind": "other", "objective": "do it", "done_when": ["it is done"],
+         "evidence": [{"id": "suite", "desc": "suite green", "cmd": ["true"]}]}
+    c.update(kw)
+    return f.run("card", "amend", "--run", "r1", "--file", f.write("amend.json", c))
+
+
+def test_card_amend_keeps_state_and_history(f):
+    f.init(mode="local")
+    f.card()
     to_verifying(f, delivered=True)
-    r = f.run("evidence", "--run", "r1", "--task", "1", "--id", "suite", "--run-cmd", "--", "true")
-    assert r.returncode == 1 and "no cmd" in r.stderr
-    assert f.run("done", "--run", "r1", "--task", "1").returncode == 1
+    before = f.status()["1"]
+    r = amend(f, objective="do it well", done_when=["it is done", "it is documented"],
+              evidence=[{"id": "suite", "cmd": ["true"]}, {"id": "lint", "cmd": ["true"]}])
+    assert r.returncode == 0, r.stderr
+    after = f.status()["1"]
+    assert after["state"] == before["state"] == "verifying"
+    assert after["attempts"] == before["attempts"]
+    assert [e["type"] for e in f.events()].count("card") == 1
+    assert f.events()[-1]["type"] == "card_amended"
+    r = f.run("done", "--run", "r1", "--task", "1")
+    assert r.returncode == 1 and "lint" in r.stderr  # the new item is required at once
+
+
+@pytest.mark.parametrize("kw, msg", [
+    ({"risky": True}, "risky cannot change"),
+    ({"kind": "docs"}, "kind cannot change"),
+    ({"max_attempts": 9}, "max_attempts cannot change"),
+    ({"done_when": ["something else"]}, "done_when item(s) removed"),
+    ({"evidence": [{"id": "lint", "cmd": ["true"]}]}, "evidence suite removed"),
+    ({"evidence": [{"id": "suite", "cmd": ["false"]}]}, "cmd cannot change"),
+    ({}, "unchanged"),
+])
+def test_card_amend_never_weakens_the_card(f, kw, msg):
+    f.init(mode="local")
+    f.card()
+    r = amend(f, **kw)
+    assert r.returncode == 1 and msg in r.stderr, r.stderr
+
+
+def test_card_amend_keeps_needs_when_left_out(f):
+    f.init(mode="local")
+    f.card(needs={"ram_mb": 4000, "cpu": 1, "disk_mb": 100})
+    f.ok("card", "amend", "--run", "r1", "--file", f.write("a.json", {
+        "task": "1", "kind": "other", "objective": "do it better", "done_when": ["it is done"],
+        "evidence": [{"id": "suite", "desc": "suite green", "cmd": ["true"]}]}))
+    card = [e for e in f.events() if e["type"] == "card_amended"][-1]["data"]["card"]
+    assert card["needs"]["ram_mb"] == 4000
+
+
+def test_card_amend_checks_added_deps(f):
+    f.init(mode="local")
+    f.card()
+    f.card(task="2", deps=["1"])
+    r = amend(f, deps=["nope"])
+    assert r.returncode == 1 and "no card" in r.stderr
+    r = amend(f, deps=["2"])
+    assert r.returncode == 1 and "cycle" in r.stderr
+    f.card(task="3")
+    f.ok("ask", "--run", "r1", "--task", "3", "--question", "q?", "--action", "a", "--deadline", "1h")
+    f.ok("close", "--run", "r1", "--task", "3", "--reason", "owner closed it")
+    r = amend(f, deps=["3"])
+    assert r.returncode == 1 and "without the gate" in r.stderr
+
+
+def test_card_amend_refuses_unknown_and_finished_tasks(f):
+    f.init(mode="local")
+    r = amend(f)
+    assert r.returncode == 1 and "card add" in r.stderr
+    f.card()
+    f.ok("ask", "--run", "r1", "--task", "1", "--question", "q?", "--action", "a",
+         "--deadline", "1h")
+    f.ok("close", "--run", "r1", "--task", "1", "--reason", "owner closed it")
+    r = amend(f, objective="again")
+    assert r.returncode == 1 and "dead_letter" in r.stderr
+
+
+def test_card_amend_adds_a_missing_cmd_to_an_old_card(f):
+    """A log written before cards needed a cmd: amend gives the item one, keeping history."""
+    f.init(mode="local")
+    f.card()
+    evs = f.events()
+    evs[-1]["data"]["card"]["evidence"] = [{"id": "suite", "desc": "suite green"}]
+    f.logfile().write_text("".join(json.dumps(e) + "\n" for e in evs))
+    r = amend(f)
+    assert r.returncode == 0, r.stderr
+    assert f.status()["1"]["state"] == "ready"
 
 
 def test_r2_f6_finding_without_status_is_open(f):
