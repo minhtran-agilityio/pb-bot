@@ -7,6 +7,10 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Fixed
+
+- The orchestrator stops a fleet session once it has reported and nothing waits on it, even while its ticket is still open (PR held, merge pending). It checks `podbay-dev ls` against its notes at every idle notice, owner turn, compaction and final report, and logs each session's lifecycle in `notes.md`. A session reused for a new role, ticket or run first gets `fleet-settings.sh` and a restart. On one Gyre run, three sessions sat idle for 7.5 h after their review passed, on settings left from earlier runs, with the disk at 97%. Files: `pd-orchestrate/references/podbay.md`, `run.md`, `hooks/orchestrator-role.md`.
+
 ## [0.8.1] — 2026-12-10
 
 **Main change:** each round now runs only the tests and e2e specs the change can affect. The full suite runs once per ticket, by CI or the reviewer. On a ticket with a long e2e suite this saves hours: Gyre PS-import ran full Playwright (16–24 min) 7 times, and a targeted run takes ~30 s.

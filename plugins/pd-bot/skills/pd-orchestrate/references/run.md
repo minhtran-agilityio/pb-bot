@@ -7,7 +7,9 @@ Part of `pd-bot:pd-orchestrate`. Reasons and limits, not a procedure.
 `<git dir>/pd-bot/runs/<run>/notes.md`. It is in the git directory so `git clean` leaves it and
 nobody commits it. Append a short dated line whenever something changes that a successor would
 need: the goal and base, each task with its `done_when`, which session and workspace works on it,
-attempts and their outcome, PRs and their state, open owner questions with the exact wording, the
+attempts and their outcome, PRs and their state, a session line at every change
+(`session <title> <checkout> <role> <model> <ticket> assigned|reported|stopped`), so a successor
+knows which sessions are done and can stop them, open owner questions with the exact wording, the
 owner's answers verbatim, and workspaces you kept and why. Before you push, open a PR or start a
 session, read your notes so a resumed run does not do it twice.
 
@@ -81,6 +83,6 @@ body sections of `pd-bot:pd-finishing-a-development-branch`. Wait for CI on the 
 ## Final report
 
 Lead with the outcome. Per ticket: state, PR, CI, review rounds, what nobody verified, open owner
-decisions. Then cost (`podbay-dev usage`), sessions still running, workspaces removed and each kept
+decisions. Then cost (`podbay-dev usage`), sessions still running (each with the reason; normally none), workspaces removed and each kept
 workspace with its reason, the `freed` line of the Rust clean-up, and what you would change next
 time.
