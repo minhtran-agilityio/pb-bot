@@ -4,7 +4,7 @@ Review-only rules for the reviewer session (`pd-bot:pd-review`). The reviewer re
 
 ## What Important means here
 
-Important is a finding that breaks the behavior of a hook, of a fleet check script or of the merge rule, or that weakens a test. Naming, style and wording are Nit at most.
+Important is a finding that breaks the behavior of a hook, of a script under `plugins/pd-bot/scripts/` or of the merge rule, or that weakens a test. Naming, style and wording are Nit at most.
 
 ## Cap the nits
 
@@ -12,16 +12,16 @@ Report at most five Nits per review. Keep the five most useful and drop the rest
 
 ## Do not report
 
-- Anything CI already checks: shellcheck (`bash scripts/check-shellcheck.sh`), `claude plugin validate --strict` and the STE lint.
-- Files under `specs/` (local scratch, gitignored) and `tests/evals/*/runs/`.
+- Anything CI already checks: shellcheck (`bash scripts/check-shellcheck.sh`), `claude plugin validate --strict`, and the lints in `scripts/run-tests.sh` (doc truth, ADR paths, links, allowed tools).
+- Files under `specs/` (local scratch, gitignored).
 - A merge-guard bypass that needs a hidden command (escape, script, interpreter, token); out of scope per ADR 0004.
 
 ## Always check
 
-| Trigger in the diff | Check | Source |
-| --- | --- | --- |
-| A bash array iterated under `set -u`, or an "advisory, never blocks" block | Empty-array expansion is guarded for bash 3.2; the block is bounded with a command-level fallback, not an exception allowlist | docs/solutions/scripts/bash-empty-array-and-jsonl-parsing-gotchas.md |
-| A script decides whether it may prompt the user (`[ -r /dev/tty ]`, `[ -t 0 ]`) | It opens `/dev/tty` instead of testing mode bits | docs/solutions/scripts/test-r-dev-tty-does-not-detect-missing-controlling-terminal.md |
-| A spec, plan or test asserts that something does not exist or is never shipped | The claim was checked against the tree with `ls` or `git ls-files` | docs/solutions/harness/unverified-premise-propagates-through-plan-anchored-reviews.md |
-| A hook or script derives the project root from its own file location | It asks the runtime (`CLAUDE_PROJECT_DIR`) and does not infer the repo from `SCRIPT_DIR` | docs/solutions/harness/hook-root-must-not-come-from-install-location.md |
-| A new ratchet or checker added by the same change that fixes a defect | It matches the defect's shape, not one spelling, and was run against the pre-fix tree | docs/solutions/harness/ratchet-matches-spelling-not-property.md |
+| Trigger in the diff | Check |
+| --- | --- |
+| A bash array iterated under `set -u`, or an "advisory, never blocks" block | Empty-array expansion is guarded for bash 3.2; the block is bounded with a command-level fallback, not an exception allowlist |
+| A script decides whether it may prompt the user (`[ -r /dev/tty ]`, `[ -t 0 ]`) | It opens `/dev/tty` instead of testing mode bits |
+| A spec, plan or test asserts that something does not exist or is never shipped | The claim was checked against the tree with `ls` or `git ls-files` |
+| A hook or script derives the project root from its own file location | It asks the runtime (`CLAUDE_PROJECT_DIR`) and does not infer the repo from `SCRIPT_DIR` |
+| A new ratchet or checker added by the same change that fixes a defect | It matches the defect's shape, not one spelling, and was run against the pre-fix tree |

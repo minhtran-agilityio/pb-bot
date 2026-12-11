@@ -18,11 +18,14 @@ orchestrator is stuck.
 
 A bug fix starts with a test that fails for the reported reason (`pd-diagnosing-bugs`).
 
+Tests run to the change: each round runs the tests and e2e specs the diff can affect, and the
+full suite runs once per ticket, by CI or the reviewer (`pd-work/references/test-scope.md`).
+
 ## Skills
 
 | Skill | Use it when | Output |
 |---|---|---|
-| `pd-setup` | Once per project after installing the plugin (user-invoked) | Scaffold, `## Run and test` proposal, merged deny rules, `specs/` ignored |
+| `pd-setup` | Once per project after installing the plugin (user-invoked) | Scaffold, `## Run and test` proposal (targeted, full and e2e commands), merged deny rules, `specs/` ignored, orchestrator role choice, token trim |
 | `pd-intake` | Before starting a ticket | READY / CONFIRM / GRILL / BLOCKED, a size S / M / L, `specs/<slug>/intent.md` |
 | `pd-shape` | A finalized prototype, a GRILL ticket, or an unclear approach | An owner-confirmed `specs/<slug>/brief.md`; a design note when useful; ADR PR only for an accepted repo-level decision |
 | `pd-xia2` | Before building on code or a library nobody has explained | A research brief, cited |
@@ -34,16 +37,16 @@ A bug fix starts with a test that fails for the reported reason (`pd-diagnosing-
 | `pd-verify` | A ticket has a `Verify:` row and its code is ready | A pass or fail table from assertions |
 | `pd-finishing-a-development-branch` | The branch is done | Tests run, branch pushed, one PR; never merges |
 | `pd-tickets` | The owner has a brief and wants issues (user-invoked) | GitHub issues, an epic, an optional milestone |
-| `pd-orchestrate` | The owner asks to run tickets with agent sessions | One PR per ticket, a final report |
+| `pd-orchestrate` | The owner asks to run tickets with agent sessions | One PR per ticket, a final report; stops each session once it has reported |
 | `pd-advise` | An advisor session gets a request | A solution with diagnosis and risks |
-| `pd-compound` | A session produced a reusable learning | `docs/solutions/<category>/<slug>.md`, rebuilt `INDEX.md` |
+| `pd-compound` | A session produced a reusable learning | A lesson in `docs/solutions/<category>/<slug>.md` (and its `INDEX.md` line) or an ADR in `docs/adr/` |
 
 Agents in `agents/`: `implementer`, `researcher`, `advisor`, and `security-reviewer` for risky
 changes.
 
 ## Knowledge
 
-`pd-compound` writes lessons to `docs/solutions/` and updates its `INDEX.md`; `pd-shape` and
+`pd-compound` writes lessons to `docs/solutions/` (and updates its `INDEX.md`) and ADRs to `docs/adr/`; `pd-shape` and
 `pd-xia2` read them. Decisions go to `docs/adr/`. Schema:
 `docs/solutions/README.md` (scaffolded by `/pd-bot:pd-setup`).
 

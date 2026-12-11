@@ -18,7 +18,8 @@ and handoff map. Read both before you change a skill, an agent, a hook or a scri
 - `tests/` - `hooks/` and `scripts/` hold contract and integration tests, `fixtures/` their inputs.
 - `apps/pod-board/` - the Pod Bay session board (a Tauri menu bar app).
 - `assets/` - images that the READMEs show.
-- `docs/` and `specs/` are local only and gitignored. Do not link to them from tracked files.
+- `docs/adr/` - the decision records (tracked). The rest of `docs/` and `specs/` is local only and
+  gitignored: do not link to it from tracked files.
 
 ## Commands
 
@@ -30,7 +31,8 @@ and handoff map. Read both before you change a skill, an agent, a hook or a scri
 
 ## Style and tests
 
-Bash uses two-space indentation, quoted variables and `set -u`. Python uses four spaces and `ruff`.
+Bash uses two-space indentation, quoted variables and `set -u`. The repo holds no Python or JS
+scripts (ADR 0009): a tool is a short bash script.
 CI runs on ubuntu and macOS, so avoid bash 4 features and GNU-only flags. Name skills and
 directories in lowercase kebab-case; every skill folder starts with `pd-`. Add or update a focused
 test with every behavior change; shell tests run in a throwaway git repo.

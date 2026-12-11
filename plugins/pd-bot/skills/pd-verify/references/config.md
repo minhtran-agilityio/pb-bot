@@ -16,9 +16,10 @@ value of the `VERIFY_*` variable it names.
 
 ## Free port
 
-Pick a free port in your shell, for example
-`PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')`,
-then `export PORT`. The config writes `baseUrl` with a `${PORT}` placeholder, such as
+Pick a free port with bash; no Python is needed. zsh has no `/dev/tcp`, so keep the `bash -c`:
+`export PORT=$(bash -c 'for p in $(seq 4100 4199); do (: </dev/tcp/127.0.0.1/$p) 2>/dev/null || { echo $p; exit; }; done')`.
+It takes the first port from 4100 to 4199 that nothing listens on. An empty `PORT` means none is
+free: report BLOCKED with that reason. The config writes `baseUrl` with a `${PORT}` placeholder, such as
 `http://127.0.0.1:${PORT}`, and `startCommand` reads `PORT`. Substitute the value into `baseUrl`
 before you use it.
 
