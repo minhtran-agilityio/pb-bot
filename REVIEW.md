@@ -4,7 +4,7 @@ Review-only rules for the reviewer session (`pd-bot:pd-review`). The reviewer re
 
 ## What Important means here
 
-Important is a finding that breaks the behavior of a hook, of a fleet check script or of the merge rule, or that weakens a test. Naming, style and wording are Nit at most.
+Important is a finding that breaks the behavior of a hook, of a script under `plugins/pd-bot/scripts/` or of the merge rule, or that weakens a test. Naming, style and wording are Nit at most.
 
 ## Cap the nits
 
@@ -12,8 +12,8 @@ Report at most five Nits per review. Keep the five most useful and drop the rest
 
 ## Do not report
 
-- Anything CI already checks: shellcheck (`bash scripts/check-shellcheck.sh`), `claude plugin validate --strict` and the STE lint.
-- Files under `specs/` (local scratch, gitignored) and `tests/evals/*/runs/`.
+- Anything CI already checks: shellcheck (`bash scripts/check-shellcheck.sh`), `claude plugin validate --strict`, and the lints in `scripts/run-tests.sh` (doc truth, ADR paths, links, allowed tools).
+- Files under `specs/` (local scratch, gitignored).
 - A merge-guard bypass that needs a hidden command (escape, script, interpreter, token); out of scope per ADR 0004.
 
 ## Always check

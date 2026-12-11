@@ -26,6 +26,7 @@ ticket -> intake (verdict + size) -> shape when unclear -> build -> one independ
 - An unclear or important ticket goes to `shape`, which settles the open decisions with the owner first.
 - A bug fix starts from a failing repro test (`diagnosing-bugs` helps find the root cause).
 - The worker chooses its own method: a plan, research, subagents, or none of these.
+- Each round runs only the tests and e2e specs the change can affect; the full suite runs once per ticket, in CI or by the reviewer.
 - A different session reviews the finished work once, against the owner's request, and runs the tests itself. Then the PR opens, and a human merges into main.
 
 One principle drives it: **give the model the goal, the reasons and the completion criteria, not a procedure.** pd-bot keeps only real boundaries: owner approval for merges into main, a secrets scan, no force-push (ADR 0008).
@@ -38,7 +39,7 @@ See [plugins/pd-bot/skills/README.md](plugins/pd-bot/skills/README.md) for every
 
 | Role | Skill | What it does |
 |---|---|---|
-| Orchestrator | `pd-orchestrate` | Splits and routes the work, keeps the run notes, watches the machine's capacity, pushes and opens the PRs |
+| Orchestrator | `pd-orchestrate` | Splits and routes the work, keeps the run notes, watches the machine's capacity, stops each session once its work is reported, pushes and opens the PRs |
 | Worker | `pd-work` | Builds one ticket by its own method and reports what it ran |
 | Reviewer | `pd-review` | A different session: runs the tests and judges the work against the request |
 | Advisor | `pd-advise` | A strong-model session that researches a problem when the orchestrator is stuck |
@@ -54,7 +55,7 @@ claude plugin marketplace add minhtran-agilityio/pb-bot
 claude plugin install pd-bot@pd-bot
 ```
 
-Then, in the project, run `/pd-bot:pd-setup`. It scaffolds `specs/` and `docs/solutions/`, proposes a `## Run and test` section for your `CLAUDE.md` if it has none, merges the `permissions.deny` rules into `.claude/settings.json` (needs [jq](https://jqlang.github.io/jq/)), and adds `specs/` to `.gitignore`. Every step is safe to run twice. A plugin cannot ship `permissions.deny`, which is why setup does it. Restart Claude Code after installing so it loads the skills, agents and hooks.
+Then, in the project, run `/pd-bot:pd-setup`. It scaffolds `specs/` and `docs/solutions/`, proposes a `## Run and test` section for your `CLAUDE.md` if it has none, merges the `permissions.deny` rules into `.claude/settings.json` (needs [jq](https://jqlang.github.io/jq/)), adds `specs/` to `.gitignore`, asks whether to keep the orchestrator role, and offers a token trim (unused plugins and connectors off). Every step is safe to run twice. A plugin cannot ship `permissions.deny`, which is why setup does it. Restart Claude Code after installing so it loads the skills, agents and hooks.
 
 ### Requirements
 
@@ -64,7 +65,7 @@ Then, in the project, run `/pd-bot:pd-setup`. It scaffolds `specs/` and `docs/so
 
 ### Known limits
 
-- Not verified yet: the hooks firing in a live session.
+- Hooks fire in a live interactive session (seen 2026-12-11: the SessionStart rule and role text, and the merge guard asking before `gh pr merge` into main). Not verified: hooks in workflow subagents.
 - Merge policy: a fleet run merges ticket PRs only into `feat/<slug>`; `merge-guard.sh` lets a plain `gh pr merge <n>` into `feat/*` run and asks the owner about every other base (ADR 0004). Setup offers no allow rule: to let the orchestrator merge into `feat/<slug>`, allow `gh pr merge` (for example `Bash(gh pr merge *)`; the guard still asks about other bases).
 
 ## Pod Board
