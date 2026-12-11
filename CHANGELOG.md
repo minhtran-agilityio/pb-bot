@@ -7,9 +7,12 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.8.2] — 2026-12-11
+
 ### Fixed
 
 - The orchestrator stops a fleet session once it has reported and nothing waits on it, even while its ticket is still open (PR held, merge pending). It checks `podbay-dev ls` against its notes at every idle notice, owner turn, compaction and final report, and logs each session's lifecycle in `notes.md`. A session reused for a new role, ticket or run first gets `fleet-settings.sh` and a restart. On one Gyre run, three sessions sat idle for 7.5 h after their review passed, on settings left from earlier runs, with the disk at 97%. Files: `pd-orchestrate/references/podbay.md`, `run.md`, `hooks/orchestrator-role.md`.
+- fix(orchestrate): stop a fleet session once it reported and nothing waits on it (PR #216)
 
 ## [0.8.1] — 2026-12-10
 
