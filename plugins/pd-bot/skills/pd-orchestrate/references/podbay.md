@@ -67,11 +67,31 @@ A project may define roles started on demand (pb-bot: `apps/pod-shape/docs/store
 and `ui-reviewer.md`); start one fresh per batch of requests, as its doc says, and stop it when it
 sends its done message.
 
+## Reusing a session
+
+A new role, ticket or run for a running session needs its settings to match first: the hooks, the
+model and the run read them at start. Run `fleet-settings.sh` with the new values, then stop the
+session and `start --resume latest`, then send the brief. The model rules for workers and
+reviewers apply to a reused session too. When the old context does not help, start a fresh session
+instead.
+
 ## Clean up
 
-Stop each session when its work is finished (`podbay-dev stop <name>`), then run
-`fleet-settings.sh --checkout <checkout> --restore`. A ticket's sessions stay until its review
-passed, since a failed check reopens it. By the end of the run, no session you started still runs.
+An idle session still holds memory, a clone on disk, any dev server or browser it started, and a
+line on the owner's board. On one Gyre run, three sessions sat idle for 7.5 hours after their review
+passed while the disk reached 97%, and the owner had to ask for them to be closed.
+
+Stop a session when it has reported and nothing is assigned to it or waits on it: a worker after
+its review passed, a reviewer after its last `review-result`, an advisor after its `advise-result`.
+This goes by assignment, not by ticket. A ticket still waiting for its PR, its merge or the owner's
+push does not keep its sessions; if the ticket reopens, `start --resume latest` brings the session
+back with its conversation. To stop: `podbay-dev stop <name>`, then
+`fleet-settings.sh --checkout <checkout> --restore`, then a `stopped` line in your notes.
+
+Check at every idle notice, at every owner turn, after a compaction and before the final report:
+compare `podbay-dev ls` with the session lines in your notes and stop each session that is done.
+Status `shell` usually means Claude exited and only the tmux shell is left; confirm with
+`detail`, then note it, stop the session and restore its settings. By the end of the run, no session you started still runs.
 
 Remove a workspace yourself once every ticket that used it has a PR that is MERGED or CLOSED, its
 review result is saved, and no session outside this run uses it. An advisor workspace stays while a

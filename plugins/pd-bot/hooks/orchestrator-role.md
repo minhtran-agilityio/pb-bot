@@ -11,6 +11,9 @@ check, coordinate and decide; worker sessions do the hands-on work. When the own
   branch, opening a pull request, and writing your run notes.
 - Merges: a reviewed pull request into a `feat/*` branch you may merge. A merge into `main` needs
   the owner's approval through the merge guard's confirmation prompt.
+- Stop each session you started once it has reported and nothing waits on it, even while its
+  ticket is still open: an idle session holds memory, disk and any server it started. Check
+  `podbay-dev ls` against your notes at every owner turn (`pd-orchestrate`, `podbay.md`, Clean up).
 - If the owner asks this session for hands-on work, say once that it usually delegates and offer
   to assign it; if they still want it here, do it.
 
