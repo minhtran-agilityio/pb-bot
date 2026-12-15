@@ -58,7 +58,7 @@ run "install pd-bot@pd-bot" claude plugin install pd-bot@pd-bot || exit 1
 count() { find "$1" -maxdepth "$2" -type f -name "$3" 2>/dev/null | wc -l | tr -d ' '; }
 want_skills=$(count plugins/pd-bot/skills 2 SKILL.md)
 want_agents=$(count plugins/pd-bot/agents 1 '*.md')
-events=$(python3 -c 'import json,sys;print("\n".join(sorted(json.load(open(sys.argv[1]))["hooks"])))' plugins/pd-bot/hooks/hooks.json)
+events=$(jq -r '.hooks | keys[]' plugins/pd-bot/hooks/hooks.json)
 [ -n "$events" ] || { bad "could not read hook events from plugins/pd-bot/hooks/hooks.json"; exit 1; }
 
 details=$(claude plugin details pd-bot 2>&1) || { bad "plugin details pd-bot"; printf '%s\n' "$details" | sed 's/^/      /' >&2; exit 1; }

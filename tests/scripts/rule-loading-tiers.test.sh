@@ -37,30 +37,17 @@ if jq -e '[.hooks.SessionStart[]?.hooks[]? | .args[]? | select(endswith("hooks/s
 else fail "SessionStart does not run session-rules.sh exactly once"; fi
 
 t "session-rules.sh prints a SessionStart envelope whose additionalContext equals behavior.md"
-if ! command -v python3 >/dev/null 2>&1; then skip "python3 is needed to compare the JSON text"
-else
-  OUT=$(CLAUDE_PLUGIN_ROOT="$ROOT/plugins/pd-bot" bash "$HOOK" 2>&1); RC=$?
-  if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | python3 -c '
-import json, sys
-d = json.load(sys.stdin)["hookSpecificOutput"]
-assert d["hookEventName"] == "SessionStart"
-assert d["additionalContext"] == open(sys.argv[1], encoding="utf-8").read()
-' "$RULES/behavior.md"; then pass
-  else fail "rc=$RC out: $(printf '%s' "$OUT" | head -c 200)"; fi
-fi
+OUT=$(CLAUDE_PLUGIN_ROOT="$ROOT/plugins/pd-bot" bash "$HOOK" 2>&1); RC=$?
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | jq -e --rawfile want "$RULES/behavior.md" \
+     '.hookSpecificOutput.hookEventName == "SessionStart" and .hookSpecificOutput.additionalContext == $want' >/dev/null 2>&1; then pass
+else fail "rc=$RC out: $(printf '%s' "$OUT" | head -c 200)"; fi
 
 t "session-rules.sh escapes quotes, backslashes and tabs"
 d=$(mktemp -d); _CLEANUP_DIRS+=("$d"); mkdir -p "$d/rules"
 printf 'say "hi" \\ back\ttab\nline two\n' > "$d/rules/behavior.md"
-if ! command -v python3 >/dev/null 2>&1; then skip "python3 is needed to parse the JSON"
-else
-  OUT=$(CLAUDE_PLUGIN_ROOT="$d" bash "$HOOK" 2>&1)
-  if printf '%s' "$OUT" | python3 -c '
-import json, sys
-c = json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]
-assert c == "say \"hi\" \\ back\ttab\nline two\n", repr(c)
-'; then pass; else fail "escaped output did not round-trip: $OUT"; fi
-fi
+OUT=$(CLAUDE_PLUGIN_ROOT="$d" bash "$HOOK" 2>&1)
+want=$(printf 'say "hi" \\ back\ttab\nline two\n.'); want=${want%.}
+if printf '%s' "$OUT" | jq -e --arg want "$want" '.hookSpecificOutput.additionalContext == $want' >/dev/null 2>&1; then pass; else fail "escaped output did not round-trip: $OUT"; fi
 
 t "session-rules.sh prints nothing and exits 0 when the rule file is missing (fail open)"
 d=$(mktemp -d); _CLEANUP_DIRS+=("$d")

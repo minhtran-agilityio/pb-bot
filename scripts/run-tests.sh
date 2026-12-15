@@ -32,7 +32,7 @@ for f in plugins/pd-bot/hooks/*.sh plugins/pd-bot/scripts/*.sh scripts/*.sh test
 done
 echo "  ✓ bash -n clean"
 
-for lint in lint-doc-truth lint-adr-paths lint-skill-bash check-hook-root-source \
+for lint in lint-doc-truth lint-adr-paths lint-skill-bash check-hook-root-source check-no-python \
             check-plugin-validate check-plugin-version check-md-links check-allowed-tools; do
   echo "== L1: $lint =="
   bash "scripts/$lint.sh" || fail "scripts/$lint.sh"
