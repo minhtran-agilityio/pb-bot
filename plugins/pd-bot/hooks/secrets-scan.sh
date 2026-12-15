@@ -39,9 +39,7 @@ CODEVAL='=[[:space:]]*[A-Za-z_][A-Za-z0-9_.]*[(\[]'
 ENVPAT='^\+[[:space:]]*(export[[:space:]]+)?[A-Z][A-Z0-9_]*(KEY|SECRET|TOKEN|PASSWORD|PASSWD)=[^[:space:]"'"'"'$#][^[:space:]]*'
 
 TMPD=
-# shellcheck disable=SC2329  # runs from the EXIT trap
-cleanup() { [ -n "$TMPD" ] && rm -rf "$TMPD"; }
-trap cleanup EXIT
+trap 'if [ -n "$TMPD" ]; then rm -rf "$TMPD"; fi' EXIT
 
 CWD0=$(pwd -P) || exit 0
 CUR=$CWD0

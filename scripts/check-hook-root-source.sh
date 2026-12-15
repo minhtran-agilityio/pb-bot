@@ -1,12 +1,13 @@
 #!/bin/bash
-# Ratchet: no hook may derive the repository root from its own location.
+# Ratchet: no hook or plugin script may derive the repository root from its own location.
 #
 # `git -C "$SCRIPT_DIR" rev-parse --show-toplevel` is correct only while hooks are copied INTO the
 # project. A hook installed outside it (plugin packaging) whose own directory sits inside ANY git
 # repo gets exit 0 and THAT repo back — the gate then audits the wrong repository and reports
 # success. Measured by spike, 2026-09-09.
 #
-# Verifies:        no non-comment line in plugins/pd-bot/hooks/ resolves a repo root from $SCRIPT_DIR / $0.
+# Verifies:        no non-comment line of a .sh file under plugins/pd-bot/ (hooks, scripts, skill
+#                  scripts) resolves a repo root from $SCRIPT_DIR / $0.
 # Does not verify: that the replacement resolution is correct, or that a hook uses REPO_DIR at all.
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -16,15 +17,15 @@ cd "$(dirname "$0")/.." || exit 1
 # ratchet grepped for SCRIPT_DIR by name and therefore missed a hook that
 # spelled the same defect `git -C "$HOOK_DIR" ...` (found in the review of PR #222). The
 # banned thing is deriving the root from the hook's own location, whatever the variable is called.
-HITS=$(grep -rnE 'rev-parse --show-toplevel' plugins/pd-bot/hooks/ 2>/dev/null \
+HITS=$(grep -rnE --include='*.sh' 'rev-parse --show-toplevel' plugins/pd-bot/ 2>/dev/null \
   | grep -vE ':[0-9]+:[[:space:]]*#' \
   | grep -E 'git -C "\$\{?[A-Za-z_][A-Za-z0-9_]*_DIR\}?"|git -C "\$\(dirname "\$0"\)"|git -C "\$\(cd "\$\(dirname')
 
 if [ -n "$HITS" ]; then
-  echo "  ✗ hook resolves its repo root from its own location:" >&2
+  echo "  ✗ a hook or plugin script resolves its repo root from its own location:" >&2
   printf '%s\n' "$HITS" | sed 's/^/      /' >&2
   echo "      Use: REPO_DIR=\"\${CLAUDE_PROJECT_DIR:-\$(git rev-parse --show-toplevel 2>/dev/null)}\"" >&2
   exit 1
 fi
-echo "  ✓ no hook derives its repo root from SCRIPT_DIR"
+echo "  ✓ no hook or plugin script derives its repo root from its own location"
 exit 0

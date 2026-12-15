@@ -56,3 +56,4 @@ docs/memory/
 /docs/*
 !/docs/adr/
 research/
+.tools/

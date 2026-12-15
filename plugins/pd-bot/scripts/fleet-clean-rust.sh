@@ -117,13 +117,10 @@ if [ ! -x "$PWDP" ]; then echo "fleet-clean-rust: no /bin/pwd; deleted nothing" 
 
 WORK=$(mktemp -d) || exit 1
 finished=0
-# shellcheck disable=SC2329  # runs through the EXIT trap
-cleanup() {
-  local rc=$?
-  rm -rf "$WORK"
-  if [ "$finished" != 1 ] && [ "$rc" = 0 ]; then echo "fleet-clean-rust: stopped before the end" >&2; exit 1; fi
-}
-trap cleanup EXIT
+# On exit: remove WORK, and turn an early exit 0 into a failure (the script did not reach the end).
+exit_rc=0
+trap 'exit_rc=$?; rm -rf "$WORK"
+  if [ "$finished" != 1 ] && [ "$exit_rc" = 0 ]; then echo "fleet-clean-rust: stopped before the end" >&2; exit 1; fi' EXIT
 # refresh_open: take the list of open files of every process (and check that it is usable). Run at the
 # start, and again right before a delete, so that "a process uses it" is not a minutes-old answer.
 refresh_open() {

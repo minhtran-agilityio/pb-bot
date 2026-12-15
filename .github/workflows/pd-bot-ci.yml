@@ -28,13 +28,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # scripts/lint-skill-bash.sh degrades to syntax-only when shellcheck is missing, so the
-      # suite passes either way — but CI is where the shellcheck pass must actually run, or the
-      # gate is only as strong as whatever each contributor happens to have installed.
-      # ubuntu-latest ships it; macos-latest does not.
-      - name: Install shellcheck (macOS)
-        if: runner.os == 'macOS'
-        run: brew install shellcheck
+      # The pinned shellcheck (scripts/shellcheck-version) on both OSes: versions disagree on this tree,
+      # so an unpinned install makes the gate depend on the runner image. lint-skill-bash.sh also uses it.
+      - name: Install pinned shellcheck
+        run: bash scripts/install-shellcheck.sh >> "$GITHUB_PATH"
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -61,6 +58,8 @@ jobs:
       REQUIRE_CLAUDE_CLI: "1"
     steps:
       - uses: actions/checkout@v4
+      - name: Install pinned shellcheck
+        run: bash scripts/install-shellcheck.sh >> "$GITHUB_PATH"
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
