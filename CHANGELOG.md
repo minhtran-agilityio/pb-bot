@@ -7,6 +7,15 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Fixed
+
+- The shellcheck gate gives the same answer on every machine. CI and contributors install the version pinned in `scripts/shellcheck-version` (0.11.0) with `scripts/install-shellcheck.sh`, which checks the download's SHA-256; `check-shellcheck.sh` warns on another version and fails on it under `REQUIRE_SHELLCHECK=1`. Before, `main` passed on CI (0.11.0) and failed locally on 0.9.0 (10 × SC2317). The two `shellcheck disable=SC2329` lines are gone: `secrets-scan.sh` and `fleet-clean-rust.sh` put their clean-up in the `trap` itself.
+- `check-hook-root-source.sh` covers every shell file under `plugins/pd-bot/` (hooks, scripts, skill scripts), not only hooks, with a test of its own.
+
+### Changed
+
+- `CLAUDE.md` and `AGENTS.md` say the same thing about when to run the suite: the suites the change can affect while you work, the whole suite once on the head that goes to the PR. `lint-doc-truth.sh` drops two roots that do not exist (`agents/*.md` at the repo root, `xia2`).
+
 ## [0.8.2] — 2026-12-11
 
 **Main change:** the orchestrator closes fleet sessions on its own. A session stops as soon as it has reported and nothing waits on it, even while its ticket is still open, so idle sessions no longer hold memory, disk and dev servers for hours. A session reused for new work first gets fresh settings and a restart.
