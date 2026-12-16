@@ -68,7 +68,7 @@ extract() {
 
 # unbound <md> <body>: report each variable referenced but never bound in <body>, once, in order.
 unbound() {
-  awk -v p="$1" -v envok="$ENV_OK" '
+  awk -v p="$1" -v envok="$(printf '%s' "$ENV_OK" | tr '\n' ' ')" '
     BEGIN { n = split(envok, e, /[ \n]+/); for (i = 1; i <= n; i++) if (e[i] != "") bound[e[i]] = 1 }
     { line[NR] = $0 }
     END {

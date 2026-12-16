@@ -145,12 +145,17 @@ if [ "${SKIP_PLUGIN_LINT:-0}" != "1" ] && [ -d "$PLUGIN" ]; then
   }
   # The last line of a doc that ends in a newline is an empty line too (as a split on newlines reads it):
   # it only matters as the "next line" of the last one, and an empty line adds no "harness" text.
-  plugin_out=$(find "$PLUGIN" -name '*.md' -type f | while IFS= read -r doc; do
+  # A function, not inline: bash 3.2 (macOS) cannot parse a `case` pattern inside $( ).
+  plugin_docs() {
+    local doc rel s skill
+    find "$PLUGIN" -name '*.md' -type f | while IFS= read -r doc; do
       rel=${doc#"$PLUGIN"/}
       case "/$rel" in */tests/*) continue ;; esac   # skills/*/tests/ hold dev fixtures, not instructions
       skill=""; case "$rel" in skills/*/*) s=${rel#skills/}; skill="skills/${s%%/*}" ;; esac
       plugin_paths "$doc" "$rel" "$skill"
-    done | while IFS="$(printf '\t')" read -r at p; do
+    done
+  }
+  plugin_out=$(plugin_docs | while IFS="$(printf '\t')" read -r at p; do
       [ -e "$PLUGIN/$p" ] || printf '%s -> %s\n' "$at" "$p"
     done | LC_ALL=C sort -u)
   if [ -n "$plugin_out" ]; then
