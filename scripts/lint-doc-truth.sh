@@ -113,47 +113,51 @@ fi
 # `${CLAUDE_PLUGIN_ROOT}/x` resolves from the plugin root and `${CLAUDE_SKILL_DIR}/x` from the
 # skill's own folder. A doc MAY cite a repo-only path if the citation says "harness repo" or
 # "harness checkout" within a line of it.
-if [ "${SKIP_PLUGIN_LINT:-0}" != "1" ] && [ -d "$PLUGIN" ] && command -v python3 >/dev/null 2>&1; then
-  plugin_out=$(python3 - "$PLUGIN" <<'PYEOF'
-import os, re, sys
-plug = sys.argv[1]
-ROOTS = ("skills/", "rules/", "hooks/", "agents/", "templates/", "workflows/", "scripts/")
-# Paths a consumer legitimately does not have: illustrative examples, run-time artifacts, and the
-# consumer's own files (agents/PROJECT.md is the legacy file that setup migrates).
-SKIP = {"foo.py", "plan.md", "kb-embedding/voyage.md", "agents/PROJECT.md"}
-BT = chr(96)   # literal backtick, built at runtime
-SPAN = re.compile(BT + "([^" + BT + "]+)" + BT)
-PATH = re.compile(r"(?<![A-Za-z0-9_./-])([A-Za-z0-9_.][A-Za-z0-9_./-]*\.(?:md|py|sh|json|ini|yml))")
-bad = []
-for dp, _, fs in os.walk(plug):
-    for fn in fs:
-        if not fn.endswith(".md") or "tests" in dp.split(os.sep):
-            continue   # skills/*/tests/ hold dev fixtures, not instructions
-        full = os.path.join(dp, fn)
-        rel = os.path.relpath(full, plug)
-        parts = rel.split(os.sep)
-        skill_rel = "/".join(parts[:2]) if parts[0] == "skills" and len(parts) > 2 else None
-        lines = open(full, encoding="utf-8", errors="ignore").read().split("\n")
-        for i, line in enumerate(lines, 1):
-            window = " ".join(lines[max(0, i - 2):i + 1])
-            if "harness repo" in window or "harness checkout" in window:
-                continue
-            for span in SPAN.findall(line):
-                span = span.replace("${CLAUDE_PLUGIN_ROOT}/", "")
-                if "${CLAUDE_SKILL_DIR}/" in span:
-                    if skill_rel is None:
-                        continue
-                    span = span.replace("${CLAUDE_SKILL_DIR}/", skill_rel + "/")
-                for m in PATH.finditer(span):
-                    path = m.group(1)
-                    if not path.startswith(ROOTS) or "<" in path or path in SKIP:
-                        continue
-                    if not os.path.exists(os.path.join(plug, path)):
-                        bad.append(f"{rel}:{i} -> {path}")
-for b in sorted(set(bad)):
-    print(b)
-PYEOF
-  )
+if [ "${SKIP_PLUGIN_LINT:-0}" != "1" ] && [ -d "$PLUGIN" ]; then
+  # plugin_paths <doc> <rel> <skill-folder or "">: print "<rel>:<line>\t<path>" for each path a backtick
+  # span of <doc> names under a plugin root (skills/, rules/, hooks/, agents/, templates/, workflows/,
+  # scripts/). A line within one line of "harness repo" or "harness checkout" is skipped. A path
+  # starts after a character that cannot be part of a path, and ends in .md .py .sh .json .ini .yml.
+  plugin_paths() {
+    LC_ALL=C awk -v rel="$2" -v skill="$3" '
+      function repl(s, a, b,   i, o) { o = ""; while ((i = index(s, a)) > 0) { o = o substr(s, 1, i - 1) b; s = substr(s, i + length(a)) } return o s }
+      { L[NR] = $0 }
+      END {
+        bt = "`"
+        for (i = 1; i <= NR; i++) {
+          w = L[i]; if (i > 1) w = L[i - 1] " " w; if (i < NR) w = w " " L[i + 1]
+          if (index(w, "harness repo") || index(w, "harness checkout")) continue
+          s = L[i]
+          while (match(s, /`[^`]+`/)) {
+            span = substr(s, RSTART + 1, RLENGTH - 2); s = substr(s, RSTART + RLENGTH)
+            span = repl(span, "${CLAUDE_PLUGIN_ROOT}/", "")
+            if (index(span, "${CLAUDE_SKILL_DIR}/")) { if (skill == "") continue; span = repl(span, "${CLAUDE_SKILL_DIR}/", skill "/") }
+            t = " " span
+            while (match(t, /[^A-Za-z0-9_.\/-][A-Za-z0-9_.][A-Za-z0-9_.\/-]*\.(md|py|sh|json|ini|yml)/)) {
+              p = substr(t, RSTART + 1, RLENGTH - 1); t = substr(t, RSTART + RLENGTH)
+              if (p !~ /^(skills|rules|hooks|agents|templates|workflows|scripts)\// || index(p, "<")) continue
+              if (p == "foo.py" || p == "plan.md" || p == "kb-embedding/voyage.md" || p == "agents/PROJECT.md") continue
+              printf "%s:%d\t%s\n", rel, i, p
+            }
+          }
+        }
+      }' "$1"
+  }
+  # The last line of a doc that ends in a newline is an empty line too (as a split on newlines reads it):
+  # it only matters as the "next line" of the last one, and an empty line adds no "harness" text.
+  # A function, not inline: bash 3.2 (macOS) cannot parse a `case` pattern inside $( ).
+  plugin_docs() {
+    local doc rel s skill
+    find "$PLUGIN" -name '*.md' -type f | while IFS= read -r doc; do
+      rel=${doc#"$PLUGIN"/}
+      case "/$rel" in */tests/*) continue ;; esac   # skills/*/tests/ hold dev fixtures, not instructions
+      skill=""; case "$rel" in skills/*/*) s=${rel#skills/}; skill="skills/${s%%/*}" ;; esac
+      plugin_paths "$doc" "$rel" "$skill"
+    done
+  }
+  plugin_out=$(plugin_docs | while IFS="$(printf '\t')" read -r at p; do
+      [ -e "$PLUGIN/$p" ] || printf '%s -> %s\n' "$at" "$p"
+    done | LC_ALL=C sort -u)
   if [ -n "$plugin_out" ]; then
     while IFS= read -r line; do
       err "plugin tree: $line does not exist in the plugin (a consuming repo would not have it; say 'harness repo' nearby if it is repo-only)"

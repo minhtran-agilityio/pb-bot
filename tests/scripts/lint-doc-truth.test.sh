@@ -58,17 +58,17 @@ assert_rc_contains 1 "plugin tree: skills/demo/SKILL.md:1 -> scripts/only-in-rep
 t "a CLAUDE_PLUGIN_ROOT and a CLAUDE_SKILL_DIR path that exist in the plugin pass"
 r=$(lint_repo)
 mkdir -p "$r/plugins/pd-bot/skills/demo/scripts" "$r/plugins/pd-bot/scripts"
-: > "$r/plugins/pd-bot/skills/demo/scripts/x.sh"; : > "$r/plugins/pd-bot/scripts/y.py"
-printf 'Run `${CLAUDE_SKILL_DIR}/scripts/x.sh` and `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/y.py`.\n' > "$r/plugins/pd-bot/skills/demo/SKILL.md"
+: > "$r/plugins/pd-bot/skills/demo/scripts/x.sh"; : > "$r/plugins/pd-bot/scripts/y.sh"
+printf 'Run `${CLAUDE_SKILL_DIR}/scripts/x.sh` and `bash ${CLAUDE_PLUGIN_ROOT}/scripts/y.sh`.\n' > "$r/plugins/pd-bot/skills/demo/SKILL.md"
 run_lint "$r"
 assert_rc 0
 
 t "a CLAUDE_PLUGIN_ROOT path that does not exist in the plugin is caught"
 r=$(lint_repo)
 mkdir -p "$r/plugins/pd-bot/skills/demo"
-printf 'Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/gone.py`.\n' > "$r/plugins/pd-bot/skills/demo/SKILL.md"
+printf 'Run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/gone.sh`.\n' > "$r/plugins/pd-bot/skills/demo/SKILL.md"
 run_lint "$r"
-assert_rc_contains 1 "scripts/gone.py"
+assert_rc_contains 1 "scripts/gone.sh"
 
 t "a hook marked wired in CLAUDE.md but missing from hooks.json is caught"
 r=$(lint_repo)

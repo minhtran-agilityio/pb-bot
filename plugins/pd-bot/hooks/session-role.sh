@@ -66,19 +66,6 @@ is_orchestrator() {
 config_allows() {
   local file="$PROJECT/.claude/pd-bot.json" value=""
   [ -f "$file" ] || return 0
-  if command -v python3 >/dev/null 2>&1; then
-    value=$(python3 -I -c '
-import json, sys
-try:
-    d = json.load(open(sys.argv[1], encoding="utf-8"))
-    v = d.get("orchestrator") if isinstance(d, dict) else "invalid"
-except Exception:
-    v = "invalid"
-print("off" if (v == "off" or v is False) else "invalid" if v == "invalid" else "on")
-' "$file" 2>/dev/null) || value=""
-    # A python3 that cannot run (the macOS stub) gives no value: try the next tool.
-    case "$value" in on) return 0 ;; off|invalid) return 1 ;; esac
-  fi
   if command -v jq >/dev/null 2>&1; then
     value=$(jq -r 'if type != "object" then "invalid" elif (.orchestrator == "off" or .orchestrator == false) then "off" else "on" end' "$file" 2>/dev/null) || value="invalid"
     [ "$value" = "on" ]; return

@@ -24,7 +24,7 @@ EOF
 chmod +x "$BIN/tmux"
 # A PATH with the tools the hook needs but no tmux, for the "tmux is not installed" case.
 NOTMUX=$(mktemp -d); _CLEANUP_DIRS+=("$NOTMUX")
-for tool in bash sed awk grep cat dirname printf python3 jq tr pwd; do
+for tool in bash sed awk grep cat dirname printf jq tr pwd; do
   p=$(command -v "$tool" 2>/dev/null) && [ -x "$p" ] && ln -s "$p" "$NOTMUX/$tool"
 done
 
@@ -122,20 +122,15 @@ for src in resume clear compact; do
 done
 
 t "16: the output is valid JSON and the role text keeps its quotes, backslashes and tabs"
-if ! command -v python3 >/dev/null 2>&1; then skip "python3 is needed to compare the JSON text"
-else
   d=$(mktemp -d); _CLEANUP_DIRS+=("$d"); mkdir -p "$d/hooks"
   cp "$HOOK" "$d/hooks/"
   printf 'say "hi" \\ back\ttab for {{context}}\nline two\n' > "$d/hooks/orchestrator-role.md"
   reset
   OUT=$(cd "$PROJ" && env -u PD_BOT_ROLE -u STOP_EVIDENCE_GUARD "PATH=$BIN:$PATH" "CLAUDE_PROJECT_DIR=$PROJ" CLAUDE_CODE_ENTRYPOINT=cli TMUX_PANE=%3 \
     "FAKE_KIND=$KIND" "FAKE_CONTEXT=$CONTEXT" "FAKE_DIR=$CDIR" "FAKE_START=$START" bash "$d/hooks/session-role.sh" 2>&1 </dev/null)
-  if printf '%s' "$OUT" | python3 -c '
-import json, sys
-c = json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]
-assert c == "say \"hi\" \\ back\ttab for pb-bot/pb-bot\nline two\n", repr(c)
-'; then pass; else fail "out: $(printf '%s' "$OUT" | head -c 200)"; fi
-fi
+  want=$(printf 'say "hi" \\ back\ttab for pb-bot/pb-bot\nline two\n.'); want=${want%.}
+  if printf '%s' "$OUT" | jq -e --arg want "$want" '.hookSpecificOutput.additionalContext == $want' >/dev/null 2>&1; then pass
+  else fail "out: $(printf '%s' "$OUT" | head -c 200)"; fi
 
 t "the role text names the context of the session"
 reset; run
@@ -156,10 +151,9 @@ reset; LD=$(mktemp -d); _CLEANUP_DIRS+=("$LD"); ln -s "$PROJ" "$LD/link"; CDIR="
 t "the config value false switches the role off like the value off"
 reset; mkdir -p "$PROJ/.claude"; printf '{"orchestrator": false}\n' > "$PROJ/.claude/pd-bot.json"; run; is_none
 
-t "a python3 that cannot run falls through to the next tool and keeps the default"
+t "a config without the orchestrator key keeps the default"
 reset; mkdir -p "$PROJ/.claude"; printf '{"other": 1}\n' > "$PROJ/.claude/pd-bot.json"
-BROKEN=$(mktemp -d); _CLEANUP_DIRS+=("$BROKEN"); printf '#!/bin/bash\nexit 1\n' > "$BROKEN/python3"; chmod +x "$BROKEN/python3"
-USE_PATH="$BROKEN:$BIN:$PATH"; run; is_orchestrator
+run; is_orchestrator
 
 t "a role text line that ends in the letter r keeps that letter"
 reset; run
