@@ -4,9 +4,9 @@ Skill framework for Claude Code (the only supported runtime) with Pod Bay (`podb
 
 ## Run and test
 
-`bash scripts/run-tests.sh` runs the whole suite. CI (`pd-bot-ci`) runs the same suite on ubuntu and macOS. Run it before you change `plugins/pd-bot/hooks/` or `scripts/`. The repo holds no Python or JS scripts (ADR 0009): write a tool as a short bash script that runs on macOS bash 3.2, or leave the job to the model.
+`bash scripts/run-tests.sh` runs the whole suite. CI (`pd-bot-ci`) runs the same suite on ubuntu and macOS. While you work, run the suites your change can affect (`bash tests/<dir>/<name>.test.sh`); run the whole suite once, on the head that goes to the PR. The repo holds no Python or JS scripts (ADR 0009): write a tool as a short bash script that runs on macOS bash 3.2, or leave the job to the model.
 
-`bash scripts/check-shellcheck.sh` runs shellcheck over the harness shell scripts. Run it before the PR; CI runs the same script with `REQUIRE_SHELLCHECK=1`, which fails instead of skipping when shellcheck is missing.
+`bash scripts/check-shellcheck.sh` runs shellcheck over the harness shell scripts. Run it before the PR with the pinned version: `PATH="$(bash scripts/install-shellcheck.sh):$PATH"` (`scripts/shellcheck-version`). CI runs the same script with `REQUIRE_SHELLCHECK=1`, which fails when shellcheck is missing or is another version.
 
 `apps/pod-board/` is the Pod Bay session board, a menu bar app (`apps/pod-board/README.md`).
 

@@ -23,8 +23,8 @@ and handoff map. Read both before you change a skill, an agent, a hook or a scri
 
 ## Commands
 
-- `bash scripts/run-tests.sh` - the suite CI runs on ubuntu and macOS. Run it before every PR.
-- `bash scripts/check-shellcheck.sh` - shellcheck over the shell scripts (CI requires shellcheck).
+- `bash scripts/run-tests.sh` - the suite CI runs on ubuntu and macOS. While you work, run the suites your change can affect; run the whole suite once, on the head that goes to the PR.
+- `bash scripts/check-shellcheck.sh` - shellcheck over the shell scripts. CI requires the pinned version (`scripts/shellcheck-version`); install it with `bash scripts/install-shellcheck.sh`.
 - `bash scripts/check-plugin-validate.sh` and `bash scripts/check-plugin-version.sh` - validate the manifests and check that `plugin.json` matches `VERSION`.
 - `bash scripts/lint-doc-truth.sh` and `bash scripts/check-md-links.sh` - check documented paths and links.
 - `claude --plugin-dir plugins/pd-bot` - load the plugin from the checkout while you develop.
