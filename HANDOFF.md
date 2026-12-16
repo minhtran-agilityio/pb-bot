@@ -1,4 +1,4 @@
-# Handoff — pd-bot state (2026-12-10)
+# Handoff — pd-bot state (2026-12-16)
 
 Read this first when you take over. `CLAUDE.md` holds the rules and layout; this file holds where
 things stand.
@@ -13,13 +13,16 @@ tickets at once with Pod Bay sessions. Hooks block secrets in commits and ask be
 
 ## State
 
-- v0.8.2 is the latest release (2026-12-11).
+- v0.8.3 is the latest release (2026-12-16).
 - v0.7.0 (PR #208, ADR 0008): goals and criteria instead of procedures and checking scripts.
 - v0.8.0 (PR #210, ADR 0009): no Python or JS left; 15 dev-workflow skills; tests that only grep skill
   prose are gone; the suite is bash only.
 - v0.8.1 (PR #214): tests run to the change, full suite once per ticket.
 - v0.8.2 (PR #216): the orchestrator stops each fleet session once it has reported and nothing waits
   on it, and restarts a reused session with fresh settings.
+- v0.8.3 (PR #219, #220): shellcheck is pinned to 0.11.0 (`scripts/shellcheck-version`; install
+  with `scripts/install-shellcheck.sh`); `scripts/check-no-python.sh` enforces ADR 0009 in the suite;
+  the last `python3` uses are bash and run on macOS bash 3.2 and BSD awk.
 - Skills kept: setup, intake, shape, xia2 (research), writing-plans, diagnosing-bugs, work, review,
   uat, verify, finishing-a-development-branch, tickets, orchestrate, advise, compound.
 - Test scope (`pd-work/references/test-scope.md`) (v0.8.1): each round runs only the tests the diff can affect;
@@ -49,6 +52,21 @@ planned. The other open issues concern `apps/` (Pod Board, Shape Board), outside
 All eight ideas from the comparison are in, or were already there: `pd-shape` keeps a glossary and
 names which scope items each decision blocks; review already covers spec and correctness;
 `pd-diagnosing-bugs` already reproduces and minimizes.
+
+Left from the agent-SDLC audit of 2026-12-15 (items 1–3 shipped in v0.8.3), by leverage:
+
+1. `fleet-reconcile.sh`: compare `podbay-dev ls` with the run notes and print the sessions to stop,
+   tested against a fake `podbay-dev` on PATH. It would replace the prose that v0.8.2 added for
+   session clean-up (`pd-orchestrate/references/podbay.md`).
+2. A `claude plugin eval` suite for `pd-intake` (sample tickets with a known verdict and size), with
+   the built-in no-plugin baseline. Each run costs model calls.
+3. A REVIEW.md PR (owner approval) that drops the row on deriving the project root from a script's
+   own location: `check-hook-root-source.sh` now covers every shell file under `plugins/pd-bot/`.
+4. A local bash 3.2 check: Linux machines miss bash 3.2 and BSD awk bugs until macOS CI runs.
+   `docker run --rm -i bash:3.2` reproduces the bash ones; Debian's `original-awk` is the awk macOS
+   ships (`nawk` on Ubuntu is mawk).
+5. `tests/scripts/fleet-clean-rust.test.sh` takes about 180 s of the suite's serial time; the likely
+   cause, one system-wide `lsof` per case, is not measured.
 
 ## Stale branches
 
