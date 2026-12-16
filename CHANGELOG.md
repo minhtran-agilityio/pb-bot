@@ -9,6 +9,10 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [0.8.3] — 2026-12-16
 
+**Main change:** the repo's own checks now give the same answer on every machine and enforce their rules instead of describing them. Shellcheck is pinned to 0.11.0 (it passed on CI and failed locally on 0.9.0 before), and the "no Python or JS" rule of ADR 0009 is a check in the suite. The last four scripts that called `python3` are bash, and run on macOS bash 3.2 and BSD awk. For a plugin user only one thing changes: the `session-role.sh` hook reads `.claude/pd-bot.json` with `jq` (or `grep`), never `python3`.
+
+**Upgrading:** `claude plugin update pd-bot@pd-bot`, then restart the session. Nothing to change in a project. Contributors: run shellcheck with the pinned version, `PATH="$(bash scripts/install-shellcheck.sh):$PATH" bash scripts/check-shellcheck.sh`.
+
 ### Fixed
 
 - The shellcheck gate gives the same answer on every machine. CI and contributors install the version pinned in `scripts/shellcheck-version` (0.11.0) with `scripts/install-shellcheck.sh`, which checks the download's SHA-256; `check-shellcheck.sh` warns on another version and fails on it under `REQUIRE_SHELLCHECK=1`. Before, `main` passed on CI (0.11.0) and failed locally on 0.9.0 (10 × SC2317). The two `shellcheck disable=SC2329` lines are gone: `secrets-scan.sh` and `fleet-clean-rust.sh` put their clean-up in the `trap` itself.
@@ -18,9 +22,12 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 - `CLAUDE.md` and `AGENTS.md` say the same thing about when to run the suite: the suites the change can affect while you work, the whole suite once on the head that goes to the PR. `lint-doc-truth.sh` drops two roots that do not exist (`agents/*.md` at the repo root, `xia2`).
 - ADR 0009 (no Python or JS outside `apps/`) is a check now: `scripts/check-no-python.sh` runs in the suite and fails on a tracked `.py`/`.js`/`.ts` file or on a shell script or pd-bot workflow that runs `python`, `python3` or `node`. The four scripts that still called `python3` are bash now: `session-role.sh` reads `pd-bot.json` with `jq` (else `grep`), `check-plugin-install.sh` uses `jq`, and `lint-doc-truth.sh` (plugin-tree paths) and `lint-skill-bash.sh` use `awk`. Both lints give the same output as the Python versions on the repo and on fixtures with edge cases. `lint-skill-bash.sh` used to skip its whole check without `python3`; now it fails when it finds no skill docs. Two tests compare JSON with `jq` in place of `python3`.
-- docs: align README, CLAUDE.md, AGENTS.md, REVIEW.md and the skill map with v0.8.2 (PR #218)
-- chore(ci): pin shellcheck, drop SC2329 suppressions, widen the root-source lint (PR #219)
-- refactor: enforce ADR 0009 with check-no-python.sh; port the last python3 uses to bash (PR #220)
+
+### Pull requests
+
+- #218 docs: align README, CLAUDE.md, AGENTS.md, REVIEW.md and the skill map with v0.8.2
+- #219 chore(ci): pin shellcheck, drop SC2329 suppressions, widen the root-source lint
+- #220 refactor: enforce ADR 0009 with check-no-python.sh; port the last python3 uses to bash
 
 ## [0.8.2] — 2026-12-11
 
