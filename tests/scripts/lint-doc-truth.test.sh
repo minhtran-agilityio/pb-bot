@@ -18,7 +18,8 @@ lint_repo() {
   mkdir -p "$d/scripts" "$P/hooks" "$P/agents" "$P/rules" "$P/skills"
   cp "$LINT" "$d/scripts/"
   printf '#!/bin/bash\nexit 0\n' > "$P/hooks/demo.sh"
-  cat > "$d/CLAUDE.md" <<'MD'
+  printf '# demo\n' > "$d/CLAUDE.md"
+  cat > "$P/hooks/README.md" <<'MD'
 # demo
 
 | Hook | Trigger | Action | Wired |
@@ -70,7 +71,19 @@ printf 'Run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/gone.sh`.\n' > "$r/plugins/pd-bo
 run_lint "$r"
 assert_rc_contains 1 "scripts/gone.sh"
 
-t "a hook marked wired in CLAUDE.md but missing from hooks.json is caught"
+t "a hook row marked dormant in hooks/README.md but registered in hooks.json is caught"
+r=$(lint_repo)
+sed -i.bak 's/| ✅ |/| ⬜ |/' "$r/plugins/pd-bot/hooks/README.md"
+run_lint "$r"
+assert_rc_contains 1 "is dormant but"
+
+t "a hook script with no row in hooks/README.md is caught"
+r=$(lint_repo)
+printf '#!/bin/bash\nexit 0\n' > "$r/plugins/pd-bot/hooks/extra.sh"
+run_lint "$r"
+assert_rc_contains 1 "extra.sh exists but is missing from the hook table"
+
+t "a hook marked wired in hooks/README.md but missing from hooks.json is caught"
 r=$(lint_repo)
 printf '{"hooks":{}}\n' > "$r/plugins/pd-bot/hooks/hooks.json"
 run_lint "$r"
