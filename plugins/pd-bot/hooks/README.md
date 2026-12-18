@@ -1,6 +1,6 @@
 # Hooks
 
-All hooks are registered in `hooks.json` and fail open; `merge-guard.sh` asks the owner when in doubt (ADR 0004). They are boundaries, not checks of the model's work. The plugin cannot ship `permissions.deny`: the repo's `.claude/settings.json` carries it (`.env`, force-push, push to `main`/`master`; Claude Code reads no settings file at the repo root, #202), and `/pd-bot:pd-setup` merges it into a consuming project.
+All hooks are registered in `hooks.json` and fail open; `merge-guard.sh` asks the owner when in doubt (ADR 0004). They are boundaries, not checks of the model's work. The plugin cannot ship `permissions.deny`: the repo's `.claude/settings.json` carries it (`.env`, force-push, push to `main`/`master`; Claude Code reads no settings file at the repo root), and `/pd-bot:pd-setup` merges it into a consuming project.
 
 The harness repo lint (`scripts/lint-doc-truth.sh`) keeps this table and `hooks.json` in step: every row exists, a wired row is registered, and every hook script has a row.
 

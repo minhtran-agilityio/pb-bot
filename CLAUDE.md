@@ -35,7 +35,7 @@ The model gets goals, reasons and completion criteria, not procedures (ADR 0008)
 - "Done" means you ran it and saw it work: say what you ran and what you did not verify.
 - A bug fix starts with a failing repro test, so the fix is proven and stays fixed.
 - After a new build of an app that a person runs, keep one current copy (the installed one) and move old copies to the Trash (`mv` to `~/.Trash`, never `rm -rf`). Pod Board: `apps/pod-board/README.md`, "One installed copy". Build output that stays in the checkout (`dist/`, cargo `target/`) is overwritten by the next build.
-- Commits use Conventional Commit subjects. Only the release PR changes `VERSION`, `plugin.json` and the versioned sections of `CHANGELOG.md`; other PRs add notes under `## [Unreleased]`.
+- Commits use Conventional Commit subjects. Only the release PR changes `VERSION`, `plugin.json` and the versioned sections of `CHANGELOG.md` (the `release` workflow, run from `main`, opens it; merging it tags and publishes the release); other PRs add notes under `## [Unreleased]`.
 
 Hooks and their table: `plugins/pd-bot/hooks/README.md`. They are boundaries, not checks of the model's work, and fail open.
 
