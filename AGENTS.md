@@ -39,10 +39,12 @@ test with every behavior change; shell tests run in a throwaway git repo.
 
 ## Stop and ask the owner
 
-Ask before a change that touches auth or permissions, data migration or deletion, a public contract
-(a skill or agent name, a hook's behavior, the manifests), an external provider, `settings.json` or
-`plugins/pd-bot/hooks/`, or that removes a test or a feature. Also ask when the direction is
-ambiguous.
+Ask the owner before a change to auth or permissions, `settings.json` or `plugins/pd-bot/hooks/`
+(these are the safety boundaries), data migration or deletion (hard to undo), a public contract
+(a skill or agent name, a hook's behavior, the manifests: consuming projects depend on them), an
+external provider, or one that removes a test or a feature. A ticket or request from the owner that
+names the change is that approval, for the change it names and nothing beyond it. Also ask when the
+direction is ambiguous.
 
 ## Commits, pull requests and releases
 
