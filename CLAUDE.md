@@ -61,6 +61,7 @@ All hooks are registered in `plugins/pd-bot/hooks/hooks.json` and fail open; `me
 | `secrets-scan.sh` | PreToolUse (Bash) | On `git commit`, scans what the commit will hold and blocks a secret pattern or a staged `.env` file (except `.env.example`). It stops habitual commits, not hostile ones (ADR 0004) | ✅ |
 | `merge-guard.sh` | PreToolUse (Bash, MCP merge tools) | A plain `gh pr merge <n>` / `glab mr merge <n>` into `feat/*` runs; every other merge, a push that reaches main or master, and an MCP merge tool asks the owner; in a subagent it denies; `--auto` and `--admin` are denied | ✅ |
 | `clean-worktrees.sh` | PostToolUse (Bash), SessionStart | After a merge and at session start, removes the worktree and branch of merged branches; skips protected names and worktrees a live process uses | ✅ |
+| `stop-check.sh` | Stop | In a worker session (`PD_BOT_ROLE=worker`), runs the `stopCheck` command of `<repo>/.claude/pd-bot.json` (`bash -c`, from the repo root; `stopCheckTimeout` seconds, default 90) and blocks the stop (exit 2) with the last 40 lines of output when it fails. Skips a clean tree with no unpushed commit; after 3 blocks in a row it lets the session stop; a timeout is no verdict. Silent in every other role and without the key | ✅ |
 
 ## Knowledge
 

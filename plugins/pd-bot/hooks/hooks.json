@@ -45,7 +45,7 @@
             "args": [
               "${CLAUDE_PLUGIN_ROOT}/hooks/secrets-scan.sh"
             ],
-            "statusMessage": "Secrets scan (staged changes)\u2026",
+            "statusMessage": "Secrets scan (staged changes)…",
             "timeout": 30
           },
           {
@@ -55,7 +55,7 @@
               "${CLAUDE_PLUGIN_ROOT}/hooks/merge-guard.sh"
             ],
             "timeout": 30,
-            "statusMessage": "Merge guard (asks the owner unless the base is feat/*)\u2026"
+            "statusMessage": "Merge guard (asks the owner unless the base is feat/*)…"
           }
         ]
       },
@@ -69,7 +69,7 @@
               "${CLAUDE_PLUGIN_ROOT}/hooks/merge-guard.sh"
             ],
             "timeout": 30,
-            "statusMessage": "Merge guard (an MCP merge asks the owner)\u2026"
+            "statusMessage": "Merge guard (an MCP merge asks the owner)…"
           }
         ]
       }
@@ -85,6 +85,21 @@
               "${CLAUDE_PLUGIN_ROOT}/hooks/clean-worktrees.sh",
               "PostToolUse"
             ]
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/stop-check.sh"
+            ],
+            "timeout": 120,
+            "statusMessage": "Stop check (worker only)…"
           }
         ]
       }
