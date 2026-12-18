@@ -1,6 +1,6 @@
 #!/bin/bash
 # Doc-truth lint: the core docs must not reference paths that do not exist, and the
-# CLAUDE.md hook table must agree with plugins/pd-bot/hooks/hooks.json. Mechanizes the
+# hooks/README.md hook table must agree with plugins/pd-bot/hooks/hooks.json. Mechanizes the
 # manual docs-vs-code audit (PR #9 and PR #10 were both drift-repair PRs — this makes
 # the third drift a CI failure instead of a human re-audit).
 #
@@ -13,7 +13,7 @@
 #      A path not found at the root is also tried under plugins/pd-bot/, as skills/<path>
 #      and as skills/*/<path>
 #      (per-skill docs reference their own files relative to the skill dir).
-#   3. CLAUDE.md hook table: every `hook.sh` row exists in plugins/pd-bot/hooks/; ✅ rows
+#   3. hooks/README.md hook table: every `hook.sh` row exists in plugins/pd-bot/hooks/; ✅ rows
 #      are registered in hooks/hooks.json, ⬜ rows are not; every hooks/*.sh appears in the
 #      table; every script hooks.json registers exists; the repo's .claude/settings.json wires no hooks.
 #   4. Plugin docs: each backticked path in plugins/pd-bot/**/*.md resolves inside the plugin.
@@ -73,8 +73,9 @@ for doc in "${DOCS[@]}"; do
   done < <(grep -oE '`[^` ]*/[^` ]*`' "$doc" | tr -d '`' | sort -u)
 done
 
-# ---- 3: CLAUDE.md hook table vs the plugin's hooks/ vs hooks/hooks.json ----
+# ---- 3: hooks/README.md hook table vs the plugin's hooks/ vs hooks/hooks.json ----
 HOOKS_JSON=$PLUGIN/hooks/hooks.json
+HOOKS_DOC=$PLUGIN/hooks/README.md
 REGISTERED=""
 if [ -f "$HOOKS_JSON" ]; then
   # Script names the plugin registers: every ".sh" word in a hook command or its args.
@@ -83,10 +84,11 @@ if [ -f "$HOOKS_JSON" ]; then
 else
   err "$HOOKS_JSON is missing"
 fi
-TABLE_HOOKS=$(grep -oE '^\| `[a-z0-9_-]+\.sh`' CLAUDE.md | tr -d '|` ')
+TABLE_HOOKS=$([ -f "$HOOKS_DOC" ] && grep -oE '^\| `[a-z0-9_-]+\.sh`' "$HOOKS_DOC" | tr -d '|` ')
+[ -f "$HOOKS_DOC" ] || err "$HOOKS_DOC is missing"
 for h in $TABLE_HOOKS; do
-  [ -f "$PLUGIN/hooks/$h" ] || err "CLAUDE.md hook table references missing $PLUGIN/hooks/$h"
-  row=$(grep -E "^\| \`$h\`" CLAUDE.md)
+  [ -f "$PLUGIN/hooks/$h" ] || err "hook table references missing $PLUGIN/hooks/$h"
+  row=$(grep -E "^\| \`$h\`" "$HOOKS_DOC")
   if echo "$row" | grep -q '✅'; then
     echo "$REGISTERED" | grep -qx "$h" || err "hook table says '$h' is wired but it is not in $HOOKS_JSON"
   else
@@ -96,7 +98,7 @@ done
 for f in $PLUGIN/hooks/*.sh; do
   [ -f "$f" ] || continue
   h=$(basename "$f")
-  echo "$TABLE_HOOKS" | grep -qx "$h" || err "$PLUGIN/hooks/$h exists but is missing from the CLAUDE.md hook table"
+  echo "$TABLE_HOOKS" | grep -qx "$h" || err "$PLUGIN/hooks/$h exists but is missing from the hook table"
 done
 for h in $REGISTERED; do
   [ -f "$PLUGIN/hooks/$h" ] || err "$HOOKS_JSON registers a script that does not exist: $h"
