@@ -1,0 +1,9 @@
+# Files that decide what passes or what an agent may do. A change here needs the owner.
+/.github/                  @minhtran-agilityio
+/.claude/                  @minhtran-agilityio
+/scripts/                  @minhtran-agilityio
+/plugins/pd-bot/hooks/     @minhtran-agilityio
+/plugins/pd-bot/rules/     @minhtran-agilityio
+/REVIEW.md                 @minhtran-agilityio
+/CLAUDE.md                 @minhtran-agilityio
+/AGENTS.md                 @minhtran-agilityio
