@@ -21,7 +21,7 @@ The orchestrator chooses the model and the effort for each session and subagent 
 - Pass `model` to an agent that has no model in its frontmatter: otherwise it inherits the main session's model.
 - Effort: Sonnet 5.5 `medium` for well-specified work, `high` for harder work. Opus 5.5 starts at `medium`. To get less thinking, lower the effort rather than adding prompt text.
 - Run independent tasks in parallel; run in sequence only when one needs another's result.
-- Context size: no pd-bot file caps it (#180). To cap every session on a machine, set `{"autoCompactWindow": 400000}` in `~/.claude/settings.json`. `plugins/pd-bot/skills/pd-setup/scripts/merge-trim.sh --compact-window N` caps one project. After a compaction the orchestrator reads its run notes (`pd-orchestrate`) and carries on.
+- Context size: no pd-bot file caps it. To cap every session on a machine, set `{"autoCompactWindow": 400000}` in `~/.claude/settings.json`. `plugins/pd-bot/skills/pd-setup/scripts/merge-trim.sh --compact-window N` caps one project. After a compaction the orchestrator reads its run notes (`pd-orchestrate`) and carries on.
 - Token trim: the repo's `.claude/settings.json` turns off unused plugins and denies claude.ai connectors except Claude Docs and Context7. `fleet-settings.sh` writes `plugins/pd-bot/scripts/fleet-trim.json` (no connectors) into each fleet workspace.
 
 ## Workflow
@@ -52,7 +52,7 @@ Decisions are recorded as ADRs in `docs/adr/`. Skills live in `plugins/pd-bot/sk
 
 ## Hooks
 
-All hooks are registered in `plugins/pd-bot/hooks/hooks.json` and fail open; `merge-guard.sh` asks the owner when in doubt (ADR 0004). They are boundaries, not checks of the model's work. The plugin cannot ship `permissions.deny`: the repo's `.claude/settings.json` carries it (`.env`, force-push, push to `main`/`master`; Claude Code reads no settings file at the repo root, #202), and `/pd-bot:pd-setup` merges it into a consuming project.
+All hooks are registered in `plugins/pd-bot/hooks/hooks.json` and fail open; `merge-guard.sh` asks the owner when in doubt (ADR 0004). They are boundaries, not checks of the model's work. The plugin cannot ship `permissions.deny`: the repo's `.claude/settings.json` carries it (`.env`, force-push, push to `main`/`master`; Claude Code reads no settings file at the repo root), and `/pd-bot:pd-setup` merges it into a consuming project.
 
 | Hook | Trigger | Action | Wired |
 |---|---|---|---|
