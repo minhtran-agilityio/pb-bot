@@ -1,0 +1,4 @@
+{
+  "stopCheck": "bash scripts/stop-check.sh",
+  "stopCheckTimeout": 90
+}

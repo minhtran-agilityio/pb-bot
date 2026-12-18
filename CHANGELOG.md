@@ -7,6 +7,10 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Added
+
+- `stop-check.sh`, a Stop hook for worker sessions (`PD_BOT_ROLE=worker`): it runs the `stopCheck` command of `.claude/pd-bot.json` and keeps the worker going (exit 2, last 40 lines of output) while it fails, so "done means you ran it" holds after a compaction. Bounded: 3 blocks in a row, a time limit (`stopCheckTimeout`, default 90 s), skipped on a clean tree. Silent in every other role and in projects without the key. This repo's check is `scripts/stop-check.sh` (the L1 lints plus the tests of changed hooks).
+
 ## [0.8.3] — 2026-12-16
 
 **Main change:** the repo's own checks now give the same answer on every machine and enforce their rules instead of describing them. Shellcheck is pinned to 0.11.0 (it passed on CI and failed locally on 0.9.0 before), and the "no Python or JS" rule of ADR 0009 is a check in the suite. The last four scripts that called `python3` are bash, and run on macOS bash 3.2 and BSD awk. For a plugin user only one thing changes: the `session-role.sh` hook reads `.claude/pd-bot.json` with `jq` (or `grep`), never `python3`.
