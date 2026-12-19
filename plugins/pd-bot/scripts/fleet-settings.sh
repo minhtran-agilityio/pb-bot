@@ -5,6 +5,10 @@
 #                     [--ticket ID] [--run ID] [--effort low|medium|high|xhigh] [--keep-connectors]
 #   fleet-settings.sh --checkout DIR --restore
 #
+# Effort: --effort X writes X; without it the script writes "medium", so a fleet session never inherits the
+# effort of the user's own settings (raise it only for a stated reason). --restore puts back the saved earlier
+# value (or its absence) like any other key.
+#
 # Run it before `podbay-dev start`, and with --restore after the session stops. It sets these keys
 # in <DIR>/.claude/settings.local.json: model, effortLevel, permissions.defaultMode, env.PD_BOT_ROLE,
 # env.PD_BOT_TICKET, env.PD_BOT_RUN, and the token trim of fleet-trim.json (next to this script:
@@ -56,6 +60,7 @@ else
   [ -n "$role" ] && [ -n "$model" ] && [ -n "$mode" ] || usage "--role, --model and --mode are required (or --restore)"
   case "$mode" in auto|acceptEdits) ;; *) usage "--mode must be auto or acceptEdits" ;; esac
   case "$role" in worker|reviewer|tester|advisor|keeper) ;; *) usage "--role is not a known role" ;; esac
+  [ -n "$effort" ] || effort=medium
   case "$effort" in ""|low|medium|high|xhigh) ;; *) usage "--effort must be low, medium, high or xhigh" ;; esac
   printf '%s' "$model" | grep -Eq '^[A-Za-z0-9][]A-Za-z0-9._:@[-]{0,99}$' || usage "--model is not a model id"
   for v in "$ticket" "$run"; do
@@ -145,4 +150,4 @@ fi
 mkdir -p "$cdir"
 printf '%s\n' "$new_state" | write_file "$state"
 printf '%s' "$cur" | put_all "$pairs" | write_file "$file"
-echo "fleet-settings: $file: model $model, mode $mode, role $role${effort:+, effort $effort}${ticket:+, ticket $ticket}$([ "$keep" = 1 ] && echo ', connectors kept' || echo ', token trim on')"
+echo "fleet-settings: $file: model $model, mode $mode, role $role, effort $effort${ticket:+, ticket $ticket}$([ "$keep" = 1 ] && echo ', connectors kept' || echo ', token trim on')"

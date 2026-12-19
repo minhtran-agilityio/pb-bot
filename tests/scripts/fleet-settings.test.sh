@@ -137,10 +137,38 @@ apply "$d" --model 'us.anthropic.claude-sonnet-5-5-v1:0'
 [ "$RC" -eq 0 ] && apply "$d" --model 'claude-opus-5-5[1m]'
 assert_rc 0
 
-t "an empty ticket, run and effort leave those keys out"
+t "an empty ticket and run leave those keys out"
 d=$(checkout)
 apply "$d"
-if jq_ok "$(S "$d")" '(.env | has("PD_BOT_TICKET") or has("PD_BOT_RUN")) == false and has("effortLevel") == false'; then pass
+if jq_ok "$(S "$d")" '(.env | has("PD_BOT_TICKET") or has("PD_BOT_RUN")) == false'; then pass
 else fail "file=$(cat "$(S "$d")")"; fi
+
+t "without --effort the script writes effortLevel medium"
+d=$(checkout)
+apply "$d"
+if [ "$RC" -eq 0 ] && jq_ok "$(S "$d")" '.effortLevel == "medium"' && echo "$OUT" | grep -q "effort medium"; then pass
+else fail "rc=$RC out=$OUT file=$(cat "$(S "$d")")"; fi
+
+t "an explicit --effort wins over the medium default"
+d=$(checkout)
+apply "$d" --effort xhigh
+if [ "$RC" -eq 0 ] && jq_ok "$(S "$d")" '.effortLevel == "xhigh"'; then pass
+else fail "rc=$RC file=$(cat "$(S "$d")")"; fi
+
+t "restore puts back the user's earlier effortLevel after a default apply"
+d=$(checkout); mkdir -p "$d/.claude"
+printf '%s' '{"effortLevel":"high"}' > "$(S "$d")"
+apply "$d"
+restore "$d"
+if [ "$RC" -eq 0 ] && jq_ok "$(S "$d")" '. == {"effortLevel":"high"}'; then pass
+else fail "rc=$RC file=$(cat "$(S "$d")")"; fi
+
+t "restore removes the default effortLevel when the user had none"
+d=$(checkout); mkdir -p "$d/.claude"
+printf '%s' '{"env":{"MINE":"1"}}' > "$(S "$d")"
+apply "$d"
+restore "$d"
+if [ "$RC" -eq 0 ] && jq_ok "$(S "$d")" '. == {"env":{"MINE":"1"}}'; then pass
+else fail "rc=$RC file=$(cat "$(S "$d")")"; fi
 
 finish
