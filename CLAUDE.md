@@ -15,6 +15,17 @@ Skill framework for Claude Code (the only supported runtime) with Pod Bay (`podb
 
 Starting points; the orchestrator picks model and effort per task from how hard it is.
 
+- Fleet sessions start at effort `medium`: `fleet-settings.sh` writes it unless you pass `--effort`. Raise it only for a reason you write in one line in the run notes; a ticket's size alone is not one. Any row above medium needs an explicit `--effort` when you call `fleet-settings.sh`. Examples:
+
+| Kind of work | Model | Effort |
+| --- | --- | --- |
+| Docs or skill text that follows a decided ADR; a small, clear fix | Sonnet 5.5 | medium |
+| Ordinary feature or bug fix | Sonnet 5.5 | medium |
+| Hard, cross-cutting, or after a failed attempt | Opus 5.5 | high |
+| Reviewer, ordinary ticket | Sonnet 5.5 | high (pass `--effort high`) |
+| Reviewer, large or risky ticket | Opus 5.5 | high (pass `--effort high`) |
+| Research and lookups | Haiku 5.5 | low |
+
 - Orchestrator: Opus 5.5. Workers: Sonnet 5.5 for most tickets, Opus 5.5 for hard or large ones or after a Sonnet attempt failed. Reviewer: Sonnet 5.5 at effort `high`, Opus 5.5 for large or risky work. Research and lookups: Haiku 5.5 (`researcher`).
 - Advisor (`advisor`, `pd-advise`): Opus 5.5; Fable 5.2 when Opus advice did not unblock the work or for a high-stakes architecture decision. Ask it when stuck, not as a fixed step.
 - Pass `model` to an agent that has no model in its frontmatter: otherwise it inherits the main session's model.

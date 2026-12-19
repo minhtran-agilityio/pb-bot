@@ -25,6 +25,10 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 - `pd-uat` (merged into `pd-verify`, ADR 0010). Use `/pd-bot:pd-verify` with a behavior table.
 
+### Changed
+
+- `fleet-settings.sh` writes `effortLevel` `medium` when `--effort` is not given (it used to remove any `effortLevel` from the checkout's `settings.local.json`, so a fleet session inherited the user's own effort); `--effort` still wins and `--restore` puts the earlier value back. `pd-orchestrate` `run.md` and `CLAUDE.md` "Models" gain an example table of model and effort by kind of work, and say a raise needs a one-line reason in the run notes.
+
 ## [0.8.3] — 2026-12-16
 
 **Main change:** the repo's own checks now give the same answer on every machine and enforce their rules instead of describing them. Shellcheck is pinned to 0.11.0 (it passed on CI and failed locally on 0.9.0 before), and the "no Python or JS" rule of ADR 0009 is a check in the suite. The last four scripts that called `python3` are bash, and run on macOS bash 3.2 and BSD awk. For a plugin user only one thing changes: the `session-role.sh` hook reads `.claude/pd-bot.json` with `jq` (or `grep`), never `python3`.

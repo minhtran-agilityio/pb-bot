@@ -52,9 +52,19 @@ table with PASS or FAIL per row and the stills.
 A session that builds Rust keeps `CARGO_TARGET_DIR` unset or inside its workspace; if it sets it
 elsewhere it reports the folder, so clean-up can find it (`podbay.md`, Clean up).
 
-Models: workers usually run Sonnet 5.5, raising effort for hard work; reviewers Sonnet 5.5 at
-`high`, Opus 5.5 for depth L or risky tickets. Choose by what the task needs; `fleet-settings.sh` writes
-whatever model you pick.
+Models and effort: a session starts at effort `medium`; `fleet-settings.sh` writes it unless you
+pass `--effort`. Raise it only for a reason you write in one line in the run notes (a ticket's size
+alone is not one), because higher effort costs time and tokens on work that does not need it.
+Choose the model by what the task needs; the script writes whatever you pick. Any row above medium needs an explicit `--effort` when you call `fleet-settings.sh`. Examples:
+
+| Kind of work | Model | Effort |
+| --- | --- | --- |
+| Docs or skill text that follows a decided ADR; a small, clear fix | Sonnet 5.5 | medium |
+| Ordinary feature or bug fix | Sonnet 5.5 | medium |
+| Hard, cross-cutting, or after a failed attempt | Opus 5.5 | high |
+| Reviewer, ordinary ticket | Sonnet 5.5 | high (pass `--effort high`) |
+| Reviewer, large or risky ticket (depth L) | Opus 5.5 | high (pass `--effort high`) |
+| Research and lookups | Haiku 5.5 | low |
 
 ## Review
 
