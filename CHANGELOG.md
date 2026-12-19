@@ -22,14 +22,14 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 - `pd-verify` runs a behavior table as well as a `Verify:` row, and is the one browser check. Callers that used `pd-uat` (`pd-review`, the milestone feature test) now use `pd-verify`; `pd-review` runs it in an agent that has not seen the diff. In a behavior table run a console error is reported, not a failure by itself unless a row asserts on it (as in `pd-uat`); a `Verify:` row run still fails on one.
 - `pd-intake`, `pd-shape`, `pd-work`, `pd-review`, `pd-advise` and `pd-orchestrate` no longer pre-allow `gh issue` commands, because a skill cannot know a project's tracker: a project allows its tracker's read command in its own settings, or answers the prompt. Spec templates say `Ticket: <id>` instead of `#<n>`.
 - `pd-tickets` stays GitHub-only and stops when the project's tracker recipe names another tracker.
+- `fleet-settings.sh` writes `effortLevel` `medium` when `--effort` is not given (it used to remove any `effortLevel` from the checkout's `settings.local.json`, so a fleet session inherited the user's own effort); `--effort` still wins and `--restore` puts the earlier value back. `pd-orchestrate` `run.md` and `CLAUDE.md` "Models" gain an example table of model and effort by kind of work, and say a raise needs a one-line reason in the run notes.
 
 ### Removed
 
 - `pd-uat` (merged into `pd-verify`, ADR 0010). Use `/pd-bot:pd-verify` with a behavior table.
 
-### Changed
+### Pull requests
 
-- `fleet-settings.sh` writes `effortLevel` `medium` when `--effort` is not given (it used to remove any `effortLevel` from the checkout's `settings.local.json`, so a fleet session inherited the user's own effort); `--effort` still wins and `--restore` puts the earlier value back. `pd-orchestrate` `run.md` and `CLAUDE.md` "Models" gain an example table of model and effort by kind of work, and say a raise needs a one-line reason in the run notes.
 - docs(handoff): v0.8.3 state and what is left from the SDLC audit (PR #222)
 - docs: apply /doctor prompt-audit fixes (CLAUDE.md, pod-shape) (PR #223)
 - docs(agents): give the reason for each ask-first change (PR #224)
