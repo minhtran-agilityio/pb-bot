@@ -61,7 +61,7 @@ else
   case "$mode" in auto|acceptEdits) ;; *) usage "--mode must be auto or acceptEdits" ;; esac
   case "$role" in worker|reviewer|tester|advisor|keeper) ;; *) usage "--role is not a known role" ;; esac
   [ -n "$effort" ] || effort=medium
-  case "$effort" in ""|low|medium|high|xhigh) ;; *) usage "--effort must be low, medium, high or xhigh" ;; esac
+  case "$effort" in low|medium|high|xhigh) ;; *) usage "--effort must be low, medium, high or xhigh" ;; esac
   printf '%s' "$model" | grep -Eq '^[A-Za-z0-9][]A-Za-z0-9._:@[-]{0,99}$' || usage "--model is not a model id"
   for v in "$ticket" "$run"; do
     [ -z "$v" ] || printf '%s' "$v" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$' \

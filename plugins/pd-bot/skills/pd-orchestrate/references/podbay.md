@@ -41,7 +41,7 @@ model, mode and role in its checkout:
 ```
 bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-settings.sh --checkout <checkout> \
   --role worker|reviewer|tester|advisor|keeper --model <model id> --mode auto|acceptEdits \
-  --ticket <id> --run <run> [--effort low|medium|high|xhigh]
+  --ticket <id> --run <run> [--effort low|medium|high|xhigh (default medium)]
 ```
 
 It writes `.claude/settings.local.json` (keeping other keys; `--restore` puts it back), sets
