@@ -176,14 +176,19 @@ skill_docs() {
   for doc in "${DOCS[@]}"; do [ -f "$doc" ] && printf '%s\n' "$doc"; done
   [ -d "$PLUGIN" ] && find "$PLUGIN" -name '*.md' -type f ! -path '*/tests/*'
 }
-skill_out=$(skill_docs | LC_ALL=C sort -u | while IFS= read -r doc; do
-    grep -HnoE 'pd-bot:pd-[a-z0-9-]*[a-z0-9]|`/?pd-[a-z0-9-]*[a-z0-9]`' "$doc" 2>/dev/null
-  done | while IFS= read -r hit; do
+# A function, not inline: bash 3.2 (macOS) cannot parse a `case` pattern inside $( ).
+missing_skills() {
+  local hit file rest line name
+  while IFS= read -r hit; do
     file=${hit%%:*}; rest=${hit#*:}; line=${rest%%:*}
     name=${hit##*:}; name=${name#\`}; name=${name%\`}; name=${name#/}
     case "$name" in pd-bot|pd-bot-*) continue ;; esac
     [ -f "$PLUGIN/skills/$name/SKILL.md" ] || printf '%s:%s names skill %s\n' "$file" "$line" "$name"
-  done | LC_ALL=C sort -u)
+  done
+}
+skill_out=$(skill_docs | LC_ALL=C sort -u | while IFS= read -r doc; do
+    grep -HnoE 'pd-bot:pd-[a-z0-9-]*[a-z0-9]|`/?pd-[a-z0-9-]*[a-z0-9]`' "$doc" 2>/dev/null
+  done | missing_skills | LC_ALL=C sort -u)
 if [ -n "$skill_out" ]; then
   while IFS= read -r line; do
     err "$line, which is not in $PLUGIN/skills/"
