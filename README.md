@@ -60,7 +60,7 @@ Then, in the project, run `/pd-bot:pd-setup`. It scaffolds `specs/` and `docs/so
 ### Requirements
 
 - Pod Bay (`podbay-dev`, with `tmux`): pd-bot runs only with Pod Bay.
-- `git` and `gh` for issues and pull requests.
+- `git` and `gh` for pull requests, and the CLI or MCP of the project's ticket tracker (GitHub, Tazko or another; `/pd-bot:pd-setup` writes its recipe).
 - `jq` for `/pd-bot:pd-setup`.
 
 ### Known limits

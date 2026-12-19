@@ -1,6 +1,6 @@
 # Auto mode
 
-For a caller that cannot answer (`Mode: auto`). A prototype needs an owner: stop and say so.
+For a caller that cannot answer (`Mode: auto`). A prototype or a slice needs an owner: stop and say so.
 
 - Do not ask. Return each recommended answer in `decisions[]` (`{title, context, options, decision,
   why, consequences, how_to_reverse, confidence, needs_review}`).

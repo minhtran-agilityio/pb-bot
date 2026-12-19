@@ -1,5 +1,5 @@
 # Summary: <title>
-Ticket: #<n> · Depth: S|M|L · Date: <YYYY-MM-DD>
+Ticket: <id> · Depth: S|M|L · Date: <YYYY-MM-DD>
 
 ## Shipped
 Status: <done | blocked (reason)> · Branch: <name> · PR: <url | none>

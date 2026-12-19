@@ -1,5 +1,5 @@
 # Decisions: <slug>
-Ticket: #<n> · Depth: S|M|L · Date: <YYYY-MM-DD>
+Ticket: <id> · Depth: S|M|L · Date: <YYYY-MM-DD>
 
 ### D1 <the decision, not the topic>
 - Stage: <intake | grilling | design | writing-plans | implement | …> · Confidence: high|medium|low · needs_review: yes|no · owner_confirmed: yes|no

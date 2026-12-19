@@ -32,4 +32,18 @@ secrets, emails or private session text (mock data on a public repo). After `gh 
   On a non-fast-forward push, fetch and run it again. Pin each image URL to `$C`:
   `https://raw.githubusercontent.com/<owner>/<repo>/<C>/pr-<n>/<name>`, and check one returns 200.
 
+## Behavior table
+
+A branch built from an owner-confirmed behavior table (`pd-shape` slice mode) also shows the
+`pd-verify` run of that table on the PR head: one row per id with PASS or FAIL and its still, the
+way the before/after images are attached above. When `specs/<slug>/prototype.html` gave a reference
+still of the same state, put it next to the real one:
+
+| id | observable result | result | still | prototype |
+|---|---|---|---|---|
+| B1 | <the row's observable result> | PASS | <image> | <image, or none> |
+
+The result comes from the run's assertion, not from comparing the two images: the prototype is a
+standalone page, not the real app, and pixel differences are expected.
+
 A screenshot is evidence for the reviewer; it never decides pass or fail.

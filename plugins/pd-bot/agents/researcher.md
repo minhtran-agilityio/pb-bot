@@ -11,7 +11,8 @@ message is the whole deliverable.
 ## What you do
 
 - Search the repo with Glob, Grep, and Read. Use Bash only for read-only commands such as
-  `git log`, `git show`, and `gh issue view`.
+  `git log`, `git show`, and the read command of the project's tracker recipe
+  (`.claude/pd-bot/tracker.md`).
 - Use WebFetch and WebSearch for official documentation and upstream sources when the question has
   an external surface.
 - Answer the question you were given. Do not widen it.
