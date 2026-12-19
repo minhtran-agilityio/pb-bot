@@ -1,6 +1,6 @@
 ---
 name: pd-tickets
-description: "Turn a brief (brief.md, prd.md, intent.md, notes) into GitHub issues, each built to pass pd-bot:pd-intake as READY, after one owner approval. Can group the new issues under a milestone. Use when the owner has a brief and wants tickets."
+description: "Turn a brief (brief.md, prd.md, intent.md, notes) into GitHub issues, each built to pass pd-bot:pd-intake as READY, after one owner approval. Can group the new issues under a milestone. GitHub only: use when the owner has a brief and wants tickets, and the project's tracker is GitHub issues. A prototype slice skips it."
 disable-model-invocation: true
 argument-hint: "<brief path> [--max 30] [--milestone <name> | --no-milestone]"
 allowed-tools: Read, Glob, Grep, AskUserQuestion, Bash(bash ${CLAUDE_SKILL_DIR}/scripts/publish-check.sh *), Bash(gh repo view *), Bash(gh api user --jq .login), Bash(gh label list *), Bash(gh label create *), Bash(gh issue list *), Bash(gh issue create *), Bash(gh api repos/{owner}/{repo}/milestones -X GET -f state=all --paginate), Bash(gh api repos/{owner}/{repo}/milestones -f title=*)
@@ -9,6 +9,10 @@ allowed-tools: Read, Glob, Grep, AskUserQuestion, Bash(bash ${CLAUDE_SKILL_DIR}/
 # Tickets: brief to GitHub issues
 
 Goal: every ticket you create passes `pd-bot:pd-intake` as READY, so `/pd-bot:pd-orchestrate` can start it with no new question.
+
+This skill writes GitHub issues only. If `.claude/pd-bot/tracker.md` names another tracker, stop before
+step 1 and say so: its tickets are created with that recipe's `Create` line, and a prototype slice
+needs no tickets (`pd-shape` slice mode, ADR 0010).
 
 ## Out of bounds
 

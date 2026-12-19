@@ -29,7 +29,7 @@ Create them in your own shell, for example `export VERIFY_PASSWORD=$(openssl ran
 
 - `VERIFY_USER` and `VERIFY_PASSWORD` are unset;
 - the stage starts the server itself with `startCommand`;
-- the `Verify:` row or a Confirmed decisions comment says `throwaway credentials OK`.
+- the `Verify:` row, the brief or a Confirmed decisions comment says `throwaway credentials OK`.
 
 Otherwise report BLOCKED. The password is random, lives for one run, and protects a server on
 throwaway data that the stage started and stops. Never write it to a file, the PR or the config.

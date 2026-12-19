@@ -22,10 +22,12 @@ Artifact page with a `Changes` section; only you edit it, with a reason per chan
 writes milestone code never edits it.
 
 A tester session in its own workspace, on a checkout of the tip, that saw no plan and no diff, runs
-every scenario (`pd-bot:pd-uat` when there is a running app) and answers `feature-test-result`:
-pass, fail or `not_run` per scenario with one line of evidence. `not_run` is never a pass.
+every scenario (`pd-bot:pd-verify`, with the scenarios as its table, when there is a running app)
+and answers `feature-test-result`: pass, fail or `not_run` per scenario with one line of evidence.
+`not_run` is never a pass.
 
 Each failure is a bug, a wrong scenario (fix the page) or a requirement the tickets never decided
-(a bug ticket that the owner merges). Create all bug tickets of a round before fixing any, fix them
-as ordinary tickets into `feat/<slug>`, then test every scenario again. At most 2 fix rounds;
-after the last test, list what still fails in the feature PR for the owner.
+(a bug ticket that the owner merges). Create all bug tickets of a round (the tracker recipe's
+`Create` line, after the owner sees them) before fixing any, fix them as ordinary tickets into
+`feat/<slug>`, then test every scenario again. At most 2 fix rounds; after the last test, list what
+still fails in the feature PR for the owner.

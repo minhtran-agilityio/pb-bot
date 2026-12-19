@@ -18,15 +18,23 @@ Goal: a pushed branch and one open PR that a human can review and merge with con
 3. Push without force: `git push -u origin <branch>`.
 4. Open one PR against the base with `gh pr create`. A UI change needs before and after screenshots
    on the PR: `references/ui-evidence.md` (skip when the caller says a later step attaches them).
-5. Return the URL. A human reviews and merges.
+   A branch built from a behavior table needs that table's `pd-verify` result on this head; a FAIL
+   row means the branch is not ready.
+5. Link the PR on the ticket with the `Link PR` line of the project's tracker recipe
+   (`.claude/pd-bot/tracker.md`), after showing the owner the text. Without a recipe, the PR
+   body's ticket id is the link.
+6. Return the URL. A human reviews and merges.
 
 ## PR body
 
 - **Summary**: what changed, in two or three sentences.
-- **Why**: the problem or ticket (`Closes #n`).
+- **Why**: the problem, and the ticket id (`Closes #n` when the tracker is GitHub).
 - **Changes**: the behavior changes a reviewer should know, not a file list.
 - **Decisions**: ADR links, or the decisions made on the way and how to reverse each.
 - **Testing**: the real commands run and their counts (for example `pytest: 42 passed`).
+- **Behavior table** (when the brief has one): each row's id, precondition, action and observable
+  result, with PASS or FAIL from the `pd-verify` run and its still (`references/ui-evidence.md`).
+  The owner confirmed this table before the code, so it is what the merge is judged against.
 - **Risk**: what could break and how likely.
 - **How to revert**: the exact command.
 - **Notes**: follow-ups, limitations, open questions.

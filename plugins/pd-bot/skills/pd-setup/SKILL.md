@@ -1,6 +1,6 @@
 ---
 name: pd-setup
-description: "First-run setup for a project that installed the pd-bot plugin. Scaffolds specs and docs, proposes a Run and test section for CLAUDE.md (and migrates an old agents/PROJECT.md), merges the permissions.deny rules into project settings, names the merge guard, ignores specs/, and asks about the Pod Bay orchestrator role. Use when the plugin was just installed in a project."
+description: "First-run setup for a project that installed the pd-bot plugin. Scaffolds specs and docs, proposes a Run and test section for CLAUDE.md (and migrates an old agents/PROJECT.md), merges the permissions.deny rules into project settings, names the merge guard, ignores specs/, asks about the Pod Bay orchestrator role, and writes the tracker recipe (.claude/pd-bot/tracker.md) that skills use to read and comment on tickets. Use when the plugin was just installed in a project."
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Bash, AskUserQuestion
 ---
@@ -43,6 +43,16 @@ Run once per project, after `claude plugin install pd-bot@pd-bot`. Work in the p
    file exists). To keep it, write nothing. `PD_BOT_ROLE=none` switches it off for one session.
 7. **Token trim.** Run `bash ${CLAUDE_SKILL_DIR}/scripts/merge-trim.sh --dry-run ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-trim.json ${CLAUDE_PROJECT_DIR}/.claude/settings.json`
    and show the diff. Merge after the owner agrees. Set a cap in `~/.claude/settings.json`, not here.
+8. **Tracker recipe.** Skills read and comment on tickets through `${CLAUDE_PROJECT_DIR}/.claude/pd-bot/tracker.md`
+   (contract: `${CLAUDE_PLUGIN_ROOT}/templates/tracker/README.md`). Skip when the file exists. Ask the
+   owner (AskUserQuestion) where the project's tickets live: GitHub issues, Tazko, another tracker,
+   or none. Copy `${CLAUDE_PLUGIN_ROOT}/templates/tracker/github.md` or `tazko.md`, fill in what the
+   owner names (for Tazko the board and list), and show the file before you write it. For another
+   tracker, write the same lines with the owner's commands or MCP tools, after checking each with its
+   `--help`. For none, write nothing: the owner then pastes ticket text and the PR carries the id.
+   Never run or write a command that prints a token (`tazko auth token`, `gh auth token`). Tell the
+   owner that no skill pre-allows the tracker's commands: to read tickets without a prompt, the owner
+   adds an allow rule for the `Read` command to the project settings; writes keep their prompt.
 
 Never touch: `specs/`, `docs/`, and any skill, agent or hook the
 project wrote itself. Setup never writes `.claude/settings.local.json`.

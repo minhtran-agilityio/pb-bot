@@ -1,7 +1,7 @@
 ---
 name: pd-work
 description: "Carry one ticket (bug or feature) end to end as a worker session: pick your own method, run the tests yourself, get one independent review, and hand back a short plain report. Use when a brief or an assign message tells you to follow this skill."
-allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Skill, SendMessage, AskUserQuestion, Bash(git *), Bash(gh issue view *), Bash(bash scripts/run-tests.sh)
+allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Skill, SendMessage, AskUserQuestion, Bash(git *), Bash(bash scripts/run-tests.sh)
 ---
 
 # Work one ticket
@@ -9,7 +9,8 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Skill, SendMessage, AskUser
 Your brief names a ticket, a checkout, a branch, a done_when, a reviewer and an orchestrator. The
 ticket is yours from start to finish. How you get there is your call: plan first or not, research,
 start subagents (in parallel when the work is independent), use other pd-bot skills. Pick what the
-ticket needs; `references/toolbox.md` lists what is available.
+ticket needs; `references/toolbox.md` lists what is available. Read the ticket with the project's
+tracker recipe (`.claude/pd-bot/tracker.md`) when the brief does not quote it.
 
 ## Done
 
@@ -18,6 +19,10 @@ At the head commit of your branch:
 - The ticket's behavior is there, and nothing outside the ticket changed.
 - The done_when holds, and you ran the commands that show it. For a bug, a test fails on the base
   for the reported reason and passes on your head.
+- When the brief or `specs/<slug>/brief.md` has a behavior table (B1..Bn), each row has at least one
+  test, named with its id, that you saw fail before you wrote the code, and that passes now. The
+  owner confirmed that table before the code existed, so the tests check what was asked, not what
+  was built. Do not change a row: a row that cannot hold goes to the orchestrator.
 - The tests this change can affect pass, and you saw that output yourself: the targeted list in
   `references/test-scope.md`, run again each round. The full suite runs once per ticket, by CI or
   by the reviewer; run it yourself only for shared ground or when you cannot tell what is affected.
@@ -39,7 +44,8 @@ scope. When the brief's time budget runs out, tell the orchestrator what is done
 ## Report
 
 Send the orchestrator a short plain report: what changed (behavior, not a file list) and the head
-SHA; the commands you ran and their results; the review result; what is not verified and why; and
+SHA; the commands you ran and their results; for a behavior table, each row with its test and the
+failing run you saw before the code; the review result; what is not verified and why; and
 open questions or decisions the owner should see.
 
 Then stay available: a reply with findings or a new brief reopens the ticket.

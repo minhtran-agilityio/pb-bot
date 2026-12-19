@@ -120,6 +120,26 @@ run_lint "$r"
 if [ "$RC" -eq 0 ] && ! echo "$OUT" | grep -q 'core doc missing'; then pass
 else fail "rc=$RC out: $(echo "$OUT" | head -3 | tr '\n' ' ')"; fi
 
+t "a plugin doc that sends a reader to a removed skill is caught (pd-uat, ADR 0010)"
+r=$(lint_repo)
+mkdir -p "$r/plugins/pd-bot/skills/demo"
+printf 'Then run `/pd-bot:pd-gone 12`.\n' > "$r/plugins/pd-bot/skills/demo/SKILL.md"
+run_lint "$r"
+assert_rc_contains 1 "skills/demo/SKILL.md:1 names skill pd-gone"
+
+t "a core doc that names a removed skill is caught"
+r=$(lint_repo)
+printf 'Check it with `pd-bot:pd-gone`.\n' > "$r/CLAUDE.md"
+run_lint "$r"
+assert_rc_contains 1 "CLAUDE.md:1 names skill pd-gone"
+
+t "a doc that names an existing skill passes"
+r=$(lint_repo)
+mkdir -p "$r/plugins/pd-bot/skills/pd-real"
+printf 'Use `pd-bot:pd-real`, then `/pd-bot:pd-real`.\n' > "$r/plugins/pd-bot/skills/pd-real/SKILL.md"
+run_lint "$r"
+assert_rc 0
+
 t "an unknown root in a backticked token is still out of scope (no false positive)"
 r=$(lint_repo)
 printf 'Upstream lives at `someorg/somerepo`.\n' > "$r/plugins/pd-bot/rules/behavior.md"

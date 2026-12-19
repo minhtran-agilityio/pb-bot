@@ -1,16 +1,18 @@
 ---
 name: pd-intake
-description: "Readiness check for one ticket (issue number, issue URL or free text): READY, CONFIRM, GRILL or BLOCKED, and a size of S, M or L. Use before starting work on a ticket."
-allowed-tools: Read, Write, Grep, Glob, AskUserQuestion, Bash(gh issue view *), Bash(ls *), Bash(test -n *)
+description: "Readiness check for one ticket (a ticket id, a pasted ticket or free text): READY, CONFIRM, GRILL or BLOCKED, and a size of S, M or L. Use before starting work on a ticket."
+allowed-tools: Read, Write, Grep, Glob, AskUserQuestion, Bash(ls *), Bash(test -n *)
 ---
 
 # Intake: is this ticket ready?
 
 Goal: whoever works the ticket can start without guessing what the owner wants, and can tell when
-it is done. Read the ticket (`gh issue view <n> --comments`, or the free text), look up facts
-yourself in the code and docs (the owner answers decisions, not facts), and write
+it is done. Read the ticket with the project's tracker recipe (`.claude/pd-bot/tracker.md`;
+contract in `${CLAUDE_PLUGIN_ROOT}/templates/tracker/README.md`), or the text the owner pasted.
+Look up facts yourself in the code and docs (the owner answers decisions, not facts), and write
 `specs/<slug>/intent.md` from `${CLAUDE_PLUGIN_ROOT}/templates/specs/intent.md` with the owner's
-request quoted verbatim. Do not plan or implement.
+request quoted verbatim. Do not plan or implement. A slice brief with an owner-confirmed
+behavior table (`pd-shape` slice mode) skips intake: the table already is the check.
 
 ## Verdict
 
