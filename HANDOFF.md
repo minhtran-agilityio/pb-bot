@@ -24,7 +24,12 @@ tickets at once with Pod Bay sessions. Hooks block secrets in commits and ask be
   with `scripts/install-shellcheck.sh`); `scripts/check-no-python.sh` enforces ADR 0009 in the suite;
   the last `python3` uses are bash and run on macOS bash 3.2 and BSD awk.
 - Skills kept: setup, intake, shape, xia2 (research), writing-plans, diagnosing-bugs, work, review,
-  uat, verify, finishing-a-development-branch, tickets, orchestrate, advise, compound.
+  verify, finishing-a-development-branch, tickets, orchestrate, advise, compound (`uat` merged into
+  `verify` by ADR 0010).
+- Unreleased (ADR 0010): a prototype slice goes from one owner-confirmed behavior table
+  (`pd-shape` slice mode) to a failing test per row, one blind `pd-verify` run and a PR that shows
+  the table; tickets come from the project's tracker recipe (`.claude/pd-bot/tracker.md`, GitHub
+  and Tazko examples). The ADR's pilot was skipped on purpose; no slice has run through it yet.
 - Test scope (`pd-work/references/test-scope.md`) (v0.8.1): each round runs only the tests the diff can affect;
   the full suite runs once per ticket (CI or the reviewer). Gyre ticket PS-import ran full Playwright
   7 times per worker (~2 h 15 min); a targeted run takes ~30 s.
@@ -37,7 +42,7 @@ tickets at once with Pod Bay sessions. Hooks block secrets in commits and ask be
 | mattpocock/skills | grill-with-docs, wayfinder, small composable skills | same grill loop (`pd-shape`), plus an intake gate and a fleet |
 | EveryInc compound-engineering | `docs/solutions/` lessons read by later plans | same store; workers now compound before the PR |
 | github/spec-kit, BMAD | written specs, a constitution, fast lane vs full depth | plan depth now follows intake's S / M / L; far less ceremony, no Python/uv/Node setup |
-| garrytan/gstack | browser QA, destructive-command guard | `pd-uat` / `pd-verify` in a real browser; merge guard and secrets scan |
+| garrytan/gstack | browser QA, destructive-command guard | `pd-verify` runs an owner-confirmed behavior table in a real browser; merge guard and secrets scan |
 
 Where pd-bot leads: review by an independent session with rules read from the base branch; a
 fleet of workers with capacity checks and run notes that survive compaction; the only merge guard;

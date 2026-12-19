@@ -15,8 +15,10 @@ session, read your notes so a resumed run does not do it twice.
 
 ## Reading the work
 
-For a milestone: `gh issue list --repo <repo> --milestone '<name>' --state open --json number,title,labels`.
-Single quotes, with `'` written as `'\''`: in double quotes the shell would expand the name.
+Read tickets with the project's tracker recipe (`.claude/pd-bot/tracker.md`); without one, the
+owner pastes the ticket text. For a milestone, use the recipe's `List` line when it has one.
+A slice (`specs/<slug>/brief.md` with an owner-confirmed behavior table, from `pd-shape` slice mode)
+skips intake: the table is its `done_when`, and the brief quotes it verbatim.
 `pd-bot:pd-intake` (one agent per ticket, in parallel) gives a readiness verdict and a depth; a
 ticket that needs design work goes through `pd-bot:pd-shape` with the owner. Collect the questions
 for the owner and ask them together. A depth the owner set (a `depth:` label or line) wins.
@@ -42,7 +44,10 @@ any order that is not obvious.
 The shape is in `protocol.md`. Add the project's targeted and full test commands, whether CI runs the full suite on the PR
 (`pd-work/references/test-scope.md`), the reviewer's session name,
 your own session name and "Follow the `pd-bot:pd-work` skill". A UI change should show before and
-after screenshots (`pd-finishing-a-development-branch/references/ui-evidence.md`).
+after screenshots (`pd-finishing-a-development-branch/references/ui-evidence.md`). For a slice,
+the worker writes a failing test per behavior row before the code, and a session other than the
+worker runs the table with `pd-bot:pd-verify`, blind to the plan and the diff; the PR body shows the
+table with PASS or FAIL per row and the stills.
 
 A session that builds Rust keeps `CARGO_TARGET_DIR` unset or inside its workspace; if it sets it
 elsewhere it reports the folder, so clean-up can find it (`podbay.md`, Clean up).
@@ -84,7 +89,8 @@ and note it. Waiting never counts as approval. Always answer an agent that sent 
 
 Unless the mode is `local`: push from the worker's checkout (`git -C <checkout> push -u origin
 <branch>`, never force) and open the PR with `gh pr create --head <branch> --base <base>`, using the
-body sections of `pd-bot:pd-finishing-a-development-branch`. Wait for CI on the reviewed head.
+body sections of `pd-bot:pd-finishing-a-development-branch`, and link it on the ticket with the
+recipe's `Link PR` line. Wait for CI on the reviewed head.
 
 - Base `feat/*`: once review passed and CI is green, merge with a plain `gh pr merge <n>`. A fix
   where the worker decided a requirement the ticket left open waits for the owner instead.

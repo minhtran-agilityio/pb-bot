@@ -3,7 +3,7 @@
 `specs/` is local scratch space. Keep it gitignored: nothing here is committed or shared.
 
 A ticket's working notes go in one folder, `specs/<slug>/`; write the files that help. Intake picks the slug:
-the issue number and a short title (`412-profile-page`), or a short kebab name for free text. Every
+the ticket id and a short title (`412-profile-page`), or a short kebab name for free text. Every
 later step uses the same slug.
 
 ## Flow files
@@ -11,6 +11,8 @@ later step uses the same slug.
 | File | Usually written by | What it holds |
 |---|---|---|
 | `intent.md` | `intake`; `shape` adds to it | The request verbatim, the goal, the acceptance criteria, out of scope, the verdict and depth, and the confirmed decisions. |
+| `brief.md` | `shape` | The feature brief the owner confirmed; for a prototype slice, the behavior table B1..Bn that the tests, the browser check and the PR use. |
+| `prototype.html` | `shape` (slice mode) | The prototype the slice was shaped from, saved so no later session asks the owner for it again. |
 | `design.md` | `shape` (depth M and L); `writing-plans` (depth S) | The chosen approach and the options it beat. At depth S this is a few lines. |
 | `decision.md` | every step that decides | One entry per decision: title, decision, why, how to reverse, and the ADR path when one was written. |
 | `plan.md` | `writing-plans` | The steps, each with Files, Effort, Done-when and a parallel group. At depth S this is one or two steps. |

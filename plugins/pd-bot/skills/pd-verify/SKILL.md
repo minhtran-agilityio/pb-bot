@@ -1,17 +1,30 @@
 ---
 name: pd-verify
-description: Prove that a finished ticket works in a real run, with a pass or fail result from assertions. Use when a ticket has a `Verify:` row and its code is ready, or from `/pd-bot:pd-verify`.
+description: Prove that a finished ticket works in a real run, with a pass or fail result from assertions. Runs an owner-confirmed behavior table row by row in the browser, blind to the plan and the diff, or a ticket's `Verify:` row. Use when a slice or ticket with a behavior table, or a ticket with a `Verify:` row, has its code ready, for a milestone's feature test, or from `/pd-bot:pd-verify`.
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, mcp__plugin_playwright_playwright__browser_navigate, mcp__plugin_playwright_playwright__browser_fill_form, mcp__plugin_playwright_playwright__browser_click, mcp__plugin_playwright_playwright__browser_snapshot, mcp__plugin_playwright_playwright__browser_take_screenshot, mcp__plugin_playwright_playwright__browser_console_messages, mcp__plugin_playwright_playwright__browser_run_code_unsafe
 ---
 
 # Verify
 
-The ticket's `Verify:` row drives the run. Pass or fail comes from assertions, never a screenshot.
+Does the running app do what was asked? Pass or fail comes from assertions, never a screenshot: a
+still is evidence for a person.
 
-Use the Playwright MCP browser tools, not npm Playwright. If a tool named here is missing,
-find it with `ToolSearch` by the tail of its name (for example `browser_navigate`), whatever the server prefix. If an argument is refused, fix the call from the error.
+Use the Playwright MCP browser tools, not npm Playwright; Chrome DevTools MCP is for debugging, not
+a second runner. If a tool named here is missing, find it with `ToolSearch` by the tail of its name
+(for example `browser_navigate`), whatever the server prefix. If an argument is refused, fix the
+call from the error.
 
-## Pick the work by ticket type
+## What drives the run
+
+- **A behavior table** (rows B1..Bn: precondition, action, observable result), from the prompt or
+  the `## Behavior table` of `specs/<slug>/brief.md`. A milestone's scenarios run the same way. The
+  owner confirmed the table before the code existed, so the check stays blind: run it in a session
+  or agent other than the worker, and do not read the plan, the diff, `git log`, `docs/adr/` or
+  any other `specs/` file. A check that has seen the code tends to test what was built instead of
+  what was asked. You may open `specs/<slug>/prototype.html` for a reference still of the same
+  state; a difference from it is never a failure by itself. Use an existing config only (the
+  prompt's path, else `verify.config.json` at the repo root); do not infer, write or commit one.
+- **A `Verify:` row** (a ticket without a table): the row's steps, by ticket type:
 
 | Type | Work |
 |---|---|
@@ -24,6 +37,9 @@ find it with `ToolSearch` by the tail of its name (for example `browser_navigate
 
 Before Start config, Login or Browser steps, read `references/run-app.md`. It holds the config, login and browser rules. Tickets that start no service and call no HTTP skip it.
 
+No config (table mode), missing credentials (throwaway ones only where `references/config.md`
+allows) or an app that will not start: report BLOCKED with the reason. That is not a row failure.
+
 ## Base mode
 
 `Mode: base` checks that the steps fail on the base commit, in a worktree without ticket code:
@@ -35,5 +51,10 @@ Before Start config, Login or Browser steps, read `references/run-app.md`. It ho
 
 ## Report
 
-Return a table: a row per command or step with PASS or FAIL, assertion text, console error count, still paths. Any FAIL makes the whole run FAIL.
-Never fix code. The workflow builds the GIF from the stills.
+The commit you ran, then a table: one row per table row or `Verify:` step, with PASS, FAIL or
+`not-browser-checkable` (a row about a doc, a log or a config; it does not count), the assertion
+text and the still path; then the console error count. Any FAIL makes the run FAIL. Console errors
+fail a `Verify:` row run; in a behavior table run they are reported, not a failure by themselves
+unless a row asserts on them (`references/run-app.md`). This table, with the stills, goes into the
+PR body (`pd-finishing-a-development-branch`). Never change code, tests, a row or the table to get
+a pass.

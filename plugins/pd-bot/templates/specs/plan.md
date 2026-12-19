@@ -1,5 +1,5 @@
 # Plan: <title>
-Ticket: #<n> · Depth: S|M|L · Date: <YYYY-MM-DD>
+Ticket: <id> · Depth: S|M|L · Date: <YYYY-MM-DD>
 
 ## Goal
 <one sentence>

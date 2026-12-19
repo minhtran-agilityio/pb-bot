@@ -1,5 +1,5 @@
 # Design: <title>
-Ticket: #<n> · Depth: S|M|L · Date: <YYYY-MM-DD> · ADR: <docs/adr/NNNN-*.md | none>
+Ticket: <id> · Depth: S|M|L · Date: <YYYY-MM-DD> · ADR: <docs/adr/NNNN-*.md | none>
 
 ## Context
 <the goal in one line; what exists that the change builds on, with file pointers; Pins: <short sha>>

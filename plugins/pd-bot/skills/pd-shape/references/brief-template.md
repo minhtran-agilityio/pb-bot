@@ -1,12 +1,14 @@
 # Brief template
 
-`specs/<slug>/brief.md`, local scratch: `pd-tickets` copies what each ticket needs into the ticket.
-Keep sections short; drop an empty one, except `Out of scope`.
+`specs/<slug>/brief.md`, local scratch: `pd-tickets` copies what each ticket needs into the ticket;
+for a slice, the worker, the browser check and the PR read the behavior table from here.
+Keep sections short; drop an empty one, except `Out of scope`, and, for a slice, `Behavior table`.
 
 ```markdown
 # <feature name>
 
-Source: <prototype path, issue or "owner text"> · Date: <YYYY-MM-DD>
+Source: <prototype path, ticket id or "owner text"> · Ticket: <id or none> · Date: <YYYY-MM-DD>
+Slice: <part name, or none> · Prototype: specs/<slug>/prototype.html
 
 ## Glossary
 - <term> -- <meaning in the owner's words>; code name: <identifier, if different>
@@ -19,6 +21,16 @@ Source: <prototype path, issue or "owner text"> · Date: <YYYY-MM-DD>
 
 ## Out of scope
 - <each thing this version does not do>
+
+## Prototype to app
+- <prototype element or mock data> -> <real component, route, store or API>
+
+## Behavior table
+Confirmed by the owner on <YYYY-MM-DD>. Tests, the browser check and the PR body use these ids.
+
+| id | precondition | action | observable result |
+|---|---|---|---|
+| B1 | <state before> | <what the user does> | <what the user sees: exact text, element or page> |
 
 ## Rules, edge cases, data and permissions
 - <business rule, limit or calculation>

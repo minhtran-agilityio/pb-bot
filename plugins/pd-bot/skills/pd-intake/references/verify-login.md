@@ -1,6 +1,6 @@
 # Verify login check
 
-Run this when a `Verify:` row (or the acceptance text) logs in: log in, sign in, a dashboard behind
+Run this when a `Verify:` row, a behavior table row or the acceptance text logs in: log in, sign in, a dashboard behind
 a login, `VERIFY_USER`, `VERIFY_PASSWORD`, password, credentials.
 
 Check only the variables the row needs (both when it only says login), one read-only check each;
