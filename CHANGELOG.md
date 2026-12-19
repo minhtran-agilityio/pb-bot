@@ -10,6 +10,7 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 ### Added
 
 - `stop-check.sh`, a Stop hook for worker sessions (`PD_BOT_ROLE=worker`): it runs the `stopCheck` command of `.claude/pd-bot.json` and keeps the worker going (exit 2, last 40 lines of output) while it fails, so "done means you ran it" holds after a compaction. Bounded: 3 blocks in a row, a time limit (`stopCheckTimeout`, default 90 s), skipped on a clean tree. Silent in every other role and in projects without the key. This repo's check is `scripts/stop-check.sh` (the L1 lints plus the tests of changed hooks).
+- ADR 0010 (decision only, no skill changes yet): a part of a prototype goes from one owner-confirmed behavior table to tests, one blind browser check and the PR; `pd-uat` will merge into `pd-verify`; tickets come from a per-project tracker recipe (first: the Tazko CLI) instead of GitHub issues.
 
 ## [0.8.3] — 2026-12-16
 
