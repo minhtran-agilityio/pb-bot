@@ -167,18 +167,22 @@ if [ "${SKIP_PLUGIN_LINT:-0}" != "1" ] && [ -d "$PLUGIN" ]; then
   fi
 fi
 
-# ---- 5: every `pd-bot:pd-<name>` a doc names is a skill of the plugin ----
+# ---- 5: every skill a doc names is a skill of the plugin ----
 # A removed or renamed skill must not stay a target (pd-uat, merged into pd-verify by ADR 0010).
+# Spellings: `pd-bot:pd-<name>` (with or without a leading /) anywhere, and a backticked bare
+# `pd-<name>` or `/pd-<name>`. `pd-bot` and `pd-bot-*` are the plugin's own names, not skills.
 skill_docs() {
   local doc
   for doc in "${DOCS[@]}"; do [ -f "$doc" ] && printf '%s\n' "$doc"; done
   [ -d "$PLUGIN" ] && find "$PLUGIN" -name '*.md' -type f ! -path '*/tests/*'
 }
 skill_out=$(skill_docs | LC_ALL=C sort -u | while IFS= read -r doc; do
-    grep -HnoE 'pd-bot:pd-[a-z0-9-]*[a-z0-9]' "$doc" 2>/dev/null
+    grep -HnoE 'pd-bot:pd-[a-z0-9-]*[a-z0-9]|`/?pd-[a-z0-9-]*[a-z0-9]`' "$doc" 2>/dev/null
   done | while IFS= read -r hit; do
-    name=${hit##*:}
-    [ -f "$PLUGIN/skills/$name/SKILL.md" ] || printf '%s names skill %s\n' "${hit%:pd-bot:*}" "$name"
+    file=${hit%%:*}; rest=${hit#*:}; line=${rest%%:*}
+    name=${hit##*:}; name=${name#\`}; name=${name%\`}; name=${name#/}
+    case "$name" in pd-bot|pd-bot-*) continue ;; esac
+    [ -f "$PLUGIN/skills/$name/SKILL.md" ] || printf '%s:%s names skill %s\n' "$file" "$line" "$name"
   done | LC_ALL=C sort -u)
 if [ -n "$skill_out" ]; then
   while IFS= read -r line; do

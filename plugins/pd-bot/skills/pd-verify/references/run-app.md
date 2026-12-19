@@ -41,4 +41,6 @@ result) or each step in the `Verify:` row:
 4. `browser_take_screenshot` into `.playwright-mcp/<ticket>/`, named by row id or step number (`B3.png`). In a worktree
    the tool refuses the path; use `page.screenshot({ path })` in `browser_run_code_unsafe`.
 
-After the last step, call `browser_console_messages`. Count the errors. One or more is a fail.
+After the last step, call `browser_console_messages` and count the errors. In a `Verify:` row run,
+one or more is a fail. In a behavior table run, report the count; it fails only a row that asserts
+on it, because pass or fail comes from the rows the owner confirmed.

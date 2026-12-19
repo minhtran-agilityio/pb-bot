@@ -133,10 +133,22 @@ printf 'Check it with `pd-bot:pd-gone`.\n' > "$r/CLAUDE.md"
 run_lint "$r"
 assert_rc_contains 1 "CLAUDE.md:1 names skill pd-gone"
 
+t "a bare backticked skill name that does not exist is caught (the spelling main's skills table used)"
+r=$(lint_repo)
+printf '| `pd-gone` | checks the app |\n' > "$r/plugins/pd-bot/skills/README.md"
+run_lint "$r"
+assert_rc_contains 1 "skills/README.md:1 names skill pd-gone"
+
+t "pd-bot and pd-bot-ci are names, not skills, and pass"
+r=$(lint_repo)
+printf 'The `pd-bot` plugin, the `pd-bot-ci` job.\n' > "$r/plugins/pd-bot/skills/README.md"
+run_lint "$r"
+assert_rc 0
+
 t "a doc that names an existing skill passes"
 r=$(lint_repo)
 mkdir -p "$r/plugins/pd-bot/skills/pd-real"
-printf 'Use `pd-bot:pd-real`, then `/pd-bot:pd-real`.\n' > "$r/plugins/pd-bot/skills/pd-real/SKILL.md"
+printf 'Use `pd-bot:pd-real`, `/pd-bot:pd-real` and `pd-real`.\n' > "$r/plugins/pd-bot/skills/pd-real/SKILL.md"
 run_lint "$r"
 assert_rc 0
 

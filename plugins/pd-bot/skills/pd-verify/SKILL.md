@@ -53,6 +53,8 @@ allows) or an app that will not start: report BLOCKED with the reason. That is n
 
 The commit you ran, then a table: one row per table row or `Verify:` step, with PASS, FAIL or
 `not-browser-checkable` (a row about a doc, a log or a config; it does not count), the assertion
-text and the still path; then the console error count. Any FAIL makes the run FAIL. This table,
-with the stills, goes into the PR body (`pd-finishing-a-development-branch`). Never change code,
-tests, a row or the table to get a pass.
+text and the still path; then the console error count. Any FAIL makes the run FAIL. Console errors
+fail a `Verify:` row run; in a behavior table run they are reported, not a failure by themselves
+unless a row asserts on them (`references/run-app.md`). This table, with the stills, goes into the
+PR body (`pd-finishing-a-development-branch`). Never change code, tests, a row or the table to get
+a pass.
