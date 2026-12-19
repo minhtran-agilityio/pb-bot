@@ -7,6 +7,8 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-19
+
 ### Added
 
 - `stop-check.sh`, a Stop hook for worker sessions (`PD_BOT_ROLE=worker`): it runs the `stopCheck` command of `.claude/pd-bot.json` and keeps the worker going (exit 2, last 40 lines of output) while it fails, so "done means you ran it" holds after a compaction. Bounded: 3 blocks in a row, a time limit (`stopCheckTimeout`, default 90 s), skipped on a clean tree. Silent in every other role and in projects without the key. This repo's check is `scripts/stop-check.sh` (the L1 lints plus the tests of changed hooks).
@@ -20,14 +22,23 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 - `pd-verify` runs a behavior table as well as a `Verify:` row, and is the one browser check. Callers that used `pd-uat` (`pd-review`, the milestone feature test) now use `pd-verify`; `pd-review` runs it in an agent that has not seen the diff. In a behavior table run a console error is reported, not a failure by itself unless a row asserts on it (as in `pd-uat`); a `Verify:` row run still fails on one.
 - `pd-intake`, `pd-shape`, `pd-work`, `pd-review`, `pd-advise` and `pd-orchestrate` no longer pre-allow `gh issue` commands, because a skill cannot know a project's tracker: a project allows its tracker's read command in its own settings, or answers the prompt. Spec templates say `Ticket: <id>` instead of `#<n>`.
 - `pd-tickets` stays GitHub-only and stops when the project's tracker recipe names another tracker.
+- `fleet-settings.sh` writes `effortLevel` `medium` when `--effort` is not given (it used to remove any `effortLevel` from the checkout's `settings.local.json`, so a fleet session inherited the user's own effort); `--effort` still wins and `--restore` puts the earlier value back. `pd-orchestrate` `run.md` and `CLAUDE.md` "Models" gain an example table of model and effort by kind of work, and say a raise needs a one-line reason in the run notes.
 
 ### Removed
 
 - `pd-uat` (merged into `pd-verify`, ADR 0010). Use `/pd-bot:pd-verify` with a behavior table.
 
-### Changed
+### Pull requests
 
-- `fleet-settings.sh` writes `effortLevel` `medium` when `--effort` is not given (it used to remove any `effortLevel` from the checkout's `settings.local.json`, so a fleet session inherited the user's own effort); `--effort` still wins and `--restore` puts the earlier value back. `pd-orchestrate` `run.md` and `CLAUDE.md` "Models" gain an example table of model and effort by kind of work, and say a raise needs a one-line reason in the run notes.
+- docs(handoff): v0.8.3 state and what is left from the SDLC audit (PR #222)
+- docs: apply /doctor prompt-audit fixes (CLAUDE.md, pod-shape) (PR #223)
+- docs(agents): give the reason for each ask-first change (PR #224)
+- chore: add CODEOWNERS for the files that decide what passes (PR #225)
+- docs: trim CLAUDE.md and AGENTS.md, move hook table to hooks/README.md (PR #226)
+- feat(hooks): stop-check Stop hook for worker sessions (PR #227)
+- docs(adr): 0010 a prototype slice goes from one behavior table to a PR (PR #228)
+- feat(skills): prototype slice flow and tracker recipe (ADR 0010) (PR #229)
+- fix(fleet): sessions default to effort medium; model and effort examples (PR #230)
 
 ## [0.8.3] — 2026-12-16
 
