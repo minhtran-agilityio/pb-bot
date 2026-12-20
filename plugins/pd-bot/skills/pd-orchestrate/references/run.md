@@ -44,7 +44,9 @@ any order that is not obvious.
 The shape is in `protocol.md`. Add the project's targeted and full test commands, whether CI runs the full suite on the PR
 (`pd-work/references/test-scope.md`), the reviewer's session name,
 your own session name and "Follow the `pd-bot:pd-work` skill". A UI change should show before and
-after screenshots (`pd-finishing-a-development-branch/references/ui-evidence.md`). For a slice,
+after screenshots (`pd-finishing-a-development-branch/references/ui-evidence.md`): the worker saves
+them under `specs/<slug>/evidence/` in its checkout, not its session scratchpad (a stop can clear
+it), and lists their paths in its report. For a slice,
 the worker writes a failing test per behavior row before the code, and a session other than the
 worker runs the table with `pd-bot:pd-verify`, blind to the plan and the diff; the PR body shows the
 table with PASS or FAIL per row and the stills.
@@ -89,7 +91,10 @@ and note it. Waiting never counts as approval. Always answer an agent that sent 
 
 Unless the mode is `local`: push from the worker's checkout (`git -C <checkout> push -u origin
 <branch>`, never force) and open the PR with `gh pr create --head <branch> --base <base>`, using the
-body sections of `pd-bot:pd-finishing-a-development-branch`, and link it on the ticket with the
+body sections of `pd-bot:pd-finishing-a-development-branch`. For a UI change, attach the
+worker's before and after screenshots (and, for a slice, the `pd-verify` stills) as its
+`references/ui-evidence.md` says before you report the PR; a UI report with no screenshot paths goes
+back to the worker. Link the PR on the ticket with the
 recipe's `Link PR` line. Wait for CI on the reviewed head.
 
 - Base `feat/*`: once review passed and CI is green, merge with a plain `gh pr merge <n>`. A fix

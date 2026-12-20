@@ -7,6 +7,12 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Changed
+
+- `pd-orchestrate`: a UI ticket's worker saves before and after screenshots under
+  `specs/<slug>/evidence/` and lists them in its `report`; the orchestrator attaches them
+  (`ui-evidence.md`) when it opens the PR. Reported from a Gyre run whose UI PR had none.
+
 ## [0.9.0] — 2026-12-19
 
 ### Added
