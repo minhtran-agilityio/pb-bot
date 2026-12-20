@@ -95,7 +95,7 @@ Status `shell` usually means Claude exited and only the tmux shell is left; conf
 
 Remove a workspace yourself once every ticket that used it has a PR that is MERGED or CLOSED, its
 review result is saved, and no session outside this run uses it. An advisor workspace stays while a
-worker may still fetch its prototype. First save the worker's gitignored `specs/` folder into
+worker may still need a file from it. First save the worker's gitignored `specs/` folder into
 `specs/fleet/<run>/<ticket>/` in your checkout (`ws-rm` does not protect ignored files), then
 `podbay-dev stop` its session, then `podbay-dev ws-rm`. When `ws-rm` refuses, keep the workspace
 and note why; after a squash merge it often refuses, so list it with the PR link as proof. Never
