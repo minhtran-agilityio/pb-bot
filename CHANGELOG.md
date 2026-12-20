@@ -9,6 +9,9 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ### Changed
 
+- `pd-orchestrate`: before assigning a slice, the orchestrator copies `specs/<slug>/` (brief and
+  prototype) into the worker and verifier workspaces, so no session opens the artifact link and
+  asks the owner for permission again.
 - `pd-orchestrate`: a UI ticket's worker saves before and after screenshots under
   `specs/<slug>/evidence/` and lists them in its `report`; the orchestrator attaches them
   (`ui-evidence.md`) when it opens the PR. Reported from a Gyre run whose UI PR had none.

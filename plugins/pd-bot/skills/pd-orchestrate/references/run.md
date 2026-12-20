@@ -50,6 +50,10 @@ it), and lists their paths in its report. For a slice,
 the worker writes a failing test per behavior row before the code, and a session other than the
 worker runs the table with `pd-bot:pd-verify`, blind to the plan and the diff; the PR body shows the
 table with PASS or FAIL per row and the stills.
+Before you assign a slice, copy `specs/<slug>/` (the brief and `prototype.html`) into the worker's
+workspace and the verifier's: `specs/` is gitignored, so a new workspace lacks it, and a session
+that opens the artifact link instead makes the owner answer one more permission prompt. Tell them
+to read the local copy and to report a missing file rather than open the link.
 
 A session that builds Rust keeps `CARGO_TARGET_DIR` unset or inside its workspace; if it sets it
 elsewhere it reports the folder, so clean-up can find it (`podbay.md`, Clean up).
