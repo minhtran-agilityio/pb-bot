@@ -7,6 +7,8 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.9.1] — 2026-12-20
+
 ### Changed
 
 - `pd-orchestrate`: before assigning a slice, the orchestrator copies `specs/<slug>/` (brief and
@@ -15,6 +17,11 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 - `pd-orchestrate`: a UI ticket's worker saves before and after screenshots under
   `specs/<slug>/evidence/` and lists them in its `report`; the orchestrator attaches them
   (`ui-evidence.md`) when it opens the PR. Reported from a Gyre run whose UI PR had none.
+
+### Pull requests
+
+- docs(pd-orchestrate): copy a slice's specs folder into worker and verifier workspaces (PR #232)
+- docs(pd-orchestrate): keep and attach a UI ticket's before/after screenshots (PR #233)
 
 ## [0.9.0] — 2026-12-19
 
