@@ -7,6 +7,12 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Changed
+
+- `pd-orchestrate`: before assigning a slice, the orchestrator copies `specs/<slug>/` (brief and
+  prototype) into the worker and verifier workspaces, so no session opens the artifact link and
+  asks the owner for permission again.
+
 ## [0.9.0] — 2026-12-19
 
 ### Added
