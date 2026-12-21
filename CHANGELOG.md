@@ -7,6 +7,8 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.9.2] — 2026-12-21
+
 ### Added
 
 - `.claude/pd-bot.json` key `prototype`: the repo-relative path of a prototype file the project tracks
@@ -25,6 +27,10 @@ file. Versions change only in the release PR (see the release section of `AGENTS
   claude.ai artifact link, because each call costs the owner a permission prompt. A session that
   finds only a link reports it and where it found it; only `pd-shape`, with the owner present, may
   read an artifact.
+
+### Pull requests
+
+- feat: tracked prototype and local files for fleet workspaces; fleet sessions never open artifact links (PR #235)
 
 ## [0.9.1] — 2026-12-20
 
