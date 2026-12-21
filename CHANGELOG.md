@@ -7,12 +7,18 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.9.3] — 2026-12-21
+
 ### Changed
 
 - `pd-review`, `pd-work` and the tracker contract: when a project keeps `.claude/pd-bot/tracker.md` or
   `.claude/pd-bot.json` local (gitignored, copied through `localFiles`), the base has no copy, so a
   session reads the one in its own checkout, never one in a worktree of the branch. Reported by Gyre,
   whose reviewer would otherwise see no tracker recipe and no `prototype` key.
+
+### Pull requests
+
+- docs(pd-review): read a local-only tracker recipe or pd-bot.json from your own checkout (PR #237)
 
 ## [0.9.2] — 2026-12-21
 
