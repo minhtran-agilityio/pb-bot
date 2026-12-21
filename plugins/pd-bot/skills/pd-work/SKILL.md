@@ -10,8 +10,8 @@ Your brief names a ticket, a checkout, a branch, a done_when, a reviewer and an 
 ticket is yours from start to finish. How you get there is your call: plan first or not, research,
 start subagents (in parallel when the work is independent), use other pd-bot skills. Pick what the
 ticket needs; `references/toolbox.md` lists what is available. Read the ticket with the project's
-tracker recipe as the base has it (`git show <base>:.claude/pd-bot/tracker.md`) when the brief does
-not quote it.
+tracker recipe as the base has it (`git show <base>:.claude/pd-bot/tracker.md`), or your checkout's
+copy when the project keeps it local, when the brief does not quote it.
 
 ## Done
 
