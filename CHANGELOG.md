@@ -7,6 +7,25 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Added
+
+- `.claude/pd-bot.json` key `prototype`: the repo-relative path of a prototype file the project tracks
+  in git. `pd-shape` (slice mode), `pd-orchestrate`, `pd-work`, `pd-review` and `pd-verify` read it
+  directly instead of a copy in `specs/` or an artifact link; the brief records its path and commit SHA.
+  `pd-intake` flags a ticket whose only spec is an artifact link when the key is set.
+- `.claude/pd-bot.json` key `localFiles`: gitignored files (`CLAUDE.local.md`, `.claude/ui-requests.md`)
+  that the orchestrator copies into each new workspace with the new `scripts/fleet-local-files.sh`. It
+  lands each file at its exact path, creates parent folders, fails on a directory target (a bare `cp`
+  nested the file and Claude silently did not load it), and runs on macOS bash 3.2. `--check` confirms
+  the files are present.
+
+### Changed
+
+- `rules/behavior.md` rule 7: no fleet session (worker, reviewer, verify, tester, advisor) opens a
+  claude.ai artifact link, because each call costs the owner a permission prompt. A session that
+  finds only a link reports it and where it found it; only `pd-shape`, with the owner present, may
+  read an artifact.
+
 ## [0.9.1] — 2026-12-20
 
 ### Changed

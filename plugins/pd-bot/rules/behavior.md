@@ -43,3 +43,11 @@ relay them.
 - No force-push, no reading or writing secrets, no weakening or deleting a test to get green.
 - A bug fix starts with a test that fails for the reported reason; the fix makes it pass. That
   test is what shows the bug is understood and stays fixed.
+
+## 7. No fleet session opens an artifact link
+
+Each call to the `claude-artifacts` tools costs the owner a permission prompt, and a fleet session
+(worker, reviewer, verify, tester, advisor) runs unattended. Do not call them. When a ticket or a
+doc gives only an artifact link, report the link and where you found it, and carry on or ask the
+orchestrator. Only `pd-shape`, with the owner present, may read an artifact. A project that tracks
+its prototype sets `prototype` in `.claude/pd-bot.json`; read that file instead.

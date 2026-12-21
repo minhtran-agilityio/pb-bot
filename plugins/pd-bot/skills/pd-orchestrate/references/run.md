@@ -50,10 +50,22 @@ it), and lists their paths in its report. For a slice,
 the worker writes a failing test per behavior row before the code, and a session other than the
 worker runs the table with `pd-bot:pd-verify`, blind to the plan and the diff; the PR body shows the
 table with PASS or FAIL per row and the stills.
-Before you assign a slice, copy `specs/<slug>/` (the brief and `prototype.html`) into the worker's
-workspace and the verifier's: `specs/` is gitignored, so a new workspace lacks it, and a session
-that opens the artifact link instead makes the owner answer one more permission prompt. Tell them
-to read the local copy and to report a missing file rather than open the link.
+Before you assign a slice, copy `specs/<slug>/` into the worker's workspace and the verifier's:
+`specs/` is gitignored, so a new workspace lacks it. When `.claude/pd-bot.json` has `prototype`,
+the prototype is a tracked file, so copy only the brief; the workspace has the file already, and
+the brief names its path and commit SHA. Otherwise `specs/<slug>/` holds `prototype.html` too.
+No session opens an artifact link (`rules/behavior.md`, rule 7): each one makes the owner answer
+a permission prompt. Tell them to read the local file and to report a missing one, with the link
+and where they found it.
+
+In the same step, copy the project's gitignored local files (`localFiles` in `.claude/pd-bot.json`,
+such as `CLAUDE.local.md`) from your checkout into each new workspace with
+`bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-local-files.sh --from <your checkout> --to <workspace>`.
+Do not use a bare `cp`: in Gyre it nested a file inside a directory that stood at the target path, and
+Claude silently did not load it. The script lands each file at its exact path and exits 1 on a
+directory or symlink target, a missing source or a path outside the repo; fix that before you send
+the brief. Right after the copy run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-local-files.sh --check <workspace> --from <your checkout>`
+once: it confirms every listed file is present, so no worker needs a prompt for it.
 
 A session that builds Rust keeps `CARGO_TARGET_DIR` unset or inside its workspace; if it sets it
 elsewhere it reports the folder, so clean-up can find it (`podbay.md`, Clean up).

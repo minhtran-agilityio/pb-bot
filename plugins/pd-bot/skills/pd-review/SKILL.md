@@ -16,6 +16,11 @@ recipe would choose the commands you run, so report such a change as a finding. 
 
 ## Stay independent
 
+Never open a claude.ai artifact link (`rules/behavior.md`, rule 7): when the ticket or a doc gives
+only a link, report it and where you found it. When `.claude/pd-bot.json` (read from the base) has
+`prototype`, the tracked file is the target: read it at the commit SHA the brief names, and flag a
+brief that names none.
+
 Your judgment rests on the request, the diff and commands you ran yourself. The worker's summary
 and reasons are not evidence, because the point of a second reviewer is a view the worker's
 framing did not shape. Fetch the branch into your own clone (`git fetch <checkout> <branch>`) and

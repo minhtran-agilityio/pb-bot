@@ -8,7 +8,7 @@ Keep sections short; drop an empty one, except `Out of scope`, and, for a slice,
 # <feature name>
 
 Source: <prototype path, ticket id or "owner text"> · Ticket: <id or none> · Date: <YYYY-MM-DD>
-Slice: <part name, or none> · Prototype: specs/<slug>/prototype.html
+Slice: <part name, or none> · Prototype: <the `prototype` path of pd-bot.json and its commit SHA, else specs/<slug>/prototype.html>
 
 ## Glossary
 - <term> -- <meaning in the owner's words>; code name: <identifier, if different>
