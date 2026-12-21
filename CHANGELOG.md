@@ -15,6 +15,9 @@ file. Versions change only in the release PR (see the release section of `AGENTS
   `.claude/pd-bot.json` local (gitignored, copied through `localFiles`), the base has no copy, so a
   session reads the one in its own checkout, never one in a worktree of the branch. Reported by Gyre,
   whose reviewer would otherwise see no tracker recipe and no `prototype` key.
+
+### Pull requests
+
 - docs(pd-review): read a local-only tracker recipe or pd-bot.json from your own checkout (PR #237)
 
 ## [0.9.2] — 2026-12-21
