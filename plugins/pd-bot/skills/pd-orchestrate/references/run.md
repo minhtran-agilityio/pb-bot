@@ -63,9 +63,9 @@ such as `CLAUDE.local.md`) from your checkout into each new workspace with
 `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-local-files.sh --from <your checkout> --to <workspace>`.
 Do not use a bare `cp`: in Gyre it nested a file inside a directory that stood at the target path, and
 Claude silently did not load it. The script lands each file at its exact path and exits 1 on a
-directory target, a missing source or a path outside the repo; fix that before you start the
-session. Tell the session to run `fleet-local-files.sh --check .` in its checkout (it reads the list
-from its own `.claude/pd-bot.json`) at the start and to report a file it lacks.
+directory or symlink target, a missing source or a path outside the repo; fix that before you send
+the brief. Right after the copy run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-local-files.sh --check <workspace> --from <your checkout>`
+once: it confirms every listed file is present, so no worker needs a prompt for it.
 
 A session that builds Rust keeps `CARGO_TARGET_DIR` unset or inside its workspace; if it sets it
 elsewhere it reports the folder, so clean-up can find it (`podbay.md`, Clean up).

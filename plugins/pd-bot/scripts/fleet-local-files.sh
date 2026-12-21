@@ -12,8 +12,8 @@
 # it: here a target that is a directory is an error, never a nest. Parent folders are created.
 #
 # Refuses (exit 1, one line per problem on stderr, every file is tried, one bad file stops no other): an absolute
-# path or one with `..`, a source that is not a regular file, a target that is a directory (or a
-# symlink to one), a copy that does not match its source. Usage errors exit 2. Needs jq.
+# path or one with `..`, a source that is not a regular file, a target that is a directory or a symlink (a
+# copy would write through it), a copy that does not match its source. Usage errors exit 2. Needs jq.
 # Runs on macOS bash 3.2: no `cp -T`, no associative arrays.
 set -u
 
@@ -39,10 +39,11 @@ done
 command -v jq >/dev/null 2>&1 || die "jq is required"
 
 cfg="$from/.claude/pd-bot.json"
-[ -f "$cfg" ] || { echo "fleet-local-files: no $cfg, nothing to do"; exit 0; }
+[ -f "$cfg" ] || { echo "fleet-local-files: no $cfg, nothing to do (nothing was checked)"; exit 0; }
+echo "fleet-local-files: list from $cfg"
 list=$(jq -r 'if (.localFiles // []) | type == "array" then (.localFiles // [])[] | tostring else error("localFiles is not an array") end' "$cfg") \
   || die "$cfg: localFiles must be an array of paths"
-[ -n "$list" ] || { echo "fleet-local-files: no localFiles in $cfg, nothing to do"; exit 0; }
+[ -n "$list" ] || { echo "fleet-local-files: no localFiles in $cfg, nothing to do (nothing was checked)"; exit 0; }
 
 bad=0 n=0
 while IFS= read -r rel; do
@@ -63,6 +64,9 @@ while IFS= read -r rel; do
   fi
   if [ -d "$dst" ]; then
     echo "fleet-local-files: $rel: target $dst is a directory; remove it or fix the path (nothing copied)" >&2; bad=1; continue
+  fi
+  if [ -L "$dst" ]; then
+    echo "fleet-local-files: $rel: target $dst is a symlink; a copy would write through it (nothing copied)" >&2; bad=1; continue
   fi
   mkdir -p "$(dirname "$dst")" || { echo "fleet-local-files: $rel: cannot create the parent folder" >&2; bad=1; continue; }
   if ! { cp "$src" "$dst" 2>/dev/null && cmp -s "$src" "$dst"; }; then

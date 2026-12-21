@@ -41,6 +41,13 @@ run --from "$SRC" --to "$DST"
 if [ "$RC" -eq 1 ] && [ ! -e "$DST/CLAUDE.local.md/CLAUDE.local.md" ] && printf '%s' "$OUT" | grep -q 'is a directory'; then pass
 else fail "rc=$RC out=$OUT nested=$(ls "$DST/CLAUDE.local.md")"; fi
 
+t "a target that is a symlink to a file is an error and the file it points to is untouched"
+pair '{"localFiles":["CLAUDE.local.md"]}'
+printf 'outside\n' > "$DST/outside.txt"; ln -s "$DST/outside.txt" "$DST/CLAUDE.local.md"
+run --from "$SRC" --to "$DST"
+if [ "$RC" -eq 1 ] && [ "$(cat "$DST/outside.txt")" = outside ] && printf '%s' "$OUT" | grep -q symlink; then pass
+else fail "rc=$RC out=$OUT"; fi
+
 t "a target that is a symlink to a directory is an error too"
 pair '{"localFiles":["CLAUDE.local.md"]}'
 mkdir -p "$DST/real"; ln -s "$DST/real" "$DST/CLAUDE.local.md"
