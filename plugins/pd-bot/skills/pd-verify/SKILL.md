@@ -21,8 +21,9 @@ call from the error.
   owner confirmed the table before the code existed, so the check stays blind: run it in a session
   or agent other than the worker, and do not read the plan, the diff, `git log`, `docs/adr/` or
   any other `specs/` file. A check that has seen the code tends to test what was built instead of
-  what was asked. You may open `specs/<slug>/prototype.html` for a reference still of the same
-  state; a difference from it is never a failure by itself. Use an existing config only (the
+  what was asked. You may open the prototype for a reference still of the same
+  state (the file at the `prototype` key of `.claude/pd-bot.json` when set, else
+  `specs/<slug>/prototype.html`; never an artifact link, `rules/behavior.md` rule 7); a difference from it is never a failure by itself. Use an existing config only (the
   prompt's path, else `verify.config.json` at the repo root); do not infer, write or commit one.
 - **A `Verify:` row** (a ticket without a table): the row's steps, by ticket type:
 

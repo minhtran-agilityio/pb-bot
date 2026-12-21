@@ -14,6 +14,10 @@ Look up facts yourself in the code and docs (the owner answers decisions, not fa
 request quoted verbatim. Do not plan or implement. A slice brief with an owner-confirmed
 behavior table (`pd-shape` slice mode) skips intake: the table already is the check.
 
+When `.claude/pd-bot.json` has `prototype` and the ticket's only spec is a claude.ai artifact link,
+say so in Reason: the link cannot be read by a fleet session, so the spec belongs in the tracked
+file or in the ticket text. Never open the link.
+
 ## Verdict
 
 - **READY**: the goal fits one sentence; each acceptance criterion can be checked by a command or

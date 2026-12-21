@@ -53,6 +53,15 @@ Run once per project, after `claude plugin install pd-bot@pd-bot`. Work in the p
    Never run or write a command that prints a token (`tazko auth token`, `gh auth token`). Tell the
    owner that no skill pre-allows the tracker's commands: to read tickets without a prompt, the owner
    adds an allow rule for the `Read` command to the project settings; writes keep their prompt.
+9. **Prototype and local files (optional).** Two more keys of `${CLAUDE_PROJECT_DIR}/.claude/pd-bot.json`; ask the
+   owner (AskUserQuestion) only when the project has a prototype or gitignored files that every
+   workspace needs, else write nothing. `"prototype": "<repo-relative path>"` names a prototype file the
+   project tracks in git; `pd-shape`, `pd-orchestrate`, `pd-work`, `pd-review` and `pd-verify` then read
+   it directly (no copy into `specs/`, no artifact tools) and the brief records its path and commit SHA.
+   `"localFiles": ["CLAUDE.local.md", ".claude/ui-requests.md"]` lists repo-relative gitignored files; the
+   orchestrator copies them into each new workspace with `scripts/fleet-local-files.sh`, which fails on
+   a directory target instead of nesting the file. Merge the keys when the file exists. Never write a
+   path that does not exist or is outside the repo.
 
 Never touch: `specs/`, `docs/`, and any skill, agent or hook the
 project wrote itself. Setup never writes `.claude/settings.local.json`.

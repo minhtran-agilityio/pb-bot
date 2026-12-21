@@ -6,8 +6,12 @@ in the pd-bot harness repo.
 
 ## What done looks like
 
-- `specs/<slug>/prototype.html` holds the prototype, so no later session asks the owner for the
-  artifact again. Read an artifact with the artifact tools; save the HTML as it is.
+- The prototype is a file every later session reads without asking the owner for an artifact. When
+  `.claude/pd-bot.json` has `prototype`, that tracked file is it: read it directly, copy nothing, and
+  record its path and its commit SHA (`git log -1 --format=%H -- <path>`) in the brief, so a reviewer
+  knows which version was the target. Without the key, `specs/<slug>/prototype.html` holds it: you,
+  with the owner present, are the only session that may read an artifact with the artifact tools;
+  save the HTML as it is.
 - `specs/<slug>/brief.md` (`brief-template.md`) holds the part's goal, scope, a prototype-to-app
   mapping and the behavior table, and the owner said yes to the table.
 - With a tracker recipe, the confirmed table is on the ticket as a comment. With no ticket and a
