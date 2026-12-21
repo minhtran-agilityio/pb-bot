@@ -7,6 +7,13 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Changed
+
+- `pd-review`, `pd-work` and the tracker contract: when a project keeps `.claude/pd-bot/tracker.md` or
+  `.claude/pd-bot.json` local (gitignored, copied through `localFiles`), the base has no copy, so a
+  session reads the one in its own checkout, never one in a worktree of the branch. Reported by Gyre,
+  whose reviewer would otherwise see no tracker recipe and no `prototype` key.
+
 ## [0.9.2] — 2026-12-21
 
 ### Added
