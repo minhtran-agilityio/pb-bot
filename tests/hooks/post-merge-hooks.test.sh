@@ -262,13 +262,8 @@ if [ -n "$KEPT" ] && ! has old2 && [ ! -d "$OWT" ]; then pass; else fail "kept=$
 
 t "item 2: hooks.json runs clean-worktrees.sh SessionStart beside session-rules.sh"
 if jq -e '[.hooks.SessionStart[].hooks[].args | join(" ")] | (map(test("session-rules.sh")) | any) and (map(test("clean-worktrees.sh SessionStart$")) | any)' "$ROOT/plugins/pd-bot/hooks/hooks.json" >/dev/null; then pass; else fail "hooks.json"; fi
-t "item 2: the SessionStart sweep has a timeout and runs only on startup"
-if jq -e '[.hooks.SessionStart[] | select(.hooks[].args | join(" ") | test("clean-worktrees.sh SessionStart$"))] | length == 1 and (.[0].matcher == "startup") and (.[0].hooks[0].timeout | type == "number" and . > 0 and . <= 60)' "$ROOT/plugins/pd-bot/hooks/hooks.json" >/dev/null; then pass; else fail "hooks.json timeout/matcher"; fi
-# A resumed or forked session restores the transcript, which already holds the rules. A matcher of
-# names and "|" is an exact list (hooks docs, "Matcher patterns"); no matcher matches every source.
-t "slim-1/K6 D2: session-rules.sh runs on startup, clear and compact, not on resume or fork"
-ran=$(for s in startup resume clear compact fork; do jq -r --arg s "$s" '.hooks.SessionStart[] | select(.matcher == null or (.matcher | split("|") | index($s))) | .hooks[].args[] | select(endswith("/session-rules.sh")) | $s' "$ROOT/plugins/pd-bot/hooks/hooks.json"; done | tr '\n' ' ')
-if [ "$ran" = "startup clear compact " ]; then pass; else fail "runs on: $ran"; fi
+t "item 2: the SessionStart sweep has a timeout and runs only on startup, and session-rules.sh has no matcher"
+if jq -e '([.hooks.SessionStart[] | select(.hooks[].args | join(" ") | test("clean-worktrees.sh SessionStart$"))] | length == 1 and (.[0].matcher == "startup") and (.[0].hooks[0].timeout | type == "number" and . > 0 and . <= 60)) and ([.hooks.SessionStart[] | select(.hooks[].args | join(" ") | test("session-rules.sh"))] | .[0].matcher == null)' "$ROOT/plugins/pd-bot/hooks/hooks.json" >/dev/null; then pass; else fail "hooks.json timeout/matcher"; fi
 
 # item 3: worktree-* agent branches
 rsetup

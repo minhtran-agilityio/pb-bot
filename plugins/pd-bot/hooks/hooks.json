@@ -2,7 +2,6 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|clear|compact",
         "hooks": [
           {
             "type": "command",
@@ -10,11 +9,7 @@
             "args": [
               "${CLAUDE_PLUGIN_ROOT}/hooks/session-rules.sh"
             ]
-          }
-        ]
-      },
-      {
-        "hooks": [
+          },
           {
             "type": "command",
             "command": "bash",
