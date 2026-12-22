@@ -4,6 +4,15 @@
 # reason on stderr; every doubt exits 0 (fail open).
 source "$(dirname "$0")/../lib.sh"
 
+# Inside a real stop hook this would point the hooks under test at this repo, not at their own.
+unset CLAUDE_PROJECT_DIR
+
+# The slow command of the time-limit cases. A kill partway leaves its own process group behind, so
+# this file ends it on every exit; the odd number keeps the kill to this run.
+NAP="37.$$"
+trap 'pkill -f "sleep $NAP" 2>/dev/null' EXIT
+trap 'exit 130' INT; trap 'exit 143' TERM
+
 HOOK=stop-check.sh
 IN='{"session_id":"s","hook_event_name":"Stop","stop_hook_active":false}'
 IN_ACTIVE='{"session_id":"s","hook_event_name":"Stop","stop_hook_active":true}'
@@ -79,12 +88,12 @@ run "$IN"; run "$IN_ACTIVE"; touch "$REPO/.git/pass"; run "$IN_ACTIVE"; ok=$RC; 
 if [ "$ok" -eq 0 ] && [ "$RC" -eq 2 ]; then pass; else fail "pass rc=$ok then rc=$RC"; fi
 
 t "time limit kills a slow command (and its children) -> 0 within seconds"
-fresh '{"stopCheck": "sleep 37; echo x >> $PWD/.git/ran.mark; exit 1", "stopCheckTimeout": 2}'
+fresh '{"stopCheck": "sleep '"$NAP"'; echo x >> $PWD/.git/ran.mark; exit 1", "stopCheckTimeout": 2}'
 start=$(date +%s); run; took=$(( $(date +%s) - start ))
 if [ "$RC" -eq 0 ] && [ "$took" -lt 15 ] && ! ran && echo "$OUT" | grep -q "ran over 2 s"; then pass
 else fail "rc=$RC took=${took}s out: $(echo "$OUT" | head -2 | tr '\n' ' ')"; fi
 t "time limit leaves no orphan child behind"
-if pgrep -f "sleep 37" >/dev/null 2>&1; then fail "a sleep 37 survived the kill"; else pass; fi
+if pgrep -f "sleep $NAP" >/dev/null 2>&1; then fail "a sleep $NAP survived the kill"; else pass; fi
 
 t "no jq on PATH: the grep fallback reads stopCheck and runs it"
 fresh '{"stopCheck": "echo FALLBACK-OK; exit 1", "stopCheckTimeout": 5}'
@@ -99,5 +108,33 @@ t "not a git repo -> 0"
 D=$(mktemp -d); _CLEANUP_DIRS+=("$D"); mkdir -p "$D/hooks" "$D/.claude"; cp "$ROOT/plugins/pd-bot/hooks/$HOOK" "$D/hooks/"
 printf '{"stopCheck": "exit 1"}' > "$D/.claude/pd-bot.json"
 OUT=$(cd "$D" && printf '%s' "$IN" | env PD_BOT_ROLE=worker GIT_CEILING_DIRECTORIES="$(dirname "$D")" bash "hooks/$HOOK" 2>&1); RC=$?; assert_rc 0
+
+# chain <changed file>...: a throwaway repo whose stopCheck is this repo's scripts/stop-check.sh. Its
+# stub test counts its starts, starts the hook again as a hook test does, and gives up at the second
+# start, so a recursion stays bounded. The lints are absent there, which does not matter. Sets STARTS.
+chain() {
+  local d f; d=$(new_repo); mkdir -p "$d/scripts" "$d/tests/hooks" "$d/.claude" "$d/plugins/pd-bot/hooks"
+  cp "$ROOT/scripts/stop-check.sh" "$d/scripts/"; cp "$ROOT/plugins/pd-bot/hooks/$HOOK" "$d/plugins/pd-bot/hooks/"
+  printf '{"stopCheck": "bash scripts/stop-check.sh"}\n' > "$d/.claude/pd-bot.json"
+  cat > "$d/tests/hooks/stop-check.test.sh" <<'STUB'
+echo x >> .git/starts
+[ "$(grep -c . .git/starts)" -lt 2 ] || exit 0
+printf '{}' | PD_BOT_ROLE=worker bash plugins/pd-bot/hooks/stop-check.sh
+STUB
+  git -C "$d" add -A && git -C "$d" commit -q -m init
+  for f in "$@"; do echo '# changed' >> "$d/$f"; done
+  (cd "$d" && printf '%s' "$IN" | env -u PD_BOT_IN_STOP_CHECK PD_BOT_ROLE=worker CLAUDE_PROJECT_DIR="$d" \
+    bash plugins/pd-bot/hooks/$HOOK >/dev/null 2>&1)
+  STARTS=$(grep -c . "$d/.git/starts" 2>/dev/null)
+}
+
+t "a changed hook test that starts the hook does not start the stop check again"
+chain tests/hooks/stop-check.test.sh
+if [ "$STARTS" = 1 ]; then pass; else fail "the test started $STARTS times"; fi
+
+t "a changed hook has its test run once, also when the test changed with it"
+chain plugins/pd-bot/hooks/$HOOK; a=$STARTS
+chain plugins/pd-bot/hooks/$HOOK tests/hooks/stop-check.test.sh
+if [ "$a $STARTS" = "1 1" ]; then pass; else fail "started $a and $STARTS times"; fi
 
 finish
