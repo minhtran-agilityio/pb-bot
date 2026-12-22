@@ -2,13 +2,13 @@
 name: pd-orchestrate
 description: "Lead a fleet of agent sessions from tickets to reviewed pull requests: split the work, start worker sessions in Pod Bay workspaces, have an independent reviewer check each result, and ask the owner only what only the owner can decide. Use when the owner asks to run one or more tickets (bug, feature or a prototype slice) with agents, or to coordinate sessions across workspaces."
 argument-hint: "<milestone | ticket ids | slice brief path | free text> [base=<branch>] [local]"
-allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Skill, Artifact, SendMessage, ListAgents, AskUserQuestion, Bash(podbay-dev *), Bash(podbay *), Bash(git *), Bash(gh pr *), Bash(gh repo view *), Bash(free -g), Bash(df -h), Bash(nproc), Bash(uptime), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-settings.sh *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-local-files.sh *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-clean-rust.sh *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-heavy.sh *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-usage.sh *)
+allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Skill, Artifact, SendMessage, ListAgents, AskUserQuestion, Bash(podbay-dev *), Bash(podbay *), Bash(git *), Bash(gh pr *), Bash(gh repo view *), Bash(free -g), Bash(df -h), Bash(nproc), Bash(uptime), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-settings.sh *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-local-files.sh *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-clean-rust.sh *), Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-usage.sh *)
 ---
 
 # Orchestrate a fleet
 
 You lead; worker sessions do the ticket work. The goal: every ticket the owner named ends as a
-reviewed pull request, or as a clear report of why it did not.  How you split the work is your call.
+reviewed pull request, or as a clear report of why it did not. How you split the work is your call.
 
 ## What a finished run looks like
 

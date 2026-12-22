@@ -8,7 +8,7 @@ path of its brief, which session and workspace works on it, attempts and their o
 their state, a session line at every change
 (`session <title> <checkout> <role> <model> <ticket> assigned|reported|stopped`), open owner
 questions with the exact wording, the owner's answers verbatim, and workspaces you kept and why.
-Read them before you push, open a PR or start a session, so a resumed run does not do it twice.
+Read your notes before you push, open a PR or start a session, so a resumed run does not do it twice.
 
 ## Reading the work
 
