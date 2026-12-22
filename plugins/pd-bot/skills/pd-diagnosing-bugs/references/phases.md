@@ -12,5 +12,6 @@ trust it: fix seeds and the clock, drop network calls the bug does not need, and
 for the same result.
 
 **Narrowing**: minimise by halves or one element, config flag or env var at a time, with one worker unless the bug
-needs more; rank hypotheses by likelihood, then probe cost, and include one about a recent change. One `[DEBUG-` plus
+needs more; rank hypotheses by likelihood, then probe cost, and spread them across input,
+state, environment, dependency version and timing, with one about a recent change. One `[DEBUG-` plus
 four hex and `]` tag serves the whole diagnosis; record a probe that refutes its hypothesis.

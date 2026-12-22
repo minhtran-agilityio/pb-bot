@@ -8,7 +8,7 @@ Only a behavior table, or a `Verify:` row that starts a service or calls HTTP, u
 `verify.config.json` (at the repo root, or the path the prompt or the `Verify:` row names). Others
 skip Start config and Login, and never read, create or commit it.
 
-A behavior table run uses an existing config only: never infer, write or commit one; go to step 4.
+A behavior table run uses an existing config only: never infer, write or commit one. Read it (step 1), then go to step 4.
 
 1. Read the config.
 2. If it does not exist, infer the start recipe from the README, `package.json`, or `Makefile`, and
@@ -58,6 +58,9 @@ Otherwise report BLOCKED. The password is random, lives for one run, and protect
 throwaway data that the stage started and stops. Never write it to a file, the PR or the config.
 No code enforces the consent: the rule is yours to keep. Real or staging accounts keep
 owner-supplied variables: never invent them.
+
+Typing it with `browser_fill_form` is accepted for this case only. Never pass it through
+`browser_run_code_unsafe`.
 
 ## Browser steps
 
