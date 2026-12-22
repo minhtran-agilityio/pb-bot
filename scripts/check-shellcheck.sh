@@ -4,8 +4,8 @@
 #
 # Verifies:        shellcheck exits 0 for plugins/pd-bot/hooks/*.sh, plugins/pd-bot/scripts/*.sh,
 #                  the three scripts/check-plugin-*.sh, and scripts/release.sh, scripts/release-tag.sh
-#                  scripts/release-guard.sh, scripts/check-pod-shape-ds.sh and
-#                  scripts/install-shellcheck.sh and scripts/stop-check.sh.
+#                  scripts/release-guard.sh, scripts/install-shellcheck.sh and
+#                  scripts/stop-check.sh.
 # Does not verify: any other shell file, or the shell inside skill markdown (see
 #                  lint-skill-bash.sh).
 #
@@ -38,5 +38,5 @@ fi
 shellcheck --version
 shellcheck plugins/pd-bot/hooks/*.sh plugins/pd-bot/scripts/*.sh \
   scripts/check-plugin-install.sh scripts/check-plugin-version.sh scripts/check-plugin-validate.sh \
-  scripts/release.sh scripts/release-tag.sh scripts/release-guard.sh scripts/check-pod-shape-ds.sh \
+  scripts/release.sh scripts/release-tag.sh scripts/release-guard.sh \
   scripts/install-shellcheck.sh scripts/stop-check.sh

@@ -29,7 +29,7 @@ CLAUDE.local.md
 # pd-bot project config is shared: every fleet workspace is its own checkout, and the stop-check hook
 # reads its "stopCheck" command from here (plugins/pd-bot/hooks/stop-check.sh).
 !/.claude/pd-bot.json
-# Project agents are shared: Claude Code loads them from <repo>/.claude/agents/ (Shape Board's ui-designer).
+# Project agents are shared: Claude Code loads them from <repo>/.claude/agents/.
 # Only the agent .md files are tracked; anything else in that folder (.env, credentials) stays ignored.
 !/.claude/agents/
 /.claude/agents/*

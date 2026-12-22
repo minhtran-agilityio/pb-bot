@@ -26,12 +26,12 @@ ticket -> intake (verdict + size) -> shape when unclear -> build -> one independ
 - An unclear or important ticket goes to `shape`, which settles the open decisions with the owner first.
 - A bug fix starts from a failing repro test (`diagnosing-bugs` helps find the root cause).
 - The worker chooses its own method: a plan, research, subagents, or none of these.
-- Each round runs only the tests and e2e specs the change can affect; the full suite runs once per ticket, in CI or by the reviewer.
+- Each round runs only the tests and e2e specs the change can affect; the full suite runs once per head, in CI, or by the reviewer when CI does not cover it.
 - A different session reviews the finished work once, against the owner's request, and runs the tests itself. Then the PR opens, and a human merges into main.
 
 One principle drives it: **give the model the goal, the reasons and the completion criteria, not a procedure.** pd-bot keeps only real boundaries: owner approval for merges into main, a secrets scan, no force-push (ADR 0008).
 
-See [plugins/pd-bot/skills/README.md](plugins/pd-bot/skills/README.md) for every skill, and the Hooks table in [CLAUDE.md](CLAUDE.md) for the hooks. `merge-guard.sh` lets a plain `gh pr merge <n>` into `feat/*` run. It asks the owner about every other merge, a push to main or master, and an MCP merge tool. In a subagent, where nobody can answer, it denies (ADR 0004).
+See [plugins/pd-bot/skills/README.md](plugins/pd-bot/skills/README.md) for every skill, and [plugins/pd-bot/hooks/README.md](plugins/pd-bot/hooks/README.md) for the hooks. `merge-guard.sh` lets a plain `gh pr merge <n>` into `feat/*` run. It asks the owner about every other merge, a push to main or master, and an MCP merge tool. In a subagent and in a worker or reviewer session, where nobody answers, it denies (ADR 0004).
 
 ## Run tickets with a fleet
 

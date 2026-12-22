@@ -12,7 +12,7 @@ later step uses the same slug.
 |---|---|---|
 | `intent.md` | `intake`; `shape` adds to it | The request verbatim, the goal, the acceptance criteria, out of scope, the verdict and depth, and the confirmed decisions. |
 | `brief.md` | `shape` | The feature brief the owner confirmed; for a prototype slice, the behavior table B1..Bn that the tests, the browser check and the PR use. |
-| `prototype.html` | `shape` (slice mode) | The prototype the slice was shaped from, saved so no later session asks the owner for it again. |
+| `prototype.html` | `shape` (slice mode) | The prototype the slice was shaped from, saved so no later session asks the owner for it again. Not used when `.claude/pd-bot.json` names a tracked `prototype` file. |
 | `design.md` | `shape` | The chosen approach and the options it beat. |
 | `decision.md` | every step that decides | One entry per decision: title, decision, why, how to reverse, and the ADR path when one was written. |
 | `plan.md` | `writing-plans` | The steps, each with Files, Effort, Done-when and a parallel group. |
@@ -25,8 +25,8 @@ IDs link the files instead of copies: `AC<n>` in `intent.md`, cited by plan step
 Extra files when they apply: `research-brief.md` (`xia2`, depth L) and `diagnosis.md`
 (`diagnosing-bugs`).
 
-A step that runs with `Mode: auto` writes no `specs/` file. It returns the text, and its caller (the
-worker session of the ticket) writes the files to `specs/<slug>/` of its own checkout.
+A step that runs with `Mode: auto` writes no `specs/` file, except `design.md` from `shape`. It returns
+the text, and its caller (the worker session of the ticket) writes the files to `specs/<slug>/` of its own checkout.
 
 ## What stays tracked
 

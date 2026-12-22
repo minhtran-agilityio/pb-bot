@@ -33,9 +33,11 @@ When the brief does not say, the reviewer reads the CI config: does it run the f
 request into this ticket's base branch?
 
 - It does: CI is the runner, and nobody runs it locally.
-- It does not, or only in part (say, no e2e): the reviewer runs what is missing, once per round,
-  while it reads the diff. After a fix round it runs what the fix touched, and the full check again
-  only when the fix went beyond the findings.
+- It does not, or only in part (say, no e2e): the reviewer runs what is missing, once, on
+  the head it is about to pass, not in every round. It can start it while it reads the diff; when the
+  first look already shows findings, it sends those and waits for the fixed head. After a full run, a
+  fix round runs what the fix touched, and the full check again only when the fix went beyond the
+  findings.
 
 Run it as `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-heavy.sh -- <full command>` (with the real path), so
 heavy runs on one machine take turns: two at once overload it, and tests then fail that pass alone. Exit 75 means the

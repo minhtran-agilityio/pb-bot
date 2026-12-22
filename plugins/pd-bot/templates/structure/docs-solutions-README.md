@@ -1,7 +1,7 @@
 # Solutions Knowledge Base
 
 Lessons: non-obvious patterns, bug fixes and failed approaches. Decisions live in `docs/adr/`, the
-one store for them. Written by `/pd-compound`; read by `xia2`, `shape`, `compound` and whoever plans.
+one store for them. Written by `/pd-bot:pd-compound`; read by `xia2`, `shape`, `compound` and whoever plans.
 
 ```
 docs/solutions/
@@ -38,9 +38,9 @@ confirmed_at: YYYY-MM-DD
 
 | Type | Required sections |
 |---|---|
-| `bug` | Problem, Root_Cause, Fix |
-| `knowledge` | Pattern, How_to_Use |
-| `failure` | Symptom, Wrong_Approach, Why_It_Failed, Correct_Approach, Guardrail |
+| `bug` | Problem, Root Cause, Fix, Regression Test |
+| `knowledge` | Applicable When, Pattern, How to Use |
+| `failure` | Applicable When, Symptom, Wrong Approach, Why It Failed, Correct Approach, Guardrail |
 
 ## Confidence Decay
 
