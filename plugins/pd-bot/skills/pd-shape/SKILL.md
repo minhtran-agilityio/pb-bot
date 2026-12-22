@@ -53,7 +53,7 @@ prompt.
   "Does this brief say what you mean?" Revise until the owner says yes; that yes ends the skill.
   In slice mode the question is about the behavior table, and the brief carries it.
 - When the design is more than trivial, `specs/<slug>/design.md` from
-  `references/design-template.md`.
+  `${CLAUDE_PLUGIN_ROOT}/templates/specs/design.md` (drop a field that has nothing to say).
 - For a ticket: post the decisions as one "Confirmed decisions" comment with the recipe's
   `Comment` line after showing the owner its text, and update `specs/<slug>/intent.md` and
   `decision.md`. Without a recipe, give the owner the text to paste.

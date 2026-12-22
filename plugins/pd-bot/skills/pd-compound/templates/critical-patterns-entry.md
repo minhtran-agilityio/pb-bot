@@ -1,10 +1,10 @@
-## [YYYY-MM-DD] <slug from CONTEXT_ANALYSIS>
+## [YYYY-MM-DD] <slug>
 **Type:** [bug | knowledge | decision | failure]
-**Module:** [module from CONTEXT_ANALYSIS]
-**Tags:** [tags from CONTEXT_ANALYSIS]
-**Applicable when:** [applicable_when from CONTEXT_ANALYSIS]
+**Module:** [module]
+**Tags:** [tags]
+**Applicable when:** [applicable_when]
 
-[2-3 sentence summary. For bug: what broke and the root cause. For knowledge: what the pattern is and why it matters. For decision: what was chosen and why. For failure: what was tried, why it failed, and the correct path.]
+[2-3 sentences. Bug: what broke and the root cause. Knowledge: the pattern and why it matters. Decision: what was chosen and why. Failure: what was tried, why it failed, and the correct path.]
 
 **Full doc:** docs/solutions/[category]/[slug].md
 ---

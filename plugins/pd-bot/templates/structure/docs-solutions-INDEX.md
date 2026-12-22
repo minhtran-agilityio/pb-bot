@@ -1,16 +1,13 @@
 # Solutions Index
 
-O(1) lookup of all entries in `docs/solutions/`. Read this first when searching for prior art.
+One-line lookup of every entry in `docs/solutions/`. Read this first when searching for prior art.
+`critical-patterns.md` is always read too, whatever the domain.
 
 ## Entries
 
 | Slug | Category | Module | Tags | Type | Confidence | Confirmed |
 |---|---|---|---|---|---|---|
 | _(empty — populated as `compound` runs)_ |  |  |  |  |  |  |
-
-## Critical Patterns
-
-`critical-patterns.md` is always read regardless of query domain — do not skip it.
 
 ## Maintenance
 
