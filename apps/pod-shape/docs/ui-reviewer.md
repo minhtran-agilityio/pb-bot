@@ -16,7 +16,8 @@ head SHA (owner decision, 2026-11-23: "Chờ review độc lập"). It never edi
 - Who starts it: the orchestrator, when the keeper sends it a review request and no
   `Pb Bot UI Reviewer` row exists (`plugins/pd-bot/skills/pd-orchestrate/references/podbay.md`,
   "Project roles started on demand"), or the owner. Settings:
-  `fleet-settings.py --role reviewer --model claude-sonnet-5-5 --effort high`.
+  `bash plugins/pd-bot/scripts/fleet-settings.sh --checkout <checkout> --role reviewer
+  --model claude-sonnet-5-6 --mode <your own mode> --effort high`.
 - It is a different session from the keeper and from the ui-designer agent: that separation is what
   makes the review independent.
 

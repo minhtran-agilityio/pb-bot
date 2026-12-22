@@ -82,7 +82,7 @@ Choose the model by what the task needs; the script writes whatever you pick. An
 | Hard, cross-cutting, or after a failed attempt | Opus 5.6 | high |
 | Reviewer, ordinary ticket | Sonnet 5.6 | high (pass `--effort high`) |
 | Reviewer, large or risky ticket (depth L) | Opus 5.6 | high (pass `--effort high`) |
-| Research and lookups | Haiku 5.5 | low |
+| Research and lookups (`researcher`) | Haiku 5.5 | medium |
 
 ## Review
 
