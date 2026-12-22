@@ -4,6 +4,11 @@
 # reason on stderr; every doubt exits 0 (fail open).
 source "$(dirname "$0")/../lib.sh"
 
+# Without a temp directory new_repo answers with nothing, and the git commands and hooks below would
+# then run on whatever repo this file was started from, the real stop check included.
+probe=$(mktemp -d) || { echo "stop-check.test: no temp directory; nothing was run" >&2; exit 1; }
+rmdir "$probe"
+
 # Inside a real stop hook this would point the hooks under test at this repo, not at their own.
 unset CLAUDE_PROJECT_DIR
 
@@ -136,5 +141,18 @@ t "a changed hook has its test run once, also when the test changed with it"
 chain plugins/pd-bot/hooks/$HOOK; a=$STARTS
 chain plugins/pd-bot/hooks/$HOOK tests/hooks/stop-check.test.sh
 if [ "$a $STARTS" = "1 1" ]; then pass; else fail "started $a and $STARTS times"; fi
+
+
+t "without a temp directory this file stops before it touches any repo"
+if [ -n "${IN_COPY:-}" ] || TMPDIR=/nonexistent mktemp -d >/dev/null 2>&1; then skip "mktemp works without TMPDIR here"
+else
+  # A copy in a throwaway repo, which holds no stop check and no hook to start: bounded either way.
+  d=$(new_repo); mkdir -p "$d/tests/hooks"; cp "$ROOT/tests/lib.sh" "$d/tests/"; cp "$ROOT/tests/hooks/stop-check.test.sh" "$d/tests/hooks/"
+  git -C "$d" add -A && git -C "$d" commit -q -m init
+  : > "$d/mine.txt"   # uncommitted work, which an unguarded run commits
+  (cd "$d" && IN_COPY=1 TMPDIR=/nonexistent bash tests/hooks/stop-check.test.sh >/dev/null 2>&1); rc=$?
+  n=$(git -C "$d" rev-list --count HEAD)
+  if [ "$rc" -ne 0 ] && [ "$n" = 1 ] && [ "$(git -C "$d" status --porcelain)" = "?? mine.txt" ]; then pass; else fail "rc=$rc commits=$n"; fi
+fi
 
 finish
