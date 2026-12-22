@@ -31,10 +31,11 @@ At the head commit of your branch:
 ## Review
 
 Commit, then send the reviewer a `review-request` (`pd-orchestrate/references/protocol.md`):
-checkout path, branch, base, head SHA and your targeted tests with a reason for each. Do not argue
-for the change: it is judged against the owner's request. For each finding in its `review-result`,
-fix it or show evidence that it is wrong, commit, and send the new SHA. After three rounds without a
-pass, tell the orchestrator and let it decide.
+checkout path, branch, base, head SHA, your targeted tests with a reason for each, and new
+`known_base_failures`. Do not argue for the change: it is judged against the owner's request. For
+each finding in its `review-result`, fix it or show evidence that it is wrong, commit, and send the
+new SHA. After three rounds without a pass, tell the orchestrator and let it decide. Merge a moved
+base in only when the orchestrator asks, then request a review of that merge.
 
 ## Boundaries
 

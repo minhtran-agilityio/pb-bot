@@ -29,9 +29,10 @@ finish. A usage-limit line in a session means stop assigning and tell the owner 
 
 ## Splitting and ordering
 
-Tickets that change the same files or depend on each other's code conflict in
-parallel: run them in sequence, or stack the later one on the earlier branch (that branch is then
-its base everywhere, including the PR). Note the reason for the order.
+Tickets that change the same files or depend on each other's code conflict in parallel: run them in
+sequence, or stack the later one on the earlier branch (that branch is then its base everywhere,
+including the PR). Note the reason for the order. One ticket per worker context, also when several
+share one PR: a worker with three screens compacted four times and re-read about 700k characters.
 
 ## Session or subagent
 
@@ -122,11 +123,22 @@ Unless the mode is `local`: push from the worker's checkout
 `pd-bot:pd-finishing-a-development-branch`. For a UI change, attach the worker's screenshots (and,
 for a slice, the `pd-verify` stills) as its `references/ui-evidence.md` says before you report the
 PR; a UI report with no screenshot paths goes back to the worker. Link the PR on the ticket with the
-recipe's `Link PR` line. Wait for CI, where there is one, on the reviewed head.
+recipe's `Link PR` line. Where there is CI, wait until every check passed on the reviewed head: read
+each one, because a cancelled or missing job is no pass and `gh pr checks` exits 0 for a cancelled one.
 
 - Base `feat/*`: once the review and the full check passed, merge with a plain `gh pr merge <n>`. A
   fix where the worker decided a requirement the ticket left open waits for the owner instead.
 - Any other base: the owner merges, through the merge guard's prompt; you never merge it.
+
+When the base moves after the pass, a round per commit is waste (38 minutes in one run), but a
+decision that landed there can change what "done" means (twice in that run):
+
+- Right before the merge, or before you ask the owner for it, read what landed in the ticket's spec,
+  prototype or design source since the brief's base SHA. If it changes "done", update the brief and
+  open the ticket again with `findings`; its review then covers the changed `done_when` too.
+- No such change, no conflict, no file changed on both sides, and CI checks the merge result: go on.
+- Otherwise the worker (resumed if stopped) merges the base in, once, now and not at each move; the
+  reviewer checks only that merge and what it touched, and gives a verdict for the new head.
 
 ## Final report
 
