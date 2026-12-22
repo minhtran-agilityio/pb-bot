@@ -4,7 +4,7 @@ Skill framework for Claude Code (the only supported runtime) with Pod Bay (`podb
 
 ## Run and test
 
-- `bash scripts/run-tests.sh` runs the whole suite (CI runs it on ubuntu and macOS). While you work, run the suites your change can affect (`bash tests/<dir>/<name>.test.sh`); run the whole suite once, on the head that goes to the PR. Add or update a focused test with every behavior change.
+- `bash scripts/run-tests.sh` runs the whole suite (CI runs it on ubuntu and macOS). While you work, run the suites your change can affect (`bash tests/<dir>/<name>.test.sh`); do not run the whole suite when CI runs it on the PR (check that a workflow in `.github/workflows/` does so for that base branch). When none does, run it once, on the head that goes to the PR. Add or update a focused test with every behavior change.
 - The repo holds no Python or JS scripts (ADR 0009): write a tool as a short bash script that runs on macOS bash 3.2 (no bash 4 features, no GNU-only flags), or leave the job to the model.
 - Run `bash scripts/check-shellcheck.sh` before the PR with the pinned version: `PATH="$(bash scripts/install-shellcheck.sh):$PATH"`. CI sets `REQUIRE_SHELLCHECK=1`, which fails when shellcheck is missing or another version.
 - Also before the PR: `bash scripts/lint-doc-truth.sh` and `bash scripts/check-md-links.sh` (a path or link a doc names must exist).
