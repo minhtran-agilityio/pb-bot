@@ -16,6 +16,7 @@
 #     not a folder above a checkout in --root, holds no `.git` at any depth and no `Cargo.toml`,
 #     `src` or `package.json` of its own, and no file that git tracks (that is source, not build output);
 #     when git fails (a damaged repo, one it refuses to read), nobody knows, so the folder is kept;
+#     GIT_DIR and the other GIT_* variables of the caller are ignored, so a repo that only they name is not seen;
 #   - clean in one scan of its whole tree (`tree_stray`): no symlink, special file, odd name, `.git`,
 #     `Cargo.toml`, `Cargo.lock`, unreadable folder or mounted device, at any depth;
 #   - not used by a running process: no process has a file or its working directory inside it, and,
@@ -219,22 +220,27 @@ has_cargo_tag() {
 has_git_inside() { [ -n "$(find "$1" -iname .git -prune -print -quit 2>/dev/null)" ]; }
 
 # git_keeps <dir>: prints why and returns 0 when git tracks a file in it, or cannot tell. "No" needs proof:
-# git listed nothing from an index that is there (or the repo is new: no commit, no object), or git finds no
-# repo and no folder above holds a `.git` (git also says "not a git repository" about a damaged one).
+#   - no folder above holds a `.git`, and git finds no repo; or
+#   - git answers for the nearest repo above (it skips a damaged one and answers for the next), prints no error
+#     (it can print one and exit 0), and neither the index nor HEAD has a file here (a cut index can read as
+#     empty). Without a commit, the index must list something or the repo must hold no object (a new repo).
 git_keeps() {
-  local up="$1" why
-  if (cd "$1" && export GIT_DISCOVERY_ACROSS_FILESYSTEM=1 && git -c core.fsmonitor=false ls-files > "$WORK/git.out" \
-      && { [ -s "$WORK/git.out" ] || [ -f "$(git rev-parse --git-path index)" ] \
-           || { ! git rev-parse -q --verify HEAD >/dev/null && [ "$(git count-objects -v | grep -cxE '(count|in-pack): 0')" = 2 ]; } \
-           || { echo "the index is missing" >&2; false; }; }) 2>"$WORK/git.err"; then
-    [ -s "$WORK/git.out" ] && echo "git tracks files in it"
-    return
-  fi
+  local top="$1" why rc
+  while [ -n "$top" ] && [ ! -e "$top/.git" ] && [ ! -L "$top/.git" ]; do top=${top%/*}; done
+  [ -n "$top" ] || [ ! -e /.git ] || top=/
+  (
+    cd "$1" && export GIT_DISCOVERY_ACROSS_FILESYSTEM=1 GIT_NO_LAZY_FETCH=1 || exit 1
+    git -c core.fsmonitor=false ls-files || exit 1
+    [ "$(git rev-parse --show-toplevel)" = "$top" ] || { echo "git does not answer for the repo in $top" >&2; exit 1; }
+    if git rev-parse -q --verify HEAD >/dev/null; then git ls-tree HEAD .
+    elif [ -z "$(git -c core.fsmonitor=false -C "$top" ls-files)" ]; then
+      [ "$(git count-objects -v | grep -cxE '(count|in-pack): 0')" = 2 ] || echo "no commit and no file in the index, but the repo is not new" >&2
+    fi
+  ) > "$WORK/git.out" 2> "$WORK/git.err"; rc=$?
+  if [ -s "$WORK/git.out" ]; then echo "git tracks files in it"; return 0; fi
+  if [ "$rc" = 0 ] && [ ! -s "$WORK/git.err" ]; then return 1; fi
   why=$(head -n 1 "$WORK/git.err")
-  case "$why" in "fatal: not a git repository"*)
-    while [ -n "$up" ] && [ ! -e "$up/.git" ] && [ ! -L "$up/.git" ]; do up=${up%/*}; done
-    [ -n "$up" ] || [ -e /.git ] || return 1 ;;
-  esac
+  if [ -z "$top" ]; then case "$why" in "fatal: not a git repository"*) return 1 ;; esac; fi
   echo "git cannot tell whether it tracks files in it: ${why:-git failed}"
 }
 

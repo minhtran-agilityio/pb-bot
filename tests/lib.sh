@@ -11,6 +11,8 @@
 # never from their own location. Tests copy the hook under test into a throwaway mktemp git
 # repo and run it with CWD = that repo — fully hermetic, nothing in the real repo is touched.
 
+# A caller's GIT_DIR (a git hook sets it) would send the tests' own `git init`, `add` and `commit` to that repo.
+for _v in ${!GIT_@}; do unset "$_v"; done
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PASS=0; FAIL=0; SKIP=0
 CURRENT=""

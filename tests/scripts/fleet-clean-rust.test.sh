@@ -321,9 +321,37 @@ S=$(new_dir); mk_target "$S/ct"
 run env GIT_DIR="$O/other/.git" bash "$CL" --target "$S/ct"
 if [ -z "$bad" ] && [ "$RC" = 0 ] && [ ! -e "$S/ct" ]; then pass; else fail "$bad / no repo: rc=$RC $OUT"; fi
 
-t "K13: a damaged index, a missing index and a damaged .git keep the target, and the output says that git failed"
+t "K13: an index that lost its entries (cut short, emptied, missing) does not hide a committed target"
 bad=""
-for how in 'echo junk > .git/index' 'rm .git/index' 'rm .git/HEAD' \
+for how in 'head -c 32 .git/index > i; mv i .git/index' 'head -c 60 .git/index > i; mv i .git/index' \
+           'head -c 100 .git/index > i; mv i .git/index' 'git read-tree --empty' 'rm .git/index'; do
+  mk_repo "$(new_dir)/r"; ( cd "$G" && eval "$how" )
+  run bash "$CL" --root "$G"
+  if [ "$RC" != 0 ] || [ ! -f "$GT/release/deps/libx.rlib" ] || ! echo "$OUT" | grep -q ': git '; then bad="$bad [$how: rc=$RC $OUT]"; fi
+done
+if [ -z "$bad" ]; then pass; else fail "$bad"; fi
+
+t "K13: a damaged repo inside a healthy one keeps its target (git skips it and answers for the outer repo)"
+bad=""
+for how in 'rm .git/HEAD' 'rm -r .git/refs'; do
+  mk_repo "$(new_dir)/outer"; mk_repo "$G/inner"; ( cd "$G" && eval "$how" )
+  run bash "$CL" --target "$GT"
+  if [ "$RC" != 0 ] || [ ! -f "$GT/release/deps/libx.rlib" ] || ! echo "$OUT" | grep -q 'git cannot tell'; then bad="$bad [$how: rc=$RC $OUT]"; fi
+done
+if [ -z "$bad" ]; then pass; else fail "$bad"; fi
+
+t "K13: a git that prints an error but exits 0 (a sparse index with a lost tree) keeps the target"
+mk_repo "$(new_dir)/r"; mkdir "$G/keep"; echo x > "$G/keep/f"; git -C "$G" add keep; git -C "$G" -c user.email=t@t -c user.name=t commit -qm keep
+tree=$(git -C "$G" rev-parse HEAD:apps)
+if ! git -C "$G" sparse-checkout set --cone --sparse-index keep >/dev/null 2>&1; then skip "this git has no sparse index"; else
+  mk_project "$G" a; mk_target "$GT"; rm -f "$G/.git/objects/${tree:0:2}/${tree:2}"
+  run bash "$CL" --root "$G"
+  if [ "$RC" = 0 ] && [ -f "$GT/release/deps/libx.rlib" ] && echo "$OUT" | grep -q 'git cannot tell'; then pass; else fail "rc=$RC out: $OUT"; fi
+fi
+
+t "K13: a damaged index and a damaged .git keep the target, and the output says that git failed"
+bad=""
+for how in 'echo junk > .git/index' 'rm .git/HEAD' \
            'rm .git/index; rm -r .git/refs/heads' 'rm .git/index; echo junk > ".git/$(git symbolic-ref HEAD)"'; do
   mk_repo "$(new_dir)/r"; ( cd "$G" && eval "$how" )
   run bash "$CL" --root "$G"
