@@ -171,4 +171,29 @@ restore "$d"
 if [ "$RC" -eq 0 ] && jq_ok "$(S "$d")" '. == {"env":{"MINE":"1"}}'; then pass
 else fail "rc=$RC file=$(cat "$(S "$d")")"; fi
 
+t "apply writes the one-hour subagent cache, with the connector trim and without it"
+d=$(checkout); e=$(checkout)
+apply "$d"; apply "$e" --keep-connectors
+if jq_ok "$(S "$d")" '.subagentPromptCacheTtl == "1h"' && jq_ok "$(S "$e")" '.subagentPromptCacheTtl == "1h"' \
+  && jq_ok "$(S "$d")" 'has("promptCacheTtl") == false'; then pass
+else fail "file=$(cat "$(S "$d")") $(cat "$(S "$e")")"; fi
+
+t "restore puts back the user's earlier subagent cache lifetime"
+d=$(checkout); mkdir -p "$d/.claude"
+printf '%s' '{"subagentPromptCacheTtl":"5m"}' > "$(S "$d")"
+apply "$d"
+during=$(jq -r .subagentPromptCacheTtl "$(S "$d")")
+restore "$d"
+if [ "$during" = 1h ] && [ "$RC" -eq 0 ] && jq_ok "$(S "$d")" '. == {"subagentPromptCacheTtl":"5m"}'; then pass
+else fail "during=$during rc=$RC file=$(cat "$(S "$d")")"; fi
+
+t "restore removes the subagent cache lifetime when the user had none"
+d=$(checkout); mkdir -p "$d/.claude"
+printf '%s' '{"env":{"MINE":"1"}}' > "$(S "$d")"
+apply "$d"
+during=$(jq -r .subagentPromptCacheTtl "$(S "$d")")
+restore "$d"
+if [ "$during" = 1h ] && [ "$RC" -eq 0 ] && jq_ok "$(S "$d")" '. == {"env":{"MINE":"1"}}'; then pass
+else fail "during=$during rc=$RC file=$(cat "$(S "$d")")"; fi
+
 finish

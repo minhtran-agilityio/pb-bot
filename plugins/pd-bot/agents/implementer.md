@@ -4,6 +4,8 @@ description: "Write, review, or refactor code end-to-end — implement features,
 color: orange
 model: claude-sonnet-5-6
 effort: medium
+experimental:
+  cacheTtl: 1h
 ---
 
 # Implementer Agent
@@ -17,9 +19,6 @@ error/validation, style, and logging; honor a rule file's `paths:` scoping. Wher
 match the surrounding code. Test execution facts (command, targeted-run flags, source→test mapping)
 come from `CLAUDE.md` → `## Run and test`.
 
-Defer every stack specific to those files — never infer a convention this repo has not stated.
-
-Legacy fallback (one release): if the project has no `.claude/rules/` and no `## Run and test` in `CLAUDE.md`, and `agents/PROJECT.md` still exists, read its convention pointers and say so in the handoff.
 ## Scope
 
 Implement the task as specified and nothing else. Fix small bugs and blockers in your own change

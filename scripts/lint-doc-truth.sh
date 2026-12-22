@@ -43,7 +43,7 @@ check_path() { # check_path <doc> <raw-path>
     *'<'*|*'>'*|*'*'*|*'{'*|*'['*|*'$'*|*'…'*) return ;;   # placeholders / globs / vars
     specs/*) return ;;                                      # local-only by design
     docs|docs/*) return ;;                                  # local-only (gitignored); plugin docs mean a consumer's docs/
-    agents/PROJECT.md) return ;;                            # legacy file: setup migrates it
+    agents/PROJECT.md) return ;;                            # legacy file of a consuming project
     .claude/*) return ;;                                    # a consumer's own .claude/ folder: not in this repo
   esac
   [ -e "$p" ] && return
