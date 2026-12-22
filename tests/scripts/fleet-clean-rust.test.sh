@@ -473,7 +473,9 @@ t "F19: a folder name with a newline cannot forge an output line"
 S=$(new_dir); NL=$'\n'; mk_target "$S/ct${NL}deleted /etc (9.9 GiB)"
 run bash "$CL" --target "$S/ct${NL}deleted /etc (9.9 GiB)"
 if [ "$RC" = 0 ] && ! echo "$OUT" | grep -q '^deleted /etc' && echo "$OUT" | grep -q '^kept .*ct?deleted /etc'; then pass; else fail "rc=$RC out: $OUT"; fi
+}
 
+group_linux() {
 t "Linux: processes of the user that lsof cannot inspect (not dumpable) and zombies do not make a full lsof list look partial"
 if [ "$(uname)" != Linux ] || ! command -v cc >/dev/null 2>&1; then skip "needs Linux and a C compiler (prctl)"; else
 NB=$(new_dir)
@@ -710,7 +712,7 @@ if [ "$RC" = 1 ] && [ -f "$S/ct/release/moved/main.rs" ] && echo "$OUT" | grep -
 
 # Run the groups side by side, print each one's output in order, and add up the counts. A group that stops
 # before its end leaves no count file, and that is a failure.
-ALL_GROUPS='root use names git spelling swap layout build'
+ALL_GROUPS='root use names git spelling swap linux layout build'
 set -m   # a process group for each background job
 for g in $ALL_GROUPS; do
   ( trap - HUP INT TERM; PASS=0; FAIL=0; SKIP=0; trap kill_pids EXIT
