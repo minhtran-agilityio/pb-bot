@@ -15,6 +15,8 @@
 #   - not `/`, not a folder of fewer than two path parts, not the home folder or a folder above it,
 #     not a folder above a checkout in --root, holds no `.git` at any depth and no `Cargo.toml`,
 #     `src` or `package.json` of its own, and no file that git tracks (that is source, not build output);
+#     when git fails (a damaged repo, one it refuses to read), nobody knows, so the folder is kept;
+#     GIT_DIR and the other GIT_* variables of the caller are ignored, so a repo that only they name is not seen;
 #   - clean in one scan of its whole tree (`tree_stray`): no symlink, special file, odd name, `.git`,
 #     `Cargo.toml`, `Cargo.lock`, unreadable folder or mounted device, at any depth;
 #   - not used by a running process: no process has a file or its working directory inside it, and,
@@ -65,6 +67,8 @@ unset CDPATH
 # Byte-wise matching: [:print:] below must mean printable ASCII, so that a newline, a control
 # character or a non-ASCII byte in a path is seen as one.
 export LC_ALL=C
+# A caller's GIT_DIR, GIT_INDEX_FILE and the like would make git answer for another repo.
+for v in ${!GIT_@}; do unset "$v"; done
 
 SIGNATURE='Signature: 8a477f597d28d172789f06886806bc55'
 TAG_LINE2='# This file is a cache directory tag created by cargo.'
@@ -212,9 +216,33 @@ has_cargo_tag() {
     && [ "$(sed -n 2p "$1/CACHEDIR.TAG" 2>/dev/null)" = "$TAG_LINE2" ]
 }
 
-# has_git_inside <dir>: a `.git` anywhere inside. git_tracks <dir>: git tracks a file in it.
+# has_git_inside <dir>: a `.git` anywhere inside.
 has_git_inside() { [ -n "$(find "$1" -iname .git -prune -print -quit 2>/dev/null)" ]; }
-git_tracks() { [ -n "$(git -C "$1" -c core.fsmonitor=false ls-files 2>/dev/null | head -n 1)" ]; }
+
+# git_keeps <dir>: prints why and returns 0 when git tracks a file in it, or cannot tell. "No" needs proof:
+#   - no folder above holds a `.git`, and git finds no repo; or
+#   - git answers for the nearest repo above (it skips a damaged one and answers for the next), prints no error
+#     (it can print one and exit 0), and neither the index nor HEAD has a file here (a cut index can read as
+#     empty). Without a commit, the index must list something or the repo must hold no object (a new repo).
+git_keeps() {
+  local top="$1" why rc
+  while [ -n "$top" ] && [ ! -e "$top/.git" ] && [ ! -L "$top/.git" ]; do top=${top%/*}; done
+  [ -n "$top" ] || [ ! -e /.git ] || top=/
+  (
+    cd "$1" && export GIT_DISCOVERY_ACROSS_FILESYSTEM=1 GIT_NO_LAZY_FETCH=1 || exit 1
+    git -c core.fsmonitor=false ls-files || exit 1
+    [ "$(git rev-parse --show-toplevel)" = "$top" ] || { echo "git does not answer for the repo in $top" >&2; exit 1; }
+    if git rev-parse -q --verify HEAD >/dev/null; then git ls-tree HEAD .
+    elif [ -z "$(git -c core.fsmonitor=false -C "$top" ls-files)" ]; then
+      [ "$(git count-objects -v | grep -cxE '(count|in-pack): 0')" = 2 ] || echo "no commit and no file in the index, but the repo is not new" >&2
+    fi
+  ) > "$WORK/git.out" 2> "$WORK/git.err"; rc=$?
+  if [ -s "$WORK/git.out" ]; then echo "git tracks files in it"; return 0; fi
+  if [ "$rc" = 0 ] && [ ! -s "$WORK/git.err" ]; then return 1; fi
+  why=$(head -n 1 "$WORK/git.err")
+  if [ -z "$top" ]; then case "$why" in "fatal: not a git repository"*) return 1 ;; esac; fi
+  echo "git cannot tell whether it tracks files in it: ${why:-git failed}"
+}
 
 # devino <dir>: device and inode, to see that a folder is still the one that was checked.
 # The system stat by its absolute path: another stat first on PATH (GNU coreutils on macOS) takes other options.
@@ -330,9 +358,7 @@ consider() {
   if stray=$(tree_stray "$p"); then
     kept "$p" "not plain build output: $stray inside it keeps the folder (a symlink, a special file, a .git, a Cargo.toml or Cargo.lock, an odd name, an unreadable folder or a mount)"; return
   fi
-  if git_tracks "$p"; then
-    kept "$p" "git tracks files in it"; return
-  fi
+  if why=$(git_keeps "$p"); then kept "$p" "$why"; return; fi
   parent=""
   if [ -n "$scanned" ]; then
     parent=$(dirname "$p")
@@ -351,7 +377,7 @@ consider() {
     # meantime keeps the folder.
     refresh_open
     if why=$(in_use "$p" "$parent"); then kept "$p" "in use: $why"; return; fi
-    if keeps_source "$p" || has_git_inside "$p" || git_tracks "$p" || tree_stray "$p" >/dev/null; then
+    if keeps_source "$p" || has_git_inside "$p" || git_keeps "$p" >/dev/null || tree_stray "$p" >/dev/null; then
       kept "$p" "changed while I checked it; deleted nothing here"; failed=1; return
     fi
     ids=$(devino "$p")

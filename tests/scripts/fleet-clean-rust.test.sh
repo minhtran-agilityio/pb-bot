@@ -2,12 +2,34 @@
 # plugins/pd-bot/scripts/fleet-clean-rust.sh deletes stale cargo `target/` folders in the fleet clean-up
 # (#181) and keeps everything else. Every case builds its own folders under mktemp; nothing outside a
 # temp folder is read or deleted. A process that "uses" a folder is a real `sleep` started by the case.
+#
+# Speed: the script asks lsof for the open files of every process before each delete, seconds per call on a
+# busy machine. So the cases run in groups side by side, with a stand-in lsof first on PATH (fast_lsof below).
+# The cases about the list itself put the real, full lsof back (PATH="$REAL_PATH").
 # shellcheck source=../lib.sh
 source "$(dirname "$0")/../lib.sh"
 CL="$ROOT/plugins/pd-bot/scripts/fleet-clean-rust.sh"
 SIG='Signature: 8a477f597d28d172789f06886806bc55'
 PIDS=()
-trap 'for p in ${PIDS[@]+"${PIDS[@]}"}; do kill "$p" 2>/dev/null; done' EXIT
+kill_pids() { for p in ${PIDS[@]+"${PIDS[@]}"}; do kill "$p" 2>/dev/null; done; }
+# Every folder a case makes goes under one temp folder, removed at the end.
+BASE=$(mktemp -d) || exit 1; export TMPDIR="$BASE"
+# The case groups run in the background, each in its own process group (GPIDS). Stop them and all they
+# started before BASE goes: a case that lost its folders could otherwise work in the caller's repo.
+GPIDS=()
+stop_all() {
+  local g sig i
+  trap '' HUP INT TERM
+  for sig in TERM KILL; do
+    for g in ${GPIDS[@]+"${GPIDS[@]}"}; do kill -"$sig" -- "-$g" 2>/dev/null; done
+    for g in ${GPIDS[@]+"${GPIDS[@]}"}; do
+      for i in $(seq 40); do kill -0 -- "-$g" 2>/dev/null || break; sleep 0.05; done
+    done
+  done
+  wait
+  rm -rf "$BASE"
+}
+trap stop_all EXIT; trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
 
 TAG2='# This file is a cache directory tag created by cargo.'
 # mk_bin <dir> <name>: a program called <name> that sleeps for a minute. lsof names a process after its
@@ -34,7 +56,17 @@ mk_project() {
   printf '[package]\nname = "%s"\n' "$2" > "$1/apps/$2/src-tauri/Cargo.toml"
   echo 'fn main() {}' > "$1/apps/$2/src-tauri/src/main.rs"
 }
-new_dir() { local d; d=$(mktemp -d); _CLEANUP_DIRS+=("$d"); echo "$d"; }
+# Never an empty string: `git -C ""` and `cd ""` would mean the caller's folder.
+new_dir() { mktemp -d "$BASE/d.XXXXXX" 2>/dev/null || echo "$BASE/gone"; }
+# hold <pid> <name>: sets P to a background process that uses a folder, and waits until it runs <name> (its
+# folder and files are set before that exec).
+hold() {
+  local i c; P=$1; PIDS+=("$P")
+  for i in $(seq 100); do
+    c=$(ps -o comm= -p "$P" 2>/dev/null); [ "${c##*/}" = "$2" ] && return; sleep 0.05
+  done
+  echo "        process $P did not become $2 after $i looks"
+}
 run() { OUT=$("$@" 2>&1); RC=$?; }
 
 # The docs that tell the orchestrator and the sessions what to do.
@@ -61,6 +93,24 @@ if ! command -v lsof >/dev/null 2>&1; then
   t "fleet-clean-rust needs lsof"; skip "lsof not installed"; finish
 fi
 
+# fast_lsof: every process of the user, each with working directory `/`, and the caller's real one, so the
+# script's check of the list passes. The processes in LSOF_PIDS (the ones a case started to use a folder)
+# come from the real lsof. LSOF_ME is the script's pid when another stand-in calls this one.
+REAL_PATH=$PATH; FULL_LSOF=$(command -v lsof); mkdir "$BASE/fast"
+cat > "$BASE/fast/lsof" <<EOF
+#!/bin/sh
+printf 'p%s\ncbash\nfcwd\nn%s\n' "\${LSOF_ME:-\$PPID}" "\$(/bin/pwd -P)"
+ps -U "\$(id -u)" -o pid= | awk '{ print "p" \$1 "\ncother\nfcwd\nn/" }'
+if [ -n "\${LSOF_PIDS:-}" ]; then "$FULL_LSOF" "\$@" -p "\$LSOF_PIDS"; fi
+EOF
+chmod +x "$BASE/fast/lsof"; PATH="$BASE/fast:$PATH"
+
+# F7: du runs between the checks and the delete. A fake du that swaps the folder at that moment stands in
+# for another process doing the same.
+mk_fake_du() { # mk_fake_du <bin dir> <swap script body: $p is the folder>
+  mkdir -p "$1"; { echo '#!/bin/sh'; echo 'p=$2'; echo "$2"; echo 'exec /usr/bin/du "$@"'; } > "$1/du"; chmod +x "$1/du"; }
+
+group_root() {
 t "-h prints the usage and exits 0; no folder given and an unknown argument are usage errors (2)"
 run bash "$CL" -h; a=$RC
 run bash "$CL"; b=$RC
@@ -140,10 +190,13 @@ W=$(new_dir); mk_project "$W" a; mk_target "$W/apps/a/src-tauri/target" 2
 run bash "$CL" --root "$W" --root "$W" --target "$W/apps/a/src-tauri/target"
 if [ "$RC" = 0 ] && [ ! -e "$W/apps/a/src-tauri/target" ] && echo "$OUT" | grep -q 'in 1 folder(s), kept 0'; then pass; else fail "rc=$RC out: $OUT"; fi
 
+}
+
+group_use() {
 t "keeps a target while a process has a file open inside it, then deletes it once the process is gone"
 W=$(new_dir); mk_project "$W" a; mk_target "$W/apps/a/src-tauri/target"
-( exec 3<"$W/apps/a/src-tauri/target/release/deps/libx.rlib"; exec sleep 60 ) & P=$!; PIDS+=("$P"); sleep 1
-run bash "$CL" --root "$W"
+( exec 3<"$W/apps/a/src-tauri/target/release/deps/libx.rlib"; exec sleep 60 ) & hold $! sleep
+run env PATH="$REAL_PATH" bash "$CL" --root "$W"
 kept_rc=$RC; kept_out=$OUT; still=0; [ -d "$W/apps/a/src-tauri/target" ] && still=1
 kill "$P" 2>/dev/null; wait "$P" 2>/dev/null
 run bash "$CL" --root "$W"
@@ -151,8 +204,8 @@ if [ "$kept_rc" = 0 ] && [ "$still" = 1 ] && echo "$kept_out" | grep -q 'in use:
 
 t "keeps a --target folder while a process works inside it (its working directory)"
 S=$(new_dir); mk_target "$S/ct"
-( cd "$S/ct/release" && exec sleep 60 ) & P=$!; PIDS+=("$P"); sleep 1
-run bash "$CL" --target "$S/ct"
+( cd "$S/ct/release" && exec sleep 60 ) & hold $! sleep
+run env LSOF_PIDS="$P" bash "$CL" --target "$S/ct"
 if [ "$RC" = 0 ] && [ -d "$S/ct/release" ] && echo "$OUT" | grep -q 'in use'; then pass; else fail "rc=$RC out: $OUT"; fi
 kill "$P" 2>/dev/null; wait "$P" 2>/dev/null
 
@@ -160,8 +213,8 @@ t "keeps a project's target while a cargo process builds in that project, and de
 W=$(new_dir); mk_project "$W" busy; mk_project "$W" idle
 mk_target "$W/apps/busy/src-tauri/target"; mk_target "$W/apps/idle/src-tauri/target"
 BIN=$(new_dir); mk_bin "$BIN" cargo   # a real program named cargo, as lsof names it
-( cd "$W/apps/busy/src-tauri" && exec "$BIN/cargo" 60 ) & P=$!; PIDS+=("$P"); sleep 1
-run bash "$CL" --root "$W"
+( cd "$W/apps/busy/src-tauri" && exec "$BIN/cargo" 60 ) & hold $! cargo
+run env LSOF_PIDS="$P" bash "$CL" --root "$W"
 if [ "$RC" = 0 ] && [ -d "$W/apps/busy/src-tauri/target" ] && [ ! -e "$W/apps/idle/src-tauri/target" ] \
    && echo "$OUT" | grep -q 'is building in'; then pass; else fail "rc=$RC out: $OUT"; fi
 kill "$P" 2>/dev/null; wait "$P" 2>/dev/null
@@ -196,11 +249,14 @@ if [ "$RC" = 0 ] && [ -L "$S/link" ] && [ -f "$S/real/release/deps/libx.rlib" ];
 
 t "keeps a folder whose path holds a backslash while a process works inside it"
 S=$(new_dir); mk_target "$S/b\\tx"
-( cd "$S/b\\tx/release" && exec sleep 60 ) & P=$!; PIDS+=("$P"); sleep 1
-run bash "$CL" --target "$S/b\\tx"
+( cd "$S/b\\tx/release" && exec sleep 60 ) & hold $! sleep
+run env LSOF_PIDS="$P" bash "$CL" --target "$S/b\\tx"
 if [ "$RC" = 0 ] && [ -d "$S/b\\tx/release" ] && echo "$OUT" | grep -q 'in use'; then pass; else fail "rc=$RC out: $OUT"; fi
 kill "$P" 2>/dev/null; wait "$P" 2>/dev/null
 
+}
+
+group_names() {
 t "--target: a loose file in a tagged folder is deleted with it (the owner accepted it); a Cargo.toml or a .git anywhere inside keeps it"
 S=$(new_dir); mk_target "$S/b"; mkdir -p "$S/b/Documents"; echo tax > "$S/b/Documents/tax.pdf"
 mk_target "$S/f"; mkdir -p "$S/f/proj/src"; echo '[package]' > "$S/f/proj/Cargo.toml"
@@ -243,6 +299,82 @@ if [ "$RC" = 0 ] && [ ! -e "$G/apps/real/src-tauri/target" ] && [ -f "$G/apps/fa
    && echo "$OUT" | grep -q 'git tracks files in it'; then pass; else fail "rc=$RC out: $OUT"; fi
 fi
 
+}
+
+group_git() {
+# K13: a git command that fails must not read as "git tracks nothing here".
+# mk_repo <dir>: a repo with a committed fake target (sets G and GT, the target).
+mk_repo() {
+  G=$1; GT="$G/apps/a/src-tauri/target"; git init -q "$G"; mk_project "$G" a; mk_target "$GT"
+  git -C "$G" add -Af >/dev/null 2>&1; git -C "$G" -c user.email=t@t -c user.name=t commit -qm init; }
+
+t "K13: GIT_* variables from the caller that point git elsewhere do not hide a committed target, nor keep a target in no repo"
+O=$(new_dir); git init -q "$O/empty"; mk_repo "$O/other"; mk_repo "$(new_dir)/r"; bad=""
+for v in "GIT_DIR=$O/empty/.git" "GIT_DIR=$O/other/.git" "GIT_DIR=$O/none" "GIT_INDEX_FILE=$O/none" "GIT_COMMON_DIR=$O/empty/.git" \
+         "GIT_CEILING_DIRECTORIES=$G/apps/a/src-tauri" "GIT_WORK_TREE=$O/empty" "GIT_DIR=$O/empty/.git GIT_WORK_TREE=$G" \
+         "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.worktree GIT_CONFIG_VALUE_0=$O/empty"; do
+  # shellcheck disable=SC2086 # one word for each variable
+  run env $v bash "$CL" --dry-run --root "$G"
+  if [ "$RC" != 0 ] || ! echo "$OUT" | grep -q 'git tracks files in it'; then bad="$bad [$v: rc=$RC $OUT]"; fi
+done
+S=$(new_dir); mk_target "$S/ct"
+run env GIT_DIR="$O/other/.git" bash "$CL" --target "$S/ct"
+if [ -z "$bad" ] && [ "$RC" = 0 ] && [ ! -e "$S/ct" ]; then pass; else fail "$bad / no repo: rc=$RC $OUT"; fi
+
+t "K13: an index that lost its entries (cut short, emptied, missing) does not hide a committed target"
+bad=""
+for how in 'head -c 32 .git/index > i; mv i .git/index' 'head -c 60 .git/index > i; mv i .git/index' \
+           'head -c 100 .git/index > i; mv i .git/index' 'git read-tree --empty' 'rm .git/index'; do
+  mk_repo "$(new_dir)/r"; ( cd "$G" && eval "$how" )
+  run bash "$CL" --root "$G"
+  if [ "$RC" != 0 ] || [ ! -f "$GT/release/deps/libx.rlib" ] || ! echo "$OUT" | grep -q ': git '; then bad="$bad [$how: rc=$RC $OUT]"; fi
+done
+if [ -z "$bad" ]; then pass; else fail "$bad"; fi
+
+t "K13: a damaged repo inside a healthy one keeps its target (git skips it and answers for the outer repo)"
+bad=""
+for how in 'rm .git/HEAD' 'rm -r .git/refs'; do
+  mk_repo "$(new_dir)/outer"; mk_repo "$G/inner"; ( cd "$G" && eval "$how" )
+  run bash "$CL" --target "$GT"
+  if [ "$RC" != 0 ] || [ ! -f "$GT/release/deps/libx.rlib" ] || ! echo "$OUT" | grep -q 'git cannot tell'; then bad="$bad [$how: rc=$RC $OUT]"; fi
+done
+if [ -z "$bad" ]; then pass; else fail "$bad"; fi
+
+t "K13: a git that prints an error but exits 0 (a sparse index with a lost tree) keeps the target"
+mk_repo "$(new_dir)/r"; mkdir "$G/keep"; echo x > "$G/keep/f"; git -C "$G" add keep; git -C "$G" -c user.email=t@t -c user.name=t commit -qm keep
+tree=$(git -C "$G" rev-parse HEAD:apps)
+if ! git -C "$G" sparse-checkout set --cone --sparse-index keep >/dev/null 2>&1; then skip "this git has no sparse index"; else
+  mk_project "$G" a; mk_target "$GT"; rm -f "$G/.git/objects/${tree:0:2}/${tree:2}"
+  run bash "$CL" --root "$G"
+  if [ "$RC" = 0 ] && [ -f "$GT/release/deps/libx.rlib" ] && echo "$OUT" | grep -q 'git cannot tell'; then pass; else fail "rc=$RC out: $OUT"; fi
+fi
+
+t "K13: a damaged index and a damaged .git keep the target, and the output says that git failed"
+bad=""
+for how in 'echo junk > .git/index' 'rm .git/HEAD' \
+           'rm .git/index; rm -r .git/refs/heads' 'rm .git/index; echo junk > ".git/$(git symbolic-ref HEAD)"'; do
+  mk_repo "$(new_dir)/r"; ( cd "$G" && eval "$how" )
+  run bash "$CL" --root "$G"
+  if [ "$RC" != 0 ] || [ ! -f "$GT/release/deps/libx.rlib" ] || ! echo "$OUT" | grep -q 'git cannot tell whether it tracks files in it'; then bad="$bad [$how: rc=$RC $OUT]"; fi
+done
+if [ -z "$bad" ]; then pass; else fail "$bad"; fi
+
+t "K13: a repo that git refuses (dubious ownership) keeps the target"
+# The real git, told by its own test variable that another user owns the repo.
+mk_repo "$(new_dir)/r"; FB=$(new_dir)
+printf '#!/bin/sh\nGIT_TEST_ASSUME_DIFFERENT_OWNER=1 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null exec "%s" "$@"\n' "$(command -v git)" > "$FB/git"; chmod +x "$FB/git"
+run env PATH="$FB:$PATH" bash "$CL" --root "$G"
+if [ "$RC" = 0 ] && [ -f "$GT/release/deps/libx.rlib" ] && echo "$OUT" | grep -q 'git cannot tell .*dubious ownership'; then pass; else fail "rc=$RC out: $OUT"; fi
+
+t "K13: a git that starts to fail after the first look keeps the target, exit 1"
+S=$(new_dir); mk_target "$S/ct"; FB=$(new_dir)
+printf '#!/bin/sh\nif [ -e "%s/broken" ]; then echo "fatal: broken" >&2; exit 128; fi\nexec "%s" "$@"\n' "$FB" "$(command -v git)" > "$FB/git"; chmod +x "$FB/git"
+mk_fake_du "$FB" ": > '$FB/broken'"
+run env PATH="$FB:$PATH" bash "$CL" --target "$S/ct"
+if [ "$RC" = 1 ] && [ -d "$S/ct/release" ] && echo "$OUT" | grep -q 'changed while I checked it'; then pass; else fail "rc=$RC out: $OUT"; fi
+}
+
+group_spelling() {
 t "F1: a newline in a folder name under --root cannot make the script delete a target outside --root"
 # The name "sub<NL>victim" under root2 holds a target; cut at the newline, its second half reads as the
 # relative path victim/target, which lies outside root2 when the script runs in $D.
@@ -256,15 +388,15 @@ if [ "$arc" = 0 ] && [ "$RC" = 0 ] && [ -d "$D/victim/target/release" ] && ! ech
 
 t "F2: a different spelling of the path (case) still meets the in-use check"
 S=$(new_dir); mk_target "$S/Proj/Target"
-( cd "$S/Proj/Target/release" && exec sleep 60 ) & P=$!; PIDS+=("$P"); sleep 1
-run bash "$CL" --dry-run --target "$S/proj/target"
+( cd "$S/Proj/Target/release" && exec sleep 60 ) & hold $! sleep
+run env LSOF_PIDS="$P" bash "$CL" --dry-run --target "$S/proj/target"
 # On a case-sensitive disk proj/target does not exist; on a case-insensitive one it is the same folder and is in use.
 if [ "$RC" = 0 ] && ! echo "$OUT" | grep -q 'would delete'; then pass; else fail "rc=$RC out: $OUT"; fi
 kill "$P" 2>/dev/null; wait "$P" 2>/dev/null
 
 t "F3: an lsof list with only this script and one other process is not enough: deletes nothing, exits 1"
 W=$(new_dir); mk_project "$W" a; mk_target "$W/apps/a/src-tauri/target"
-( cd "$W/apps/a/src-tauri/target/release" && exec sleep 60 ) & P=$!; PIDS+=("$P"); sleep 1
+( cd "$W/apps/a/src-tauri/target/release" && exec sleep 60 ) & hold $! sleep
 FAKEBIN=$(new_dir)
 cat > "$FAKEBIN/lsof" <<'EOF'
 #!/bin/sh
@@ -295,8 +427,8 @@ if [ "$RC" = 0 ] && [ -d "$S/ct/doc/a/b/c/d/e/proj/.git" ] && echo "$OUT" | grep
 t "F8: a compiler or linker working in the project keeps its target"
 W=$(new_dir); mk_project "$W" busy; mk_target "$W/apps/busy/src-tauri/target"
 BIN=$(new_dir); mk_bin "$BIN" clang
-( cd "$W/apps/busy/src-tauri" && exec "$BIN/clang" 60 ) & P=$!; PIDS+=("$P"); sleep 1
-run bash "$CL" --root "$W"
+( cd "$W/apps/busy/src-tauri" && exec "$BIN/clang" 60 ) & hold $! clang
+run env LSOF_PIDS="$P" bash "$CL" --root "$W"
 if [ "$RC" = 0 ] && [ -d "$W/apps/busy/src-tauri/target" ] && echo "$OUT" | grep -q 'is building in'; then pass; else fail "rc=$RC out: $OUT"; fi
 kill "$P" 2>/dev/null; wait "$P" 2>/dev/null
 
@@ -310,8 +442,8 @@ R=$(new_dir); NL=$'\n'
 mk_target "$R/q${NL}z/target" 1; printf '[package]\n' > "$R/q${NL}z/Cargo.toml"
 mk_project "$R" zz; mk_target "$R/apps/zz/src-tauri/target" 1
 mk_project "$R" yy; mk_target "$R/apps/yy/src-tauri/target" 1
-( cd "$R/q${NL}z/target/release" && exec sleep 60 ) & P=$!; PIDS+=("$P"); sleep 1
-run bash "$CL" --root "$R"
+( cd "$R/q${NL}z/target/release" && exec sleep 60 ) & hold $! sleep
+run env LSOF_PIDS="$P" bash "$CL" --root "$R"
 if [ "$RC" = 0 ] && [ -d "$R/q${NL}z/target/release" ] && [ ! -e "$R/apps/zz/src-tauri/target" ] && [ ! -e "$R/apps/yy/src-tauri/target" ] \
    && echo "$OUT" | grep -q 'may escape' && echo "$OUT" | grep -q '^fleet-clean-rust: freed .* in 2 folder(s), kept 1$'; then pass; else fail "rc=$RC out: $OUT"; fi
 kill "$P" 2>/dev/null; wait "$P" 2>/dev/null
@@ -328,10 +460,9 @@ run bash "$CL" --root "$D/ws/link/." --root "$D/ws/link/x/.." --target "$D/other
 if [ "$RC" = 0 ] && [ -d "$D/elsewhere/apps/p/src-tauri/target/release" ] && [ -d "$D/real/release" ] \
    && [ "$(echo "$OUT" | grep -c 'a . or .. component')" = 3 ]; then pass; else fail "rc=$RC out: $OUT"; fi
 
-# F7: du runs between the checks and the delete. A fake du that swaps the folder at that moment stands in
-# for another process doing the same.
-mk_fake_du() { # mk_fake_du <bin dir> <swap script body: $p is the folder>
-  mkdir -p "$1"; { echo '#!/bin/sh'; echo 'p=$2'; echo "$2"; echo 'exec /usr/bin/du "$@"'; } > "$1/du"; chmod +x "$1/du"; }
+}
+
+group_swap() {
 t "F7: a folder with source swapped in for the target after the checks is not deleted, and the exit is 1"
 S=$(new_dir); mk_target "$S/ct"; FB=$(new_dir)
 mk_fake_du "$FB" 'mv "$p" "$p.old" && mkdir -p "$p/src" && echo precious > "$p/src/main.rs"'
@@ -357,7 +488,7 @@ if [ "$RC" = 0 ] && [ ! -e "$S/ct" ] && echo "$OUT" | grep -q '^deleted '; then 
 
 t "F17: it works from a working folder with a non-ASCII name"
 S=$(new_dir); mk_target "$S/ct"; WD="$S/d"$'\xe1\xbb\xb1'" "$'\xc3\xa1'"n"; mkdir -p "$WD"
-run bash -c "cd '$WD' && bash '$CL' --target '$S/ct'"
+run env PATH="$REAL_PATH" bash -c "cd '$WD' && bash '$CL' --target '$S/ct'"   # only the real lsof escapes the name
 if [ "$RC" = 0 ] && [ ! -e "$S/ct" ] && echo "$OUT" | grep -q '^deleted '; then pass; else fail "rc=$RC out: $OUT"; fi
 
 t "F18: a .git created deep inside the target after the checks (while du runs) keeps the folder, exit 1"
@@ -370,7 +501,9 @@ t "F19: a folder name with a newline cannot forge an output line"
 S=$(new_dir); NL=$'\n'; mk_target "$S/ct${NL}deleted /etc (9.9 GiB)"
 run bash "$CL" --target "$S/ct${NL}deleted /etc (9.9 GiB)"
 if [ "$RC" = 0 ] && ! echo "$OUT" | grep -q '^deleted /etc' && echo "$OUT" | grep -q '^kept .*ct?deleted /etc'; then pass; else fail "rc=$RC out: $OUT"; fi
+}
 
+group_linux() {
 t "Linux: processes of the user that lsof cannot inspect (not dumpable) and zombies do not make a full lsof list look partial"
 if [ "$(uname)" != Linux ] || ! command -v cc >/dev/null 2>&1; then skip "needs Linux and a C compiler (prctl)"; else
 NB=$(new_dir)
@@ -388,7 +521,7 @@ if cc -o "$NB/nodump" "$NB/nodump.c" && cc -o "$NB/zomb" "$NB/zomb.c"; then
   for _ in $(seq 20); do "$NB/zomb" & PIDS+=("$!"); done
   sleep 1
   S=$(new_dir); mk_target "$S/ct"
-  run bash "$CL" --target "$S/ct"
+  run env PATH="$REAL_PATH" bash "$CL" --target "$S/ct"
   if [ "$RC" = 0 ] && [ ! -e "$S/ct" ] && echo "$OUT" | grep -q '^deleted '; then pass; else fail "rc=$RC out: $OUT"; fi
 else fail "could not compile the helper programs"; fi
 fi
@@ -412,6 +545,9 @@ run bash "$CL" --target "$S/a" --target "$S/b" --target "$S/c" --target "$S/d" -
 if [ "$RC" = 0 ] && [ ! -e "$S/a" ] && [ ! -e "$S/b" ] && [ ! -e "$S/c" ] && [ ! -e "$S/d" ] && [ ! -e "$S/e" ] && [ -d "$S/f/release/.git" ] \
    && echo "$OUT" | grep -q 'in 5 folder(s), kept 1'; then pass; else fail "rc=$RC out: $OUT"; fi
 
+}
+
+group_layout() {
 # The layouts of the reviewer's attack list: a target with one addition each. KEEP means the whole target
 # stays; DELETE means it goes. The opaque zones (build/<package>/, tmp/) are deleted on purpose unless a
 # .git, a Cargo.toml, a symlink, a special file or a bad name is in them.
@@ -478,15 +614,22 @@ lay f8a_git_upper_dir KEEP 'mkdir -p release/build/x-1/out/real/.GIT; echo "ref:
 lay f8b_cargo_toml_lower KEEP 'mkdir -p release/build/x-1/out/crate/src; echo "[package]" > release/build/x-1/out/crate/cargo.toml'
 lay f9a_cargo_dotfile DELETE 'echo "fn main(){}" > release/.cargo-notes.rs'
 lay f9b_d_source DELETE 'echo "void main(){}" > release/app.d'
-largs=(); for n in ${LNAMES[@]+"${LNAMES[@]}"}; do largs+=(--target "$LT/$n"); done
-run bash "$CL" ${largs[@]+"${largs[@]}"}
-bad=""
+# Four runs side by side, every fourth layout in each: the script takes a fresh list before each delete.
+BPIDS=(); bad=""; RC=0
+for b in 0 1 2 3; do
+  largs=(); for ((i = b; i < ${#LNAMES[@]}; i += 4)); do largs+=(--target "$LT/${LNAMES[$i]}"); done
+  bash "$CL" "${largs[@]}" > "$BASE/layout.$b" 2>&1 & BPIDS+=("$!")
+done
+for p in "${BPIDS[@]}"; do wait "$p" || RC=$?; done
 for i in "${!LNAMES[@]}"; do
   if [ -e "$LT/${LNAMES[$i]}" ]; then got=KEEP; else got=DELETE; fi
   [ "$got" = "${LWANT[$i]}" ] || bad="$bad ${LNAMES[$i]}(want ${LWANT[$i]})"
 done
-if [ "$RC" = 0 ] && [ -z "$bad" ]; then pass; else fail "rc=$RC wrong:$bad"; fi
+if [ "$RC" = 0 ] && [ -z "$bad" ]; then pass; else fail "rc=$RC wrong:$bad out: $(cat "$BASE"/layout.?)"; fi
 
+}
+
+group_build() {
 t "a real cargo build (debug, release, a build script writing OUT_DIR/gen.rs, an example, a test, cargo doc, --target) is deleted and the crate's source stays"
 if ! command -v cargo >/dev/null 2>&1; then skip "cargo not installed"; else
 RC_DIR=$(new_dir); ( cd "$RC_DIR" && cargo new -q --lib rc >/dev/null 2>&1 && cd rc \
@@ -512,7 +655,7 @@ if [ "$RC" = 0 ] && [ -f "$S/ct/release/deps/libx.rlib" ] && [ -f "$S/ct/release
 fi
 
 t "F11: the in-use check runs again right before the delete: a process that starts using the folder after the first look keeps it"
-S=$(new_dir); mk_target "$S/ct"; FB=$(new_dir); REAL_LSOF=$(command -v lsof); CT_REAL=$(cd "$S/ct" && /bin/pwd -P)
+S=$(new_dir); mk_target "$S/ct"; FB=$(new_dir); REAL_LSOF=$FULL_LSOF; CT_REAL=$(cd "$S/ct" && /bin/pwd -P)
 cat > "$FB/lsof" <<EOF
 #!/bin/sh
 # The first call is the real lsof. Every later call adds a process that works in the target.
@@ -584,8 +727,8 @@ t "N3: a project moved into the target while the final lsof runs is caught by th
 S=$(new_dir); mk_target "$S/ct"; FB=$(new_dir); REAL_LSOF=$(command -v lsof); CT_REAL=$(cd "$S/ct" && /bin/pwd -P)
 cat > "$FB/lsof" <<EOF
 #!/bin/sh
-# Every call after the first runs the real lsof, then moves a checkout into the target.
-"$REAL_LSOF" "\$@"
+# Every call after the first runs lsof, then moves a checkout into the target.
+LSOF_ME=\$PPID "$REAL_LSOF" "\$@"
 n=\$(cat "$FB/n" 2>/dev/null || echo 0); n=\$((n + 1)); echo "\$n" > "$FB/n"
 if [ "\$n" -gt 1 ]; then mkdir -p "$CT_REAL/release/moved/.git"; echo work > "$CT_REAL/release/moved/main.rs"; fi
 EOF
@@ -593,4 +736,24 @@ chmod +x "$FB/lsof"
 run env PATH="$FB:$PATH" bash "$CL" --target "$S/ct"
 if [ "$RC" = 1 ] && [ -f "$S/ct/release/moved/main.rs" ] && echo "$OUT" | grep -q 'changed while I checked it'; then pass; else fail "rc=$RC out: $OUT"; fi
 
+}
+
+# Run the groups side by side, print each one's output in order, and add up the counts. A group that stops
+# before its end leaves no count file, and that is a failure.
+ALL_GROUPS='root use names git spelling swap linux layout build'
+set -m   # a process group for each background job
+for g in $ALL_GROUPS; do
+  ( trap - HUP INT TERM; PASS=0; FAIL=0; SKIP=0; trap kill_pids EXIT
+    "group_$g"; echo "$PASS $FAIL $SKIP" > "$BASE/$g.count" ) > "$BASE/$g.log" 2>&1 < /dev/null &
+  GPIDS+=("$!")
+done
+set +m
+wait
+GPIDS=()
+for g in $ALL_GROUPS; do
+  cat "$BASE/$g.log"
+  if [ -s "$BASE/$g.count" ]; then
+    read -r p f s < "$BASE/$g.count"; PASS=$((PASS + p)); FAIL=$((FAIL + f)); SKIP=$((SKIP + s))
+  else t "group $g"; fail "stopped before its end"; fi
+done
 finish
