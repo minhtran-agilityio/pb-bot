@@ -57,9 +57,9 @@ not check. The orchestrator gets the verdict, the head SHA, what it must decide 
 not check.
 
 On a new SHA, recheck the earlier findings and the new commits: run what the fix touched and whatever
-failed before. Run the full check, when it is yours, if none has finished yet or the fix went beyond
-the findings; name the SHA it ran on. When the new SHA only merges the base in, check that merge and
-what it touched. Change your verdict for a new commit or for
+failed before. Run the full check, when it is yours, only on a head you are about to pass, and only if
+none has finished yet or the fix went beyond the findings; name the SHA it ran on. When the new SHA
+only merges the base in, check that merge and what it touched. Change your verdict for a new commit or for
 evidence that a finding was wrong, not for pressure. After three rounds without a pass, tell the
 orchestrator.
 
