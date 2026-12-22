@@ -16,8 +16,9 @@ new session loses nothing.
 - Who starts it: the orchestrator (the Pod Bay session of the main workspace), when a session sends it a
   `UI-ASK` and `ListAgents` shows no `Pb Bot Storehouse` row
   (`plugins/pd-bot/skills/pd-orchestrate/references/podbay.md`, "Project roles started on demand"), or
-  the owner. Settings: `fleet-settings.py --role keeper --model claude-sonnet-5-5 --effort high`. The
-  keeper routes requests and checks pull requests; the independent review is the UI reviewer's.
+  the owner. Settings: `bash plugins/pd-bot/scripts/fleet-settings.sh --checkout <checkout> --role keeper
+  --model claude-sonnet-5-6 --mode <your own mode> --effort high`. The keeper
+  routes requests and checks pull requests; the independent review is the UI reviewer's.
 - The session's name starts with `Pb Bot Storehouse` and ends with its machine and number, for example
   `Pb Bot Storehouse #UA-01` (`/rename Pb Bot Storehouse #<machine>-<NN>`). Agents find it with
   `ListAgents` (the row whose name starts with `Pb Bot Storehouse`) and copy the name exactly as the row
