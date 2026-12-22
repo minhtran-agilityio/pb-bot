@@ -1,7 +1,7 @@
 #!/bin/bash
 # The repo's own "stopCheck" (.claude/pd-bot.json, run by hooks/stop-check.sh when a worker stops):
 # the L1 lints that scripts/run-tests.sh runs, plus the hook test of each changed hook, once each.
-# Quick on purpose; the whole suite still runs once before the PR (CLAUDE.md "Run and test").
+# Quick on purpose; CI runs the whole suite on the PR, and a session runs it once only when no CI does.
 # Does not run: the other suites, shellcheck (needs the pinned version).
 # A hook test starts real hooks. Two things keep that from starting this script again without end:
 # a run inside a run exits at once, and the tests do not inherit CLAUDE_PROJECT_DIR, which would
