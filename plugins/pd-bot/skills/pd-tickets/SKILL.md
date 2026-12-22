@@ -44,15 +44,7 @@ Ask if: the goal needs more than one sentence; a requirement has no observable o
 - Ask in ONE AskUserQuestion round, max 4, each with a recommended answer. Write each answer into the tickets.
 - More than 4 questions: stop, say the brief is not ready, list them.
 
-## 3. Split
-
-Apply that `process.md` section.
-
-## 4. Ticket types
-
-Apply that `process.md` section.
-
-## 5-7. Self-check, duplicates, labels
+## 3-7. Split, ticket types, self-check, duplicates, labels
 
 Apply those `process.md` sections.
 
@@ -66,13 +58,9 @@ If the dialog is not available, or the reply is not the go option, stop and crea
 
 If overlaps exist, apply the Overlaps section of `references/process.md`.
 
-## 9. Create
+## 9-10. Create, re-run
 
-Apply that `process.md` section.
-
-## 10. Re-run
-
-Apply that `process.md` section.
+Apply those `process.md` sections.
 
 ## 11. Report
 
