@@ -66,16 +66,18 @@ One file per ticket, shaped as in `protocol.md`, so worker and reviewer hold the
   `specs/<slug>/evidence/` in the worker's checkout, not its session scratchpad (a stop can clear
   it).
 - A UI ticket with a prototype or a design also gets a picture of each screen or state it changes,
-  next to the brief: models read a picture better than a description of it. The worker compares its
-  own screenshot with it and reports what does not match; the `done_when` still decides.
+  next to the brief, which names the files: models read a picture better than a description of it.
+  Take it from the prototype file or an image the owner gave, never from an artifact link; with
+  neither, the brief says so. A difference from it is not a failure by itself: the `done_when` decides,
+  for the reviewer too.
 - For a slice, the worker writes a failing test per behavior row before the code, and another
   session runs the table with `pd-bot:pd-verify`, blind to the plan and the diff; the PR body shows
   PASS or FAIL per row and the stills.
 
 Before the `assign`, copy into the new workspaces what git does not bring:
 
-- The brief, with its pictures, to the same path in the worker's and the reviewer's. When it changes, copy it again and
-  tell both.
+- The brief, with its pictures, to the same path in the worker's and the reviewer's. When it
+  changes, copy it again and tell both.
 - For a slice, `specs/<slug>/` to the worker's and the verifier's. When `.claude/pd-bot.json` has
   `prototype`, that file is tracked: copy only the slice's brief, and name the file's path and
   commit SHA in yours. Otherwise include `prototype.html`: no session opens an artifact link

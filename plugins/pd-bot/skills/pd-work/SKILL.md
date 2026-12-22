@@ -26,9 +26,12 @@ At the head commit of your branch:
 - The tests this change can affect pass, and you saw that output yourself: the targeted list in
   `references/test-scope.md`, run again each round. The full check is not yours: the brief's `tests`
   line says who runs it.
-- You checked enough and no more: no rerun of a test that passed on the same code, and no
-  benchmark that the ticket does not ask for. Extra checks are mostly waiting time. A risky change or
-  a bug that is hard to reproduce gets as many as it needs.
+- You checked enough and no more: no second run of a test when no file changed since it passed (after
+  a new commit, the round's targeted list still runs), and no benchmark that the ticket does not ask
+  for. A risky change (`pd-orchestrate/references/protocol.md`, "Review result") or a bug that is hard
+  to reproduce gets as many checks as it needs.
+- When the brief names a picture of a screen, you compared your own screenshot with it. A difference
+  is a failure only when it breaks the done_when; report the others.
 - The reviewer returned `pass` for this commit.
 
 ## Review
