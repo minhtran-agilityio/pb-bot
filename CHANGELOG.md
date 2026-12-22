@@ -36,6 +36,9 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 - The Pod Board app (`apps/pod-board`); its code stays at tag `v0.9.4`.
 - The unused `pd-setup` script `merge-allow.sh`, `pd-verify`'s base mode, the unused summary and critical-patterns-header templates, a second design template, and the `agents/PROJECT.md` fallback.
+
+### Pull requests
+
 - feat: a leaner fleet flow, fewer prompts, and Pod Board removed (PR #252)
 
 ## [0.9.4] — 2026-12-22
