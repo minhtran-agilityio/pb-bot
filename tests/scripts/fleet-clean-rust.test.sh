@@ -105,6 +105,11 @@ if [ -n "\${LSOF_PIDS:-}" ]; then "$FULL_LSOF" "\$@" -p "\$LSOF_PIDS"; fi
 EOF
 chmod +x "$BASE/fast/lsof"; PATH="$BASE/fast:$PATH"
 
+# F7: du runs between the checks and the delete. A fake du that swaps the folder at that moment stands in
+# for another process doing the same.
+mk_fake_du() { # mk_fake_du <bin dir> <swap script body: $p is the folder>
+  mkdir -p "$1"; { echo '#!/bin/sh'; echo 'p=$2'; echo "$2"; echo 'exec /usr/bin/du "$@"'; } > "$1/du"; chmod +x "$1/du"; }
+
 group_root() {
 t "-h prints the usage and exits 0; no folder given and an unknown argument are usage errors (2)"
 run bash "$CL" -h; a=$RC
@@ -296,6 +301,51 @@ fi
 
 }
 
+group_git() {
+# K13: a git command that fails must not read as "git tracks nothing here".
+# mk_repo <dir>: a repo with a committed fake target (sets G and GT, the target).
+mk_repo() {
+  G=$1; GT="$G/apps/a/src-tauri/target"; git init -q "$G"; mk_project "$G" a; mk_target "$GT"
+  git -C "$G" add -Af >/dev/null 2>&1; git -C "$G" -c user.email=t@t -c user.name=t commit -qm init; }
+
+t "K13: GIT_* variables from the caller that point git elsewhere do not hide a committed target, nor keep a target in no repo"
+O=$(new_dir); git init -q "$O/empty"; mk_repo "$O/other"; mk_repo "$(new_dir)/r"; bad=""
+for v in "GIT_DIR=$O/empty/.git" "GIT_DIR=$O/other/.git" "GIT_DIR=$O/none" "GIT_INDEX_FILE=$O/none" "GIT_COMMON_DIR=$O/empty/.git" \
+         "GIT_CEILING_DIRECTORIES=$G/apps/a/src-tauri" "GIT_WORK_TREE=$O/empty" "GIT_DIR=$O/empty/.git GIT_WORK_TREE=$G" \
+         "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.worktree GIT_CONFIG_VALUE_0=$O/empty"; do
+  # shellcheck disable=SC2086 # one word for each variable
+  run env $v bash "$CL" --dry-run --root "$G"
+  if [ "$RC" != 0 ] || ! echo "$OUT" | grep -q 'git tracks files in it'; then bad="$bad [$v: rc=$RC $OUT]"; fi
+done
+S=$(new_dir); mk_target "$S/ct"
+run env GIT_DIR="$O/other/.git" bash "$CL" --target "$S/ct"
+if [ -z "$bad" ] && [ "$RC" = 0 ] && [ ! -e "$S/ct" ]; then pass; else fail "$bad / no repo: rc=$RC $OUT"; fi
+
+t "K13: a damaged index, a missing index and a damaged .git keep the target, and the output says that git failed"
+bad=""
+for how in 'echo junk > .git/index' 'rm .git/index' 'rm .git/HEAD' \
+           'rm .git/index; rm -r .git/refs/heads' 'rm .git/index; echo junk > ".git/$(git symbolic-ref HEAD)"'; do
+  mk_repo "$(new_dir)/r"; ( cd "$G" && eval "$how" )
+  run bash "$CL" --root "$G"
+  if [ "$RC" != 0 ] || [ ! -f "$GT/release/deps/libx.rlib" ] || ! echo "$OUT" | grep -q 'git cannot tell whether it tracks files in it'; then bad="$bad [$how: rc=$RC $OUT]"; fi
+done
+if [ -z "$bad" ]; then pass; else fail "$bad"; fi
+
+t "K13: a repo that git refuses (dubious ownership) keeps the target"
+# The real git, told by its own test variable that another user owns the repo.
+mk_repo "$(new_dir)/r"; FB=$(new_dir)
+printf '#!/bin/sh\nGIT_TEST_ASSUME_DIFFERENT_OWNER=1 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null exec "%s" "$@"\n' "$(command -v git)" > "$FB/git"; chmod +x "$FB/git"
+run env PATH="$FB:$PATH" bash "$CL" --root "$G"
+if [ "$RC" = 0 ] && [ -f "$GT/release/deps/libx.rlib" ] && echo "$OUT" | grep -q 'git cannot tell .*dubious ownership'; then pass; else fail "rc=$RC out: $OUT"; fi
+
+t "K13: a git that starts to fail after the first look keeps the target, exit 1"
+S=$(new_dir); mk_target "$S/ct"; FB=$(new_dir)
+printf '#!/bin/sh\nif [ -e "%s/broken" ]; then echo "fatal: broken" >&2; exit 128; fi\nexec "%s" "$@"\n' "$FB" "$(command -v git)" > "$FB/git"; chmod +x "$FB/git"
+mk_fake_du "$FB" ": > '$FB/broken'"
+run env PATH="$FB:$PATH" bash "$CL" --target "$S/ct"
+if [ "$RC" = 1 ] && [ -d "$S/ct/release" ] && echo "$OUT" | grep -q 'changed while I checked it'; then pass; else fail "rc=$RC out: $OUT"; fi
+}
+
 group_spelling() {
 t "F1: a newline in a folder name under --root cannot make the script delete a target outside --root"
 # The name "sub<NL>victim" under root2 holds a target; cut at the newline, its second half reads as the
@@ -385,10 +435,6 @@ if [ "$RC" = 0 ] && [ -d "$D/elsewhere/apps/p/src-tauri/target/release" ] && [ -
 }
 
 group_swap() {
-# F7: du runs between the checks and the delete. A fake du that swaps the folder at that moment stands in
-# for another process doing the same.
-mk_fake_du() { # mk_fake_du <bin dir> <swap script body: $p is the folder>
-  mkdir -p "$1"; { echo '#!/bin/sh'; echo 'p=$2'; echo "$2"; echo 'exec /usr/bin/du "$@"'; } > "$1/du"; chmod +x "$1/du"; }
 t "F7: a folder with source swapped in for the target after the checks is not deleted, and the exit is 1"
 S=$(new_dir); mk_target "$S/ct"; FB=$(new_dir)
 mk_fake_du "$FB" 'mv "$p" "$p.old" && mkdir -p "$p/src" && echo precious > "$p/src/main.rs"'
@@ -664,7 +710,7 @@ if [ "$RC" = 1 ] && [ -f "$S/ct/release/moved/main.rs" ] && echo "$OUT" | grep -
 
 # Run the groups side by side, print each one's output in order, and add up the counts. A group that stops
 # before its end leaves no count file, and that is a failure.
-ALL_GROUPS='root use names spelling swap layout build'
+ALL_GROUPS='root use names git spelling swap layout build'
 set -m   # a process group for each background job
 for g in $ALL_GROUPS; do
   ( trap - HUP INT TERM; PASS=0; FAIL=0; SKIP=0; trap kill_pids EXIT
