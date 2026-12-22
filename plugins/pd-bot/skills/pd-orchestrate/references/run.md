@@ -66,10 +66,10 @@ One file per ticket, shaped as in `protocol.md`, so worker and reviewer hold the
   `specs/<slug>/evidence/` in the worker's checkout, not its session scratchpad (a stop can clear
   it).
 - A UI ticket with a prototype or a design also gets a picture of each screen or state it changes,
-  next to the brief, which names the files: models read a picture better than a description of it.
-  Take it from the prototype file or an image the owner gave, never from an artifact link; with
-  neither, the brief says so. A difference from it is not a failure by itself: the `done_when` decides,
-  for the reviewer too.
+  next to the brief: models read a picture better than a description of it. The brief names the files
+  and says, for worker and reviewer, that a difference from a picture is not a failure by itself: the
+  `done_when` decides. Take each picture from the prototype file or an image the owner gave, never
+  from an artifact link; with neither, the brief says there is no picture.
 - For a slice, the worker writes a failing test per behavior row before the code, and another
   session runs the table with `pd-bot:pd-verify`, blind to the plan and the diff; the PR body shows
   PASS or FAIL per row and the stills.
