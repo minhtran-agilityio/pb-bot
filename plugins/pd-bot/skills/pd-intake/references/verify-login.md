@@ -25,4 +25,4 @@ A CONFIRM question. Offer, in this order:
 The accepted answer goes into the Confirmed decisions comment, so the run does not stop later.
 
 In `Mode: auto`, take answer 1 into `decisions[]` with `needs_review: true` and "throwaway credentials OK": verify creates throwaway values only when that consent
-is written down (`plugins/pd-bot/skills/pd-verify/references/run-app.md`).
+is written down (`${CLAUDE_PLUGIN_ROOT}/skills/pd-verify/references/run-app.md`).

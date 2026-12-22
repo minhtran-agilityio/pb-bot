@@ -15,8 +15,9 @@ screenshots.
 
 A branch built from an owner-confirmed behavior table (`pd-shape` slice mode) also shows the
 `pd-verify` run of that table on the PR head: one row per id with PASS or FAIL and its still,
-attached as above. When `specs/<slug>/prototype.html` gave a reference still of the same state, put
-it next to the real one:
+attached as above. When the prototype (the `prototype` file of
+`.claude/pd-bot.json`, else `specs/<slug>/prototype.html`) gave a reference still of the same state,
+put it next to the real one:
 
 | id | observable result | result | still | prototype |
 |---|---|---|---|---|

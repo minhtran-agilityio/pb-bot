@@ -11,23 +11,24 @@ this; its PR goes to `main` and the owner merges it.
 - When every ticket is in, one PR goes from `feat/<slug>` into `main`, and the owner merges it.
   Open it as a draft once the first ticket is in (`gh pr create --draft --base main --head
   feat/<slug>`), list each ticket PR in it, and mark it ready (`gh pr ready <n>`) at the end.
-- Before that, the whole feature is reviewed once (a fresh reviewer, Opus 5.6, on the range from
-  `main` to the tip) and tested against user scenarios.
+- Before that, the whole feature is reviewed once (a fresh reviewer, by the large-ticket
+  row of the model table in `run.md`, on the range from `main` to the tip) and tested against user scenarios.
 
 ## Scenarios and the feature test
 
 Write the scenarios yourself, from the epic and the ticket texts only: what a normal user does with
-the feature, an id per scenario, the tickets it covers, the expected result. Publish them as an
-Artifact page with a `Changes` section; only you edit it, with a reason per change. A session that
-writes milestone code never edits it.
+the feature, an id per scenario, the tickets it covers, the expected result. Keep them
+under `## Behavior table` in one file, `specs/<run>-scenarios/brief.md`. Copy it to the tester, and
+again after each change, because no fleet session opens an artifact (`rules/behavior.md`, rule 7). For the owner, publish the same text as an Artifact
+page with a `Changes` section. Only you edit them, with a reason per change.
 
 A tester session in its own workspace, on a checkout of the tip, that saw no plan and no diff, runs
 every scenario (`pd-bot:pd-verify`, with the scenarios as its table, when there is a running app)
 and answers `feature-test-result`: pass, fail or `not_run` per scenario with one line of evidence.
 `not_run` is never a pass.
 
-Each failure is a bug, a wrong scenario (fix the page) or a requirement the tickets never decided
-(a bug ticket that the owner merges). Create all bug tickets of a round (the tracker recipe's
+Each failure is a bug, a wrong scenario (fix the file and the page) or a requirement the tickets
+never decided (a bug ticket that the owner merges). Create all bug tickets of a round (the tracker recipe's
 `Create` line, after the owner sees them) before fixing any, fix them as ordinary tickets into
 `feat/<slug>`, then test every scenario again. At most 2 fix rounds; after the last test, list what
 still fails in the feature PR for the owner.
