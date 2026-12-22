@@ -7,6 +7,8 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.10.2] — 2026-12-22
+
 ### Changed
 
 - Where no CI runs the full check, the reviewer runs it once, on the head it is about to pass. The old wording, "once per round", read as every round.
@@ -18,6 +20,7 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 ### Removed
 
 - The Shape Board app (`apps/pod-shape`), with its CI workflow, `ui-designer` agent, issue template and design lint; its code stays at tag `v0.10.1`.
+- chore: remove Shape Board and bring the docs up to date (PR #257)
 
 ## [0.10.1] — 2026-12-22
 
