@@ -29,11 +29,13 @@ rebuilding it. Say which changed files you could not match to a test.
 ## Full check, one runner per head
 
 The brief's `tests` line names who runs the full suite, full e2e included. The worker never does.
+When the brief does not say, the reviewer reads the CI config: does it run the full suite on a pull
+request into this ticket's base branch?
 
-- CI, when it runs on the pushed head or the PR (`CLAUDE.md`, `## Run and test`, or the CI config).
-  Nobody runs it locally.
-- Otherwise the reviewer, once per round, while it reads the diff. After a fix round it runs what the
-  fix touched, and the full check again only when the fix went beyond the findings.
+- It does: CI is the runner, and nobody runs it locally.
+- It does not, or only in part (say, no e2e): the reviewer runs what is missing, once per round,
+  while it reads the diff. After a fix round it runs what the fix touched, and the full check again
+  only when the fix went beyond the findings.
 
 Run it as `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-heavy.sh -- <full command>` (with the real path), so
 heavy runs on one machine take turns: two at once overload it, and tests then fail that pass alone. Exit 75 means the

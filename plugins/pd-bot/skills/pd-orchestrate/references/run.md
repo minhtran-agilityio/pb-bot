@@ -49,8 +49,10 @@ research after the owner's first answers, which can replace its input.
 One file per ticket, shaped as in `protocol.md`, so worker and reviewer hold the same criteria; each
 `assign` gives its path. In it:
 
-- `tests` names who runs the full check: CI, where it runs on the pushed head (nobody runs it
-  locally; you read the result before a merge); else the reviewer, once per round, as
+- `tests` names who runs the full check. Find out, do not assume: read whether a CI config runs it
+  on a pull request into this ticket's base branch. If so, nobody runs it locally and you read the
+  result before a merge. If not, or only in part (say, no e2e), the reviewer runs what is missing,
+  once per round, as
   `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-heavy.sh -- <full command>` (with the real path), so
   heavy runs take turns. It is never a `done_when` item: worker and reviewer each run those, which
   took 26 of one ticket's 33 minutes.
