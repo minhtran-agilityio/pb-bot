@@ -36,7 +36,8 @@ share one PR: a worker with three screens compacted four times and re-read about
 
 ## Session or subagent
 
-A ticket's author and reviewer are sessions. They wait for test runs and each other, and on a
+A ticket's author and reviewer are sessions (a small edit of your own may be reviewed by a new
+agent). They wait for test runs and each other, and on a
 subscription a session's cache lasts an hour, a subagent's five minutes: after a longer wait it
 writes its whole context again. A project that keeps subagents for tickets sets
 `"subagentPromptCacheTtl": "1h"` in its `.claude/settings.json`.
