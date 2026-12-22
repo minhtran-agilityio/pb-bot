@@ -28,16 +28,17 @@ NL=$'\n'
 printf 'feat/x\n' > "$D/base.2"; printf 'main\n' > "$D/base.1"   # PR 3 has no readable base
 
 # run <command> [tool_name] : run the hook; AGENT=<id> sets agent_id (a subagent); P=<dir> sets PATH;
+# ROLE=<role> sets PD_BOT_ROLE (unset otherwise, also when the session that runs this test has one);
 # W=<dir> is the working directory (payload cwd), default the throwaway repo $R
 run() {
   local w="${W:-$R}" json; json=$(jq -n --arg c "$1" --arg t "${2:-Bash}" --arg a "${AGENT-}" --arg w "$w" \
     '{tool_name:$t, tool_input:{command:$c}, cwd:$w, permission_mode:"default"} + (if $a == "" then {} else {agent_id:$a} end)')
   rm -f "$LOG"
-  OUT=$(cd "$w" && printf '%s' "$json" | env PATH="${P:-$STUB:$PATH}" "$BASH_BIN" "$R/hooks/merge-guard.sh" 2>&1); RC=$?
+  OUT=$(cd "$w" && printf '%s' "$json" | env -u PD_BOT_ROLE ${ROLE:+"PD_BOT_ROLE=$ROLE"} PATH="${P:-$STUB:$PATH}" "$BASH_BIN" "$R/hooks/merge-guard.sh" 2>&1); RC=$?
 }
 # expect <pass|ask|deny> <command> [tool_name]
 expect() {
-  t "$1: ${2//$NL/<NL>}${3:+ ($3)}${AGENT:+ (subagent)}"; run "$2" "${3:-}"
+  t "$1: ${2//$NL/<NL>}${3:+ ($3)}${AGENT:+ (subagent)}${ROLE:+ (role $ROLE)}"; run "$2" "${3:-}"
   local got=pass
   if [ "$RC" = 2 ]; then got=deny
   elif [ "$RC" = 0 ] && [ -n "$OUT" ] && printf '%s' "$OUT" | jq -e '.hookSpecificOutput.permissionDecision == "ask"' >/dev/null 2>&1; then got=ask
@@ -269,6 +270,34 @@ expect ask  "cat > r.md <<-'EOF'$NL$B$NL"$'\t'"EOF$NL$M"
 expect ask  "cat > r.md <<-'EOF'$NL$B$E"
 expect ask  "$T$B"
 expect ask  "$T$B${NL}EOFX"
+
+echo "== a worker or reviewer is refused, every other role is asked (slim-1/K9) =="
+for r in worker reviewer; do
+  for a in "" a1; do
+    ROLE=$r AGENT=$a expect deny 'gh pr merge 1 --repo o/r'
+  done
+  ROLE=$r expect deny 'gh pr merge 3 --repo o/r'
+  ROLE=$r expect deny 'cd x && gh pr merge 2 --repo o/r'
+  ROLE=$r expect deny 'git commit -m "docs: say when gh pr merge asks"'
+  ROLE=$r expect deny '' mcp__github__merge_pull_request
+  ROLE=$r expect deny 'git push origin HEAD:main'
+  W=$ON_MAIN ROLE=$r expect deny 'git push'
+  t "the reason tells a $r whose merge it is, and what to do with text"
+  ROLE=$r run 'git commit -m "docs: say when gh pr merge asks"'
+  if printf '%s' "$OUT" | grep -q 'orchestrator' && printf '%s' "$OUT" | grep -q 'owner' && printf '%s' "$OUT" | grep -q 'Write tool'; then pass; else fail "$OUT"; fi
+  # what needs no question today still runs
+  ROLE=$r expect pass 'gh pr merge 2 --squash --repo o/r'
+  ROLE=$r expect pass 'git push origin feat/x'
+  ROLE=$r expect pass 'git merge feat/x'
+  ROLE=$r expect pass "$T$B$E"
+  ROLE=$r expect pass 'ls -la'
+done
+for r in "" orchestrator tester advisor keeper none Worker workers "worker reviewer"; do
+  ROLE=$r expect ask 'gh pr merge 1 --repo o/r'
+  ROLE=$r expect ask 'git push origin HEAD:main'
+  ROLE=$r expect ask '' mcp__github__merge_pull_request
+done
+ROLE=orchestrator AGENT=a1 expect deny 'gh pr merge 1 --repo o/r'
 
 echo "== a stalled or missing tool =="
 t "a gh that stalls is cut after 15 s and the merge asks"; touch "$D/slow"; s=$SECONDS

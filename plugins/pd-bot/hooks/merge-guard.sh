@@ -6,6 +6,8 @@
 # command (escapes, scripts, interpreters, curl with a token); see docs/adr/0004-*.
 # Rule: doubt means ask. Anything that looks like a merge and is not a plain `gh pr merge <n>` or
 # `glab mr merge <n>` into feat/* is put to the owner. In a subagent nobody can answer, so ask = deny.
+# A worker or reviewer (PD_BOT_ROLE, set by fleet-settings.sh) never merges and runs unattended, where a
+# question stops it until the owner clicks: ask = deny there too. Every other role, or none, is asked.
 # The hook reads bash only as far as git push / checkout / switch words, never a merge command. A false
 # ask on prose (`git commit -m "... gh pr merge ..."`): write the text to a file first, in a command of
 # its own (text_only below), then `git commit -F` or `--body-file`.
@@ -17,7 +19,9 @@ command -v jq >/dev/null 2>&1 || case "$payload" in
 field() { printf '%s' "$payload" | jq -r "$1 // empty" 2>/dev/null; }
 
 deny() { echo "merge-guard: BLOCKED. $1" >&2; exit 2; }
-ask() {  # the owner decides; where nobody can answer (a subagent), it is a denial
+ask() {  # the owner decides; for a worker or reviewer, and where nobody can answer (a subagent), it is a denial
+  case "${PD_BOT_ROLE:-}" in worker|reviewer)
+    deny "$1 You are a $PD_BOT_ROLE: a merge, or a push to main, is the orchestrator's or the owner's, so leave it to them. If the command only holds text about merging, put that text in a file with the Write tool and run the command without it." ;; esac
   [ -z "$(field .agent_id)" ] || deny "$1 A subagent cannot ask the owner; the main session or the owner must run it."
   jq -n --arg r "merge-guard: $1" \
     '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"ask",permissionDecisionReason:$r}}'
