@@ -35,8 +35,8 @@ The brief's `tests` line names who runs the full suite, full e2e included. The w
 - Otherwise the reviewer, once per round, while it reads the diff. After a fix round it runs what the
   fix touched, and the full check again only when the fix went beyond the findings.
 
-Run it as `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-heavy.sh -- <full command>`, so heavy runs on one
-machine take turns: two at once overload it, and tests then fail that pass alone. Exit 75 means the
+Run it as `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-heavy.sh -- <full command>` (with the real path), so
+heavy runs on one machine take turns: two at once overload it, and tests then fail that pass alone. Exit 75 means the
 wait ran out and nothing ran. `fleet-usage.sh` counts a full check only by that call or by a
 `run-tests.sh`.
 
@@ -47,8 +47,8 @@ of the files that conflicted or that the base changed under you.
 
 Look first in the project's known-failures file, which the brief names: a failure listed there is
 proven, so nobody proves it again. Prove a new one once: run it on the base, and put the test name,
-the base SHA and the failure line in your report under `known_base_failures`; the orchestrator adds
-it to the file. Never skip, delete or loosen such a test to get green.
+the base SHA and the failure line under `known_base_failures` in your `review-request`, so the
+reviewer does not prove it again, and in your report, so the orchestrator adds it to the file. Never skip, delete or loosen such a test to get green.
 
 ## Long runs
 
