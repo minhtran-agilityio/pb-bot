@@ -14,6 +14,9 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 - Models: Opus 5.5 becomes Opus 5.6 and Sonnet 5.5 becomes Sonnet 5.6 in the agents (`advisor`,
   `security-reviewer`, `implementer`) and in the model guidance. Coding tasks start on Sonnet 5.6 at
   effort `medium`; roles and effort levels are unchanged.
+
+### Pull requests
+
 - feat(models): move the kit to Opus 5.6 and Sonnet 5.6 (PR #239)
 
 ## [0.9.3] — 2026-12-21
