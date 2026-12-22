@@ -33,15 +33,15 @@ ask() {  # the owner decides; for a worker or reviewer, and where nobody can ans
 tool=$(field .tool_name)
 case "$tool" in mcp__*) ask "The MCP tool '$tool' merges a pull or merge request." ;; esac
 
-cmd=$(field .tool_input.command)
-nl=$'\n'; mark=$'\001'; all=$cmd
+nl=$'\n'; mark=$'\001'  # a line $mark starts the next reading (split_views), so the command may not hold one
+cmd=$(field .tool_input.command | tr "$mark" %); all=$cmd
 # A command split with a backslash at the end of a line: read it as written and also joined, and ask when
 # any reading asks. In a comment the shell does not join, but quotes are not read here, so a # may be text:
 # reading a joins every line, j all but a line that starts with #, k all but a line where a # may start a
 # comment. An escaped backslash (\\) never joins.
 split_views() {  # one awk pass: a long command must not reach the hook's time limit
-  printf '%s \n%s\n' "$1" "$mark"  # a line $mark starts the next reading
-  printf '%s\n' "$1" | tr -d "$mark" | LC_ALL=C awk -v mark="$mark" '
+  printf '%s \n%s\n' "$1" "$mark"
+  printf '%s\n' "$1" | LC_ALL=C awk -v mark="$mark" '
     { n = length($0); while (n > 0 && substr($0, n, 1) == "\\") n--
       if ((length($0) - n) % 2 == 0) { a[NR] = j[NR] = k[NR] = $0 " \n"; cont = 0; next }
       b = substr($0, 1, length($0) - 1); a[NR] = j[NR] = k[NR] = b

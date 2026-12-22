@@ -323,6 +323,15 @@ expect ask  "cat > r.md $J <<'EOF'$NL$B$E"
 expect ask  "cat > r.md <<EOF$NL$B \\$E$NL$M"
 expect ask  "bash <<'EOF'${NL}gh pr $J  merge 1$E"
 W=$ON_FEAT expect ask  "${T}text \\$E${NL}git push origin $J  main"
+# the hook's own marker character in a command is an ordinary character, not a new reading
+C=$'\001'
+W=$ON_FEAT expect ask  "cd $ON_MAIN$NL$C${NL}git push"
+W=$ON_FEAT expect ask  "$C git push origin main"
+W=$ON_FEAT expect ask  "git checkout main; $C ; git push"
+W=$ON_FEAT expect ask  "cd $ON_MAIN $J && ls$NL$C${NL}git push"
+W=$ON_FEAT expect ask  "git push -o $C#x origin main"
+W=$ON_FEAT expect ask  "git push -o $C#x $J origin main"
+expect ask  "${C}gh pr merge 1"
 # split commands with nothing to ask about
 expect pass "gh pr view 1 $J  --json mergeable"
 expect pass "gh pr create --base main $J  --title x $J  --body-file /tmp/b.md"
