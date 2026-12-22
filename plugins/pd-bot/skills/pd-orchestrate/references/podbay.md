@@ -44,7 +44,7 @@ bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-settings.sh --checkout <checkout> \
 ```
 
 It writes `.claude/settings.local.json` (keeping other keys; `--restore` puts it back), sets
-`PD_BOT_ROLE`, and trims unused plugins and connectors (`--keep-connectors` when the ticket needs
+`PD_BOT_ROLE` and `subagentPromptCacheTtl` (`1h`, for the session's own subagents), and trims unused plugins and connectors (`--keep-connectors` when the ticket needs
 one). Use your own permission mode: a session in another mode holds your messages for approval. If
 the script refuses because git does not ignore that file, ask the owner to add it to `.gitignore`.
 After `start`, check the model and mode on `detail`, `describe` the session, and send the `assign`.
