@@ -7,6 +7,8 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.10.1] — 2026-12-22
+
 ### Changed
 
 - `pd-work`: a worker does not rerun tests that passed on the same code or benchmark unasked, and lists other work it noticed instead of doing it. Risky changes are still checked as much as they need.
@@ -16,6 +18,8 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 ### Fixed
 
 - Skill text that contradicted other files or named a wrong path, found with `/claude-api prompt-audit`: a milestone tester gets the scenarios as a file instead of an artifact, and `pd-setup`, `verify-login.md`, `ui-evidence.md`, `toolbox.md` and the skills README match the current rules.
+- docs(work): check enough and no more, and give UI tickets a picture (PR #254)
+- feat(orchestrator): allow a small, clear edit without a worker session (PR #255)
 
 ## [0.10.0] — 2026-12-22
 
