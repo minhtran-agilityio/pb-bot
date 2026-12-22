@@ -16,7 +16,7 @@ Run once per project, after `claude plugin install pd-bot@pd-bot`. Work in the p
    one, detected from the manifests, and show it. It lists the commands for unit tests, a targeted
    run (one module, one e2e spec), lint, the full suite and full e2e, with rough times when they
    are known. It also says whether CI runs the full suite on every PR, and which paths are shared
-   ground that needs the full suite (`skills/pd-work/references/test-scope.md`). Write it
+   ground, where a change widens the targeted run (`skills/pd-work/references/test-scope.md`). Write it
    only after the owner agrees (AskUserQuestion), with Edit (or Write if `CLAUDE.md` does not
    exist). Skip the write when the section exists.
 3. **Deny rules.** A plugin cannot ship `permissions.deny`, so merge it into the project settings.
