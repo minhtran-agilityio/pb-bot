@@ -10,6 +10,7 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 ### Changed
 
 - `pd-work`: a worker does not rerun tests that passed on the same code or benchmark unasked, and lists other work it noticed instead of doing it. Risky changes are still checked as much as they need.
+- The orchestrator may make a small, clear edit itself, in no risky path, on a branch and with an independent review (ADR 0002, amended). Everything larger still goes to a worker.
 - `pd-orchestrate`: a UI ticket with a prototype or a design carries a picture of each screen it changes, and the worker reports where its own screenshot differs.
 
 ### Fixed

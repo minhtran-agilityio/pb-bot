@@ -24,6 +24,8 @@ The role can be suggested (context text) or enforced (a hook or a permission rul
 
 The hook injects the role text and nothing else; there is no PreToolUse guard. The text says: check, coordinate and decide; delegate hands-on work (code edits, long test runs, reviews, research sweeps) to Pod Bay worker sessions; light checks, branches, a push and opening a pull request are allowed; a merge happens only when the owner asks, through the confirmation prompt of the merge guard. `pr-opened.sh` asks `session-role.sh --role`: in the orchestrator session its reminder says to hand the /code-review to another session; every other session keeps the old reminder.
 
+Amended 2026-12-22 by the owner: the orchestrator may make a small, clear edit itself, a few lines in no risky path, on a branch and with a review by a session or agent that did not write it. Starting a worker for such an edit cost more than the edit.
+
 ## Why
 
 A guard that is strict enough to matter would block work the orchestrator skill needs, and a Bash classifier is not reliable. The owner prefers to see how the role text behaves in real runs before any enforcement is added.
