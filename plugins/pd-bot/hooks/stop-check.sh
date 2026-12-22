@@ -1,25 +1,17 @@
 #!/bin/bash
-# Stop hook: before a worker session stops, run the project's own quick check; when it fails,
-# keep the worker going. "Done means you ran it" (rules/behavior.md) then holds after a
-# compaction too, because the harness enforces it and not only the prose.
-#
-# Stop hook contract (https://code.claude.com/docs/en/hooks.md, sections "Stop" and "Exit code 2"):
-#   exit 0 = Claude may stop; exit 2 = Claude may not stop and reads stderr as the reason; any
-#   other code = a non-blocking hook error (Claude stops anyway). stdin JSON carries
-#   stop_hook_active: true when Claude is already continuing because of a stop hook.
-#
-# Runs when    PD_BOT_ROLE=worker (fleet-settings.sh sets it). Any other session: exit 0, silent.
-# Command      <project>/.claude/pd-bot.json key "stopCheck": a string run with `bash -c` from the
-#              project root. Optional "stopCheckTimeout": seconds (default 90; hooks.json allows 120).
-# Skips when   the tree has no change against HEAD and HEAD holds no commit that the upstream (or
-#              origin/main, origin/master, main, master) lacks. When that cannot be told: runs.
-# Loop cap     With stop_hook_active true, at most MAX_BLOCKS consecutive blocks, counted in a file
-#              in the git dir; then it lets Claude stop with a stderr note. Without the cap a
-#              check that never turns green (a broken environment, a flaky test) would trap the
-#              worker. Claude Code has its own cap of 8; ours is lower on purpose.
-# Time limit   The command runs in its own process group, in the background; a poll loop kills the
-#              group after the limit (no timeout(1) on macOS). A killed run is no verdict: exit 0.
-# Fails open   No git, no config, no command, an unreadable file, any doubt: exit 0 (ADR 0004).
+# Stop hook: a worker session may not stop while the project's quick check fails, so "done means you ran it"
+# (rules/behavior.md) holds after a compaction too.
+# Contract (https://code.claude.com/docs/en/hooks.md, "Stop" and "Exit code 2"): exit 0 = may stop; 2 = may not,
+#   and Claude reads stderr; other codes do not block. stop_hook_active: already continuing because of a stop hook.
+# Runs when    PD_BOT_ROLE=worker (fleet-settings.sh sets it); else silent.
+# Command      <project>/.claude/pd-bot.json "stopCheck", `bash -c` from the project root; "stopCheckTimeout"
+#              seconds (default 90; hooks.json allows 120).
+# Skips when   no change against HEAD and no commit the upstream (or origin/main, origin/master, main, master)
+#              lacks. When that cannot be told: runs.
+# Loop cap     MAX_BLOCKS consecutive blocks, counted in the git dir, then the stop is allowed with a note: a
+#              check that never turns green must not trap the worker. Below Claude Code's cap of 8 on purpose.
+# Time limit   Its own process group, killed after the limit (no timeout(1) on macOS): no verdict, exit 0.
+# Fails open   No git, config or command, an unreadable file, any doubt: exit 0 (ADR 0004).
 # Needs        bash 3.2 and BSD tools. jq when present, else grep/sed.
 MAX_BLOCKS=3
 DEFAULT_LIMIT=90

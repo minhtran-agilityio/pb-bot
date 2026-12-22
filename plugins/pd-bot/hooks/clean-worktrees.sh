@@ -1,27 +1,21 @@
 #!/usr/bin/env bash
-# Remove the worktree and local branch of every branch that is merged. Run by hooks (after a merge
-# command, and at session start) and safe to run by hand.
-# A branch counts as merged when: (1) with gh, a merged PR has a head commit equal to the local tip
-# (removed with `git branch -D`: a squash merge is not in git history, the exact tip match is the
-# guard, so a branch with commits after the merge is never removed); (2) without gh, its upstream is
-# gone and its tip is an ancestor of <remote>/main; (3) a `worktree-*` agent branch that no worktree
-# has checked out and whose tip is in a <remote>/* branch (only after a successful fetch). Every rule except (1) uses `git branch -d` only (never a force delete or update-ref).
-# `git worktree remove` has no force flag: it refuses a dirty or locked worktree.
-# Never touches main, master, develop, development, staging, production, release/*, release-*, CLEAN_KEEP names, the current branch, or the worktree the session runs in. Every mode (the post-merge run too) also keeps any worktree that another running process has as its working directory.
-# A branch matching CLEAN_STRICT gets only rule (1). Settings (env): CLEAN_REMOTE (default origin),
-# CLEAN_KEEP, CLEAN_STRICT, CLEAN_RECREATE (space separated; a CLEAN_RECREATE name must be a valid plain
-# branch name, and the push is never forced, so a branch another session created in the race is not overwritten). It runs `git fetch --prune` first.
-# Hook use: `clean-worktrees.sh PostToolUse` reads the tool payload on stdin. It acts only on a real
-# `gh pr merge <n>` or `gh api .../pulls/<n>/merge` command (heredoc bodies and quoted strings are
-# ignored, so text that merely mentions the phrase does nothing) and cleans only the branches of the PRs it merges (each merge in a chain counts),
-# found with `gh pr view`. With no number it uses the PR of the current branch; if that lookup fails
-# it exits silently. `clean-worktrees.sh SessionStart` takes no payload and sweeps every branch,
-# answering with additionalContext. A SessionStart sweep has a time budget (CLEAN_BUDGET seconds, default 20, under the 30s hook timeout; 0 = none; other modes default to none): it is checked before each branch, so a branch is never left half-cleaned, and the sweep stops with a "stopped" line in the summary. Run by hand with no argument, it sweeps and prints plain text.
-# Dry run: CLEAN_DRY_RUN set to any value except empty or 0 (use 1) makes none of its own writes, in every mode: no
-# worktree remove, branch delete, upstream config write, `git worktree prune` or CLEAN_RECREATE push. It chooses
-# the same branches and prints `would remove worktree <path>`, `would delete branch <name>` and
-# `would recreate <remote>/<name>` where it reports today (stdout by hand, additionalContext in a hook).
-# `git fetch --prune` still runs (it only updates remote-tracking refs and FETCH_HEAD), with git auto-maintenance off.
+# Remove the worktree and local branch of every merged branch (after `git fetch --prune`). Hooks run it after a
+# merge command and at session start; safe by hand. Merged means: (1) with gh, a merged PR's head commit equals the
+# local tip (`git branch -D`: a squash merge is not in history, so the exact tip match is the guard and a branch
+# with later commits stays); (2) without gh, its upstream is gone and its tip is an ancestor of <remote>/main;
+# (3) a `worktree-*` agent branch no worktree has checked out, tip in a <remote>/* branch (after a good fetch only).
+# Every rule but (1) uses `git branch -d` only (never a force delete or update-ref), and `git worktree remove` has
+# no force flag: it refuses a dirty or locked worktree. Never touches main, master, develop, development, staging,
+# production, release/*, release-*, CLEAN_KEEP names, the current branch or the session's worktree, and every mode
+# keeps a worktree that a running process has as its working directory.
+# Env: CLEAN_REMOTE (default origin), CLEAN_KEEP, CLEAN_STRICT (matching branches get rule 1 only), CLEAN_RECREATE
+# (space separated plain branch names; the push is never forced, so a branch another session created meanwhile is
+# not overwritten), CLEAN_BUDGET (seconds, checked before each branch so none is left half-cleaned; SessionStart
+# default 20, under the 30s hook timeout; else 0 = none), CLEAN_DRY_RUN (not empty or 0: none of its own writes,
+# only `would ...` lines; `git fetch --prune` still runs, with auto-maintenance off).
+# Modes: `PostToolUse` reads the tool payload and cleans only the branches of the PRs a real merge command merges
+# (a mention in a heredoc or quoted string does nothing); `SessionStart` sweeps and answers with
+# additionalContext; no argument sweeps and prints plain text.
 set -u
 SECONDS=0
 only=""  # set in hook mode: clean only the branch of the PR that was just merged

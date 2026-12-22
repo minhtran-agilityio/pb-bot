@@ -1,20 +1,15 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash): on `git commit`, block when the changes the commit will include, or their
-# filenames, look like secrets. The hook runs BEFORE the command, so it works out what the commit
-# will hold: the index, plus the `git add ...` earlier in the same command, plus `-a` / `-am` /
-# `git commit <paths>`. It builds that in a temporary copy of the index; the real index is never
-# touched, and the blobs it writes go to a temporary object directory, not into the repository.
-# `git -C <dir>` and `cd <dir>` scan <dir>; a `cd` may not run as the hook assumes (subshell, `||`),
-# so the current directory is scanned too.
-# Fails open: no jq/git, a bad payload, or any other command passes. Exit 2 blocks.
+# PreToolUse(Bash): on `git commit`, block (exit 2) when what the commit will include, or its filenames, look like
+# secrets. It runs BEFORE the command, so it builds that (index, earlier `git add`s, `-a`, `git commit <paths>`) in
+# a temporary index and object directory; the repository is never written. `git -C <dir>` and `cd <dir>` scan
+# <dir>; a `cd` may not run as assumed (subshell, `||`), so the current directory is scanned too.
+# Fails open: no jq/git, a bad payload, or any other command passes.
 # Limits (ADR 0004: this stops habitual commits, not hostile ones):
 #  - a wrapper is not read: `bash -c '...'`, `find -exec git add`, `git --git-dir=D --work-tree=W commit`,
 #    `GIT_DIR=...`, `pushd`; a `git add` hidden in a wrapper is only seen as text (scanned as add -A);
-#  - a directory named at run time (`git -C "$VAR"`, `cd "$WT"`) cannot be read, so only the
-#    directory where the hook started is scanned;
-#  - the scan reads the repository it names (`-C`, `cd`). It turns off the common routes by which a
-#    repository's own config runs code (hooks, fsmonitor, filters, textconv, diff drivers, lazy fetch),
-#    but a hostile .git/config or .git/hooks is out of scope.
+#  - a directory named at run time (`git -C "$VAR"`, `cd "$WT"`) cannot be read: only the start directory is scanned;
+#  - the common routes by which a repository's config runs code are turned off (hooks, fsmonitor, filters,
+#    textconv, diff drivers, lazy fetch), but a hostile .git/config or .git/hooks is out of scope.
 command -v jq >/dev/null && command -v git >/dev/null || exit 0
 cmd=$(jq -r '.tool_input.command // empty' 2>/dev/null) || exit 0
 printf '%s' "$cmd" | grep -qE '(^|[;&|("'"'"']|[[:space:]])git[[:space:]]+([^;&|]*[[:space:]])?commit([[:space:]]|$)' || exit 0

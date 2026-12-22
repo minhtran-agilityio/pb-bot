@@ -1,23 +1,18 @@
 #!/bin/bash
-# SessionStart hook: tell the Pod Bay session of the main workspace that it is the orchestrator.
-# Every other session gets nothing: a worker, a reviewer and an advisor take their role from
-# their brief. Design: docs/adr/0001 and 0002.
-#
-# Signal  Pod Bay sets tmux options on each session it starts. @tn_context is "<project>/<repo>"
-#         in the main workspace (src) and "<project>/<repo>@NN" in a parallel workspace (src-NN).
-#         These options are not documented by Pod Bay: when they are missing, the hook is silent.
-# Order   1. Only an interactive session (CLAUDE_CODE_ENTRYPOINT=cli): a nested `claude -p` (the
-#            pd-bot ran none of its own) inherits TMUX_PANE and PD_BOT_ROLE and must not get the role.
-#         2. PD_BOT_ROLE: "orchestrator" gives the role, any other value gives none. It wins over
-#            the project config by design, so set it for one session (PD_BOT_ROLE=... claude),
-#            never in a shell profile.
-#         3. Inside tmux, the session is Pod Bay's (@tn_kind=claude), it runs in this project
-#            (@claude_dir), and its pane was started as `claude ...` (not a shell the user split off).
+# SessionStart hook: tell the Pod Bay session of the main workspace that it is the orchestrator. Every other
+# session gets nothing: its brief gives its role. Design: docs/adr/0001 and 0002.
+# Signal  Pod Bay's tmux option @tn_context is "<project>/<repo>" in the main workspace (src) and
+#         "<project>/<repo>@NN" in src-NN. Pod Bay does not document it: missing means silent.
+# Order   1. Only an interactive session (CLAUDE_CODE_ENTRYPOINT=cli): a nested `claude -p` inherits TMUX_PANE
+#            and PD_BOT_ROLE and must not get the role.
+#         2. PD_BOT_ROLE: "orchestrator" gives the role, any other value none. It wins over the project config,
+#            so set it for one session, never in a shell profile.
+#         3. In tmux, a Pod Bay session (@tn_kind=claude) of this project (@claude_dir) whose pane was started
+#            as `claude ...` (not a shell the user split off).
 #         4. @tn_context has no @NN suffix.
 #         5. <project>/.claude/pd-bot.json does not say {"orchestrator": "off"}.
-# Output  The SessionStart JSON envelope with hooks/orchestrator-role.md as additionalContext.
-#         With --role: the word "orchestrator" or nothing.
-# Fails open: any doubt or error prints nothing and exits 0. No jq, no timeout.
+# Output  The SessionStart envelope with hooks/orchestrator-role.md; with --role, "orchestrator" or nothing.
+#         Fails open: any doubt prints nothing, exit 0. No jq, no timeout.
 MODE="${1:-}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TEXT="$HERE/orchestrator-role.md"
@@ -82,9 +77,8 @@ fi
 [ -f "$TEXT" ] || exit 0
 TAB=$(printf '\t')
 CR=$(printf '\r')
-# CONTEXT holds only [A-Za-z0-9._/-] (checked above), so it is safe inside the sed expression
-# with a | delimiter and inside the JSON string. sed gets a literal tab and carriage return:
-# BSD sed does not read \t or \r as escapes.
+# CONTEXT holds only [A-Za-z0-9._/-] (checked above), so it is safe inside the sed expression and
+# the JSON string. sed gets a literal tab and CR: BSD sed does not read \t or \r as escapes.
 BODY=$(sed -e "s|{{context}}|${CONTEXT:-this repository}|g" \
            -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e "s/$TAB/\\\\t/g" -e "s/$CR\$//" "$TEXT" \
   | awk '{ printf "%s%s", $0, "\\n" }')
