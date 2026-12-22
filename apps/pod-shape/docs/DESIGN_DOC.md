@@ -80,7 +80,7 @@ Lệnh chạy với thư mục hiện tại = thư mục clone của repo, nên 
 
 **Về "performance cao":** Rust + Tauri cho app nhẹ (ít RAM, file cài nhỏ) và UI mượt. Nhưng phần chậm thật sự là thời gian Claude trả lời (vài giây đến vài phút) và gọi mạng tới GitHub. Rust không làm phần đó nhanh hơn.
 
-**Có thể dùng lại:** repo pb-bot đã có Pod Board (`apps/pod-board`), cũng là Tauri. Có thể copy cấu hình build của nó để khởi động nhanh hơn.
+**Có thể dùng lại:** repo pb-bot từng có Pod Board, cũng là Tauri (đã gỡ ngày 2026-12-22, code còn ở tag `v0.9.4`). Có thể copy cấu hình build của nó từ đó để khởi động nhanh hơn.
 
 ## Grill
 

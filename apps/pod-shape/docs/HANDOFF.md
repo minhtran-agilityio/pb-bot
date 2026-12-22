@@ -40,7 +40,7 @@ If the design doc and the design system disagree, follow the design doc for beha
 ## 2. Where the code goes, and access
 
 - Repo: https://github.com/minhtran-agilityio/pb-bot (public). The owner's local checkout is at `~/Documents/agilityio/pb-bot` on their Mac.
-- **Folder, still to confirm:** the owner said `app/pod-shape`. pb-bot already has a Tauri app at `apps/pod-board` (Pod Board), so the owner may mean `apps/pod-shape`. **Ask before you create the folder.** You can copy Pod Board's Tauri build setup.
+- **Folder, still to confirm:** the owner said `app/pod-shape`. pb-bot already has a Tauri app at `apps/pod-board` (Pod Board), so the owner may mean `apps/pod-shape`. **Ask before you create the folder.** You can copy Pod Board's Tauri build setup (the app was removed on 2026-12-22; see tag `v0.9.4`).
 - **Push access:** the cloud GitHub account (`minhtran3124`) cannot push to pb-bot. Pushes and PRs go from the owner's Mac (directly, or through Remote Control).
 - The spike (step 0) must run on the owner's Mac. It needs `claude` logged in with the owner's subscription, `gh` logged in, and the pd-bot plugin with `pd-shape` installed.
 

@@ -52,7 +52,7 @@ a READY / CONFIRM / GRILL / BLOCKED gate before work; "done" names what was and 
 
 No workflow issue is open. #201 and #202 were fixed in #210; the
 fleet-check, test-venv and wiki issues (#194, #151, #187, #149, #140–#148) and #17 were closed as not
-planned. The other open issues concern `apps/` (Pod Board, Shape Board), outside the workflow.
+planned. The other open issues concern `apps/` (Shape Board; Pod Board was removed), outside the workflow.
 
 All eight ideas from the comparison are in, or were already there: `pd-shape` keeps a glossary and
 names which scope items each decision blocks; review already covers spec and correctness;

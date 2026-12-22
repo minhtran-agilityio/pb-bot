@@ -68,10 +68,6 @@ Then, in the project, run `/pd-bot:pd-setup`. It scaffolds `specs/` and `docs/so
 - Hooks fire in a live interactive session (seen 2026-12-11: the SessionStart rule and role text, and the merge guard asking before `gh pr merge` into main). Not verified: hooks in workflow subagents.
 - Merge policy: a fleet run merges ticket PRs only into `feat/<slug>`; `merge-guard.sh` lets a plain `gh pr merge <n>` into `feat/*` run and asks the owner about every other base (ADR 0004). Setup offers no allow rule: to let the orchestrator merge into `feat/<slug>`, allow `gh pr merge` (for example `Bash(gh pr merge *)`; the guard still asks about other bases).
 
-## Pod Board
-
-`apps/pod-board/` is a menu bar app that shows every Pod Bay session by state (`Needs you`, `Working`, `Idle`) and notifies you when a session needs you or has finished. It only reads `podbay-dev`. It is not part of the plugin: build it yourself, see [apps/pod-board/README.md](apps/pod-board/README.md).
-
 ## Develop on this repo
 
 The plugin source is `plugins/pd-bot/`. Load it straight from the checkout, with no copy step:
