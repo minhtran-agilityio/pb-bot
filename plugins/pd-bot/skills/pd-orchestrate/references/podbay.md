@@ -61,9 +61,8 @@ takes), look at `detail`. A permission prompt or an `AskUserQuestion` dialog the
 tell them, do not answer it. If it is still working, subscribe once (`SendMessage` with
 `notify_when_idle: true` and no text). If it is idle, ask once for the report or the blocker.
 
-A project may define roles started on demand (pb-bot: `apps/pod-shape/docs/storehouse-keeper.md` and
-`ui-reviewer.md`); start one fresh per batch of requests, as its doc says, and stop it at its done
-message.
+A project may define roles started on demand, each in a doc of its own; start one fresh per batch of
+requests, as its doc says, and stop it at its done message.
 
 ## Reusing a session
 

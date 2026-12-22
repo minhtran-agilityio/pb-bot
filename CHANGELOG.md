@@ -7,6 +7,18 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Changed
+
+- Where no CI runs the full check, the reviewer runs it once, on the head it is about to pass. The old wording, "once per round", read as every round.
+
+### Fixed
+
+- README, HANDOFF and the scaffolded `specs/` and `docs/solutions/` READMEs match the current rules and templates, found with `/claude-api prompt-audit`.
+
+### Removed
+
+- The Shape Board app (`apps/pod-shape`), with its CI workflow, `ui-designer` agent, issue template and design lint; its code stays at tag `v0.10.1`.
+
 ## [0.10.1] — 2026-12-22
 
 ### Changed

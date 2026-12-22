@@ -2,8 +2,8 @@
 # ADR 0009 as a check: the workflow (everything tracked outside apps/) holds no Python or JS.
 #
 # Verifies:        no tracked file outside apps/ ends in .py .js .mjs .cjs or .ts, and no non-comment
-#                  line of a tracked .sh file or of a pd-bot workflow (.github/workflows/, except the
-#                  Shape Board app's pod-shape-ci.yml) runs python, python3 or node as a word.
+#                  line of a tracked .sh file or of a workflow (.github/workflows/) runs
+#                  python, python3 or node as a word.
 # Does not verify: the shell inside skill markdown, or a tool reached another way (an interpreter
 #                  under another name, perl). A file name like src/app.py inside a string is fine.
 #
@@ -28,7 +28,7 @@ if [ -n "$ext" ]; then
   failed=1
 fi
 
-scan=$(printf '%s\n' "$FILES" | grep -E '\.sh$|^\.github/workflows/.*\.ya?ml$' | grep -v '^\.github/workflows/pod-shape-ci\.yml$')
+scan=$(printf '%s\n' "$FILES" | grep -E '\.sh$|^\.github/workflows/.*\.ya?ml$')
 hits=$(printf '%s\n' "$scan" | while IFS= read -r f; do
     [ -f "$f" ] || continue
     grep -nE '(^|[^A-Za-z0-9_./-])(python|python3|node)([[:space:]]|$)' "$f" \
