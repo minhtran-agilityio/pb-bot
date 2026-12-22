@@ -211,6 +211,65 @@ expect pass 'gh pr create --base main --title "fix: guard" --body-file /tmp/b.md
 expect pass 'git log --oneline --merges -3'
 expect pass 'echo merge'
 
+echo "== a quoted heredoc that only writes a text file is data (slim-1/K9) =="
+B="PR sizes: gh pr view; numstat of the merge commit."; M="gh pr merge 1"; T="cat > r.md <<'EOF'$NL"; E="${NL}EOF"
+expect pass "$T$B$E"
+AGENT=a1 expect pass "$T$B$E"
+expect pass "$T$M --auto$E"
+expect pass "cat <<\"EOF\" >> notes/r.txt$NL$B$E"
+expect pass "mkdir -p \$S/x && cat > \"\$S/x/r.md\" <<'EOF'$NL$B$E"
+expect pass "$T$B$E$NL${NL}cat > b.md <<'B'$NL$M${NL}B"
+# a real merge next to it
+expect ask  "$T$B$E$NL$M"
+expect ask  "$M$NL$T$B$E"
+expect ask  "$M && $T$B$E"
+expect ask  "cat > r.md <<'EOF' && $M$NL$B$E"
+expect ask  "cat > r.md <<'EOF'; $M$NL$B$E"
+expect ask  "cat > r.md <<'EOF' \\$NL&& $M$NL$B$E"
+# the shell reads the body, or something else does
+expect ask  "cat > r.md <<EOF$NL\$($M)$E"
+expect ask  "cat > r.md <<EOF$NL$B$E"
+expect ask  "cat > r.md <<\\EOF$NL$B$E"
+expect ask  "bash <<'EOF'$NL$M$E"
+expect ask  "perl - <<'EOF'$NL$M$E"
+expect ask  "cat <<'EOF' | bash$NL$M$E"
+expect ask  "cat > r.md <<'EOF' | bash$NL$M$E"
+expect ask  "tee r.md <<'EOF' | bash$NL$M$E"
+expect ask  "cat <<'EOF' > >(bash)$NL$M$E"
+expect ask  "cat <<'EOF' > >(bash -s r.md)$NL$M$E"
+expect ask  "bash <(cat <<'EOF'$NL$M$E$NL)"
+expect ask  "eval \"\$(cat <<'EOF'$NL$M$E$NL)\""
+expect ask  "cat <<'EOF'$NL$M$E"
+# the same command runs or sources the file
+for x in 'bash r.md' '. r.md' 'source ./r.md' 'chmod +x r.md && ./r.md' 'bash < r.md' 'cat r.md | sh' 'bash *.md'; do
+  expect ask "$T$M$E$NL$x"
+done
+expect ask  "cat() { bash; }$NL$T$M$E"
+expect ask  "alias cat=bash$NL$T$M$E"
+expect ask  "mkdir -p \$($M) && $T$B$E"
+expect ask  "cat > \"\$($M).md\" <<'EOF'$NL$B$E"
+# an open quote before the heredoc swallows its first line: what looks like the body is then a command
+expect ask  "mkdir -p \" && cat > r.md <<'EOF'$NL\"; $M$E"
+expect ask  "cd x\" && cat > r.md <<'EOF'$NL\"; $M$E"
+expect ask  "mkdir -p x' && cat > r.md <<'EOF'$NL'; $M$E"
+expect ask  "cat > \`$M\`.md <<'EOF'$NL$B$E"
+# a file that a later command, git or the shell may run
+for x in r.sh Makefile .git/hooks/pre-commit '~/.bashrc' r.md.sh /dev/stdout; do expect ask "cat > $x <<'EOF'$NL$M$E"; done
+# two heredocs, one of them for a shell
+expect ask  "$T$B$E${NL}bash <<'EOF'$NL$M$E"
+expect ask  "bash <<'EOF'$NL$M$E$NL$T$B$E"
+expect ask  "cat > r.md <<'A' && bash <<'B'$NL$B${NL}A$NL$M${NL}B"
+expect ask  "cat <<'A' > r.md <<'B'$NL$B${NL}A$NL$M${NL}B"
+# where the body ends: a second or an almost right delimiter, <<-, no end
+expect ask  "$T$B$E$NL$M$E"
+expect ask  "$T$B$NL EOF$NL$M$E"
+expect ask  "$T$B${NL}EOF $NL$M$E"
+expect ask  "$T$B${NL}EOF"$'\r'"$NL$M$E"
+expect ask  "cat > r.md <<-'EOF'$NL$B$NL"$'\t'"EOF$NL$M"
+expect ask  "cat > r.md <<-'EOF'$NL$B$E"
+expect ask  "$T$B"
+expect ask  "$T$B${NL}EOFX"
+
 echo "== a stalled or missing tool =="
 t "a gh that stalls is cut after 15 s and the merge asks"; touch "$D/slow"; s=$SECONDS
 run 'gh pr merge 2 --repo o/r'; rm -f "$D/slow"

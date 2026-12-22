@@ -6,8 +6,9 @@
 # command (escapes, scripts, interpreters, curl with a token); see docs/adr/0004-*.
 # Rule: doubt means ask. Anything that looks like a merge and is not a plain `gh pr merge <n>` or
 # `glab mr merge <n>` into feat/* is put to the owner. In a subagent nobody can answer, so ask = deny.
-# The hook reads bash only as far as git push / checkout / switch words, never a merge command. A false ask on prose (`git commit -m "... gh pr merge ..."`): put the
-# text in a file (`git commit -F`, `--body-file`).
+# The hook reads bash only as far as git push / checkout / switch words, never a merge command. A false
+# ask on prose (`git commit -m "... gh pr merge ..."`): write the text to a file first, in a command of
+# its own (text_only below), then `git commit -F` or `--body-file`.
 set -u
 payload=$(cat)
 command -v jq >/dev/null 2>&1 || case "$payload" in
@@ -119,10 +120,31 @@ done <<<"${q//$sep/$nl}"
 # 3. Not a merge: leave at once. `merge` must be a whole word, so mergeable and merged do not count.
 printf '%s' "$low" | grep -qE '(^|[^a-z0-9_-])(gh|glab)[[:space:]].*[^a-z]merge([^a-z]|$)|(pulls|merge_requests)/[0-9]+/merge|mergepullrequest' || exit 0
 
-# 4. Never automatic.
+# 4. Text, not a command: the whole command only writes quoted heredocs to .md, .markdown or .txt files.
+#    Each line outside a body must have this one shape, so nothing in the command can run a body or the
+#    file: no pipe, no substitution, no second command but a leading cd or mkdir -p. A file a later command
+#    may run (a script, a git hook, a Makefile) does not count. Any other shape goes on to the questions.
+text_only() {
+  local line end="" c="\$A-Za-z0-9_./~" x='\.(md|markdown|txt)' d f q re
+  d="(\"[$c -]+\"|[$c-]+)"; f="(\"[$c -]+$x\"|[$c-]+$x)"; q="('[A-Za-z0-9_]+'|\"[A-Za-z0-9_]+\")"  # quotes only in pairs
+  re="^((cd|mkdir -p) $d && )?cat (>>? ?$f <<$q|<<$q >>? ?$f)\$"
+  while IFS= read -r line; do
+    if [ -n "$end" ]; then
+      [ "$line" != "$end" ] || { end=""; continue; }
+      [ "${line//[[:space:]]/}" != "$end" ] || return 1  # almost the delimiter: do not guess where the body ends
+    elif [ -n "$line" ]; then
+      [[ $line =~ $re ]] || return 1
+      end=${line##*<<}; end=${end%% *}; end=${end//[\"\']/}
+    fi
+  done <<<"$1"
+  [ -z "$end" ]
+}
+text_only "$cmd" && exit 0
+
+# 5. Never automatic.
 case " $low " in *" --auto "*|*" --admin "*) deny "--auto and --admin are not allowed; the owner decides each merge." ;; esac
 
-# 5. A plain `gh pr merge <n> [flags]` or `glab mr merge <n> [flags]`: read the base (at most 15 s).
+# 6. A plain `gh pr merge <n> [flags]` or `glab mr merge <n> [flags]`: read the base (at most 15 s).
 #    feat/* passes; every other base, and one that cannot be read, is the owner's call.
 plain='^(gh pr|glab mr) merge [0-9]+( -[-a-zA-Z]+( [A-Za-z0-9._/-]+)?)*$'
 if [[ $cmd =~ $plain ]]; then
@@ -140,5 +162,5 @@ if [[ $cmd =~ $plain ]]; then
   ask "Merge #$n into '${base:-a base that could not be read}'?"
 fi
 
-# 6. Any other form (a chain, a pipe, quotes, gh api, glab api, GraphQL, merge in a text): ask.
+# 7. Any other form (a chain, a pipe, quotes, gh api, glab api, GraphQL, merge in a text): ask.
 ask "This command looks like a merge but is not a plain 'gh pr merge <n>' or 'glab mr merge <n>'. Approve only if you mean it."
