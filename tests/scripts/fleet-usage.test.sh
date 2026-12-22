@@ -65,4 +65,44 @@ t "a checkout without a transcript folder: exit 1, a message, no output file"
 err=$(bash "$SCRIPT" "$HOME/nowhere" "$HOME/none.tsv" 2>&1); rc=$?
 if [ "$rc" -eq 1 ] && [ ! -e "$HOME/none.tsv" ] && printf '%s' "$err" | grep -q 'no transcripts'; then pass; else fail "rc=$rc $err"; fi
 
+# full_checks: each call in its own message of one transcript; the count is the last column
+checks() { # checks <command>... → full_checks of a transcript with these Bash calls
+  local d="$HOME/c$((++NC))" p c i=0; mkdir -p "$d"
+  p="$HOME/.claude/projects/$(cd "$d" && pwd -P | sed 's/[^a-zA-Z0-9]/-/g')"; mkdir -p "$p"
+  for c in "$@"; do i=$((i+1))
+    jq -nc --arg c "$c" --arg i "$i" '{type:"assistant",timestamp:"2026-01-01T00:00:00Z",message:{id:$i,model:"m",usage:{input_tokens:1},content:[{type:"tool_use",id:$i,name:"Bash",input:{command:$c}}]}}'
+  done >"$p/s.jsonl"
+  bash "$SCRIPT" "$d" "$d/u.tsv" && tail -1 "$d/u.tsv" | cut -f12
+}
+NC=0
+
+t "a mention in a string, a heredoc or a comment is not a full check"
+bad=""
+for c in $'git commit -m "fix: x\nbash scripts/run-tests.sh is green"' 'grep -nE "lint|run-tests.sh" CLAUDE.md' \
+  'echo "the suite (run-tests.sh) passed"' 'git log --grep="x; run-tests.sh"' $'cat >p.sh <<\'EOF\'\nbash scripts/run-tests.sh\nEOF' \
+  $'ls # don\'t; bash scripts/run-tests.sh' 'git grep run-tests.sh; cat scripts/run-tests.sh; bash -n scripts/run-tests.sh'; do
+  got=$(checks "$c"); [ "$got" = 0 ] || bad="$bad [$c => $got]"
+done
+if [ -z "$bad" ]; then pass; else fail "$bad"; fi
+
+t "a run behind a prefix, a quoted path or a heredoc is a full check"
+bad=""
+for c in 'bash scripts/run-tests.sh 2>&1 | tail' './scripts/run-tests.sh' 'timeout -k 10 600 bash scripts/run-tests.sh' \
+  'env CI=1 bash scripts/run-tests.sh' 'if bash scripts/run-tests.sh; then :; fi' 'cd x && PATH="$(a b):$PATH" bash scripts/run-tests.sh' \
+  'bash "${ROOT}/scripts/fleet-heavy.sh" -- npm test' $'cat >f <<EOF\n it\'s\nEOF\nbash scripts/run-tests.sh'; do
+  got=$(checks "$c"); [ "$got" = 1 ] || bad="$bad [$c => $got]"
+done
+if [ -z "$bad" ]; then pass; else fail "$bad"; fi
+
+t "odd value types keep the row and copy no text into the output or stderr"
+p="$HOME/.claude/projects/$(cd "$HOME" && pwd -P | sed 's/[^a-zA-Z0-9]/-/g')"; mkdir -p "$p"
+echo '{"type":"assistant","timestamp":"SECRET text","message":{"id":7,"model":"SECRET text","usage":{"input_tokens":"SECRET","output_tokens":2,"cache_creation":"SECRET"},"content":[{"type":"tool_use","id":"a","name":"Bash","input":{"command":["SECRET"]}}]}}' >"$p/s.jsonl"
+out=$(bash "$SCRIPT" "$HOME" "$HOME/odd.tsv" 2>&1); rc=$?
+if [ "$rc" -eq 0 ] && [ "$(grep -c . "$HOME/odd.tsv")" = 2 ] && ! { echo "$out"; cat "$HOME/odd.tsv"; } | grep -q SECRET; then pass; else fail "rc=$rc $out $(cat "$HOME/odd.tsv" 2>/dev/null)"; fi
+
+t "a project folder with no request in it: exit 1, no output file"
+: >"$p/s.jsonl"
+bash "$SCRIPT" "$HOME" "$HOME/empty.tsv" >/dev/null 2>&1; rc=$?
+if [ "$rc" -eq 1 ] && [ ! -e "$HOME/empty.tsv" ]; then pass; else fail "rc=$rc"; fi
+
 finish

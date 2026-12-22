@@ -9,7 +9,7 @@ newhome() { HOME=$(mktemp -d); export HOME; _CLEANUP_DIRS+=("$HOME"); W=$HOME; }
 heavy() { bash "$SCRIPT" -- "$@"; }
 await() { local i=0; while [ ! -e "$1" ] && [ $i -lt 100 ]; do sleep 0.1; i=$((i+1)); done; }
 # job <name>: a command that logs its start and end, with a pause between
-job() { heavy bash -c 'echo "start $1" >>"$2"; sleep 0.3; echo "end $1" >>"$2"' _ "$1" "$W/log"; }
+job() { heavy bash -c 'echo "start $1" >>"$2"; touch "$2.$1"; sleep 0.3; echo "end $1" >>"$2"' _ "$1" "$W/log"; }
 # serial <count>: the log holds <count> runs and no two overlap
 serial() { awk -v want="$1" '$1=="start"{if(open!="")bad=1; open=$2; n++} $1=="end"{if(open!=$2)bad=1; open=""} END{exit !(n==want && !bad)}' "$W/log"; }
 dead_lock() { mkdir -p "$HOME/.pd-bot-heavy"; sh -c : & local p=$!; wait $p; ln -s "$p /gone" "$HOME/.pd-bot-heavy/1"; }
@@ -25,7 +25,7 @@ if [ "$a$b" = 22 ]; then pass; else fail "got $a $b"; fi
 
 t "two runs take turns and the second names the holder"
 newhome
-job one & sleep 0.1; job two 2>"$W/err"; wait
+job one & await "$W/log.one"; job two 2>"$W/err"; wait
 if serial 2 && grep -q 'waiting for pid [0-9]* in /' "$W/err"; then pass; else fail "log=$(tr '\n' ' ' <"$W/log") err=$(cat "$W/err")"; fi
 
 t "several waiters take over a dead holder's lock one at a time"
@@ -45,7 +45,7 @@ newhome
 PD_BOT_HEAVY_WAIT=1 heavy bash "$SCRIPT" -- true 2>/dev/null; rc=$?
 if [ "$rc" -eq 0 ]; then pass; else fail "rc=$rc"; fi
 
-for sig in INT:130 TERM:143; do
+for sig in INT:130 TERM:143 HUP:129; do
   t "${sig%:*} stops the command and its children, and releases the lock"
   newhome
   set -m   # a background job of a script ignores INT without job control
