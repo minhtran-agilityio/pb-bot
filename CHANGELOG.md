@@ -7,6 +7,32 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/fleet-heavy.sh`: heavy test runs on one machine take turns.
+- `scripts/fleet-usage.sh`: saves a run's usage numbers per session and subagent, with no transcript text, so two versions of the kit can be compared.
+
+### Changed
+
+- Fleet protocol: worker and reviewer share one brief file per ticket, with `tests` and `scope`; the worker sends one report, after the pass; the orchestrator keeps no standing idle subscription.
+- The full check runs once per head, in CI. The orchestrator reads from the CI config whether it covers the ticket's base branch; the reviewer runs whatever CI does not cover, once per round. The worker runs the tests that cover its change.
+- `pd-orchestrate`: a run starts in a fresh session, usage numbers are saved before a workspace is removed, and hard tickets start at effort `medium` and go to `high` on a retry.
+- Subagents that wait for long runs keep a 1-hour prompt cache (`implementer`, and every subagent of a fleet session).
+- `merge-guard`: a worker or reviewer session is refused instead of asked, so it does not wait for the owner. All other sessions still ask.
+- UI evidence on a PR needs `gh` 2.99.0 or newer; the `pr-evidence` branch fallback is gone.
+- Skills, templates and hook headers say each rule once. The compound lesson and ticket templates are one file each.
+
+### Fixed
+
+- `fleet-clean-rust.sh` keeps a `target/` when git fails or its answer cannot be trusted, and prints the reason. Before, it could delete a committed `target/`.
+- `merge-guard`: a command that only writes a quoted heredoc to a text file is no longer stopped because its text mentions a merge.
+- This repo's stop check no longer starts itself without end when `hooks/stop-check.sh` changes, and its clean-up test takes about 25 seconds instead of more than six minutes.
+
+### Removed
+
+- The Pod Board app (`apps/pod-board`); its code stays at tag `v0.9.4`.
+- The unused `pd-setup` script `merge-allow.sh`, `pd-verify`'s base mode, the unused summary, design and critical-patterns-header templates, and the `agents/PROJECT.md` fallback.
+
 ## [0.9.4] — 2026-12-22
 
 ### Changed
