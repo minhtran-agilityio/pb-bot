@@ -20,7 +20,7 @@ text.
 | `answer` | orchestrator → asker | the answer, and whether the owner gave it |
 | `review-request` | worker → reviewer | checkout path, branch, base ref, head SHA, the targeted tests with a reason for each, new `known_base_failures` |
 | `review-result` | reviewer → worker and orchestrator | to the worker, the full result (below); to the orchestrator, the verdict, its head SHA, what it must decide, what was not checked |
-| `report` | worker → orchestrator | once, after the pass: branch, head SHA, own decisions, questions for the owner, what nobody verified, new `known_base_failures`; for a UI change, the screenshot paths; for a behavior table, each row's test and its failing run |
+| `report` | worker → orchestrator | once, after the pass: branch, head SHA, own decisions, questions for the owner, what nobody verified, other work left alone, new `known_base_failures`; for a UI change, the screenshot paths and differences from the brief's picture; for a behavior table, each row's test and its failing run |
 | `findings` | orchestrator → worker | after a review, only your decisions (the worker has the result); after CI, the failing job and its cause. The ticket is open again |
 | `escalate` | any → orchestrator | why you stopped, what you tried with its output; then wait for an answer |
 | `advise-request` | orchestrator → advisor | the problem brief (`pd-bot:pd-advise`) and who to answer |

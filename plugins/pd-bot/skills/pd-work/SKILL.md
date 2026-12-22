@@ -26,6 +26,9 @@ At the head commit of your branch:
 - The tests this change can affect pass, and you saw that output yourself: the targeted list in
   `references/test-scope.md`, run again each round. The full check is not yours: the brief's `tests`
   line says who runs it.
+- You checked enough and no more: no rerun of a test that passed on the same code, and no
+  benchmark that the ticket does not ask for. Extra checks are mostly waiting time. A risky change or
+  a bug that is hard to reproduce gets as many as it needs.
 - The reviewer returned `pass` for this commit.
 
 ## Review
@@ -49,8 +52,9 @@ brief and the owner's answers set scope.
 
 Send the orchestrator one `report`, after the pass. Before that, only a `question` or an `escalate`:
 each message makes it re-read its whole context. Give what the reviewer's result does not: branch
-and head SHA; what you decided yourself; questions for the owner; what nobody verified, and why; new
-`known_base_failures`; for a UI change, the screenshot paths; for a behavior table, each row with
+and head SHA; what you decided yourself; questions for the owner; what nobody verified, and why;
+other work worth doing, which you left alone; new `known_base_failures`; for a UI change, the
+screenshot paths and where they differ from the brief's picture; for a behavior table, each row with
 its test and the failing run you saw before the code.
 
 Then stay available: `findings` or a new brief reopens the ticket, and its next pass gets a report.
