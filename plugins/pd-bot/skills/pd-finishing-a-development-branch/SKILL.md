@@ -10,9 +10,8 @@ Goal: a pushed branch and one open PR that a human can review and merge with con
 
 1. Find the branch, its base and the changes (`git diff --stat <base>...HEAD`). Ask the owner only
    if the base is unclear.
-2. Verify: run the tests this branch can affect (`CLAUDE.md`, `## Run and test`, or what the
-   manifests show; scope in
-   `${CLAUDE_PLUGIN_ROOT}/skills/pd-work/references/test-scope.md`). Skip what already ran on this
+2. Verify: run the tests this branch can affect
+   (`${CLAUDE_PLUGIN_ROOT}/skills/pd-work/references/test-scope.md`). Skip what already ran on this
    exact head SHA, such as a reviewer's pass, and say so. Leave the full suite to CI when CI runs
    it. A failing branch is not ready to push; fix it or report what fails.
 3. Push without force: `git push -u origin <branch>`.
@@ -33,8 +32,8 @@ Goal: a pushed branch and one open PR that a human can review and merge with con
 - **Decisions**: ADR links, or the decisions made on the way and how to reverse each.
 - **Testing**: the real commands run and their counts (for example `pytest: 42 passed`).
 - **Behavior table** (when the brief has one): each row's id, precondition, action and observable
-  result, with PASS or FAIL from the `pd-verify` run and its still (`references/ui-evidence.md`).
-  The owner confirmed this table before the code, so it is what the merge is judged against.
+  result, with PASS or FAIL from the `pd-verify` run and its still (`references/ui-evidence.md`):
+  the merge is judged against this table.
 - **Risk**: what could break and how likely.
 - **How to revert**: the exact command.
 - **Notes**: follow-ups, limitations, open questions.
