@@ -16,6 +16,7 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 - Fleet protocol: worker and reviewer share one brief file per ticket, with `tests` and `scope`; the worker sends one report, after the pass; the orchestrator keeps no standing idle subscription.
 - The full check runs once per head, in CI. The orchestrator reads from the CI config whether it covers the ticket's base branch; the reviewer runs whatever CI does not cover, once per round. The worker runs the tests that cover its change.
+- When the base moves after a review passed, the kit now says when nothing is needed, when the base is merged in once, and that spec changes on it are read before the merge. One ticket per worker context.
 - `pd-orchestrate`: a run starts in a fresh session, usage numbers are saved before a workspace is removed, and hard tickets start at effort `medium` and go to `high` on a retry.
 - Subagents that wait for long runs keep a 1-hour prompt cache (`implementer`, and every subagent of a fleet session).
 - `merge-guard`: a worker or reviewer session is refused instead of asked, so it does not wait for the owner. All other sessions still ask.
@@ -31,7 +32,7 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 ### Removed
 
 - The Pod Board app (`apps/pod-board`); its code stays at tag `v0.9.4`.
-- The unused `pd-setup` script `merge-allow.sh`, `pd-verify`'s base mode, the unused summary, design and critical-patterns-header templates, and the `agents/PROJECT.md` fallback.
+- The unused `pd-setup` script `merge-allow.sh`, `pd-verify`'s base mode, the unused summary and critical-patterns-header templates, a second design template, and the `agents/PROJECT.md` fallback.
 
 ## [0.9.4] — 2026-12-22
 
