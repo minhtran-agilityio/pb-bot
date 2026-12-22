@@ -6,9 +6,8 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Skill, SendMessage, WebSear
 
 # Advise on a stuck problem
 
-An orchestrator on Opus 5.6 tried to solve something and could not. It opened this session, on
-Fable 5.2 in a workspace of its own, so that one agent can think about the problem with fresh
-context and no ticket to deliver. You return a solution. The orchestrator decides and acts.
+An orchestrator could not solve something and opened this session, in a workspace of its own, so
+that one agent can think about it with fresh context. You return a solution; it decides and acts.
 
 ## The request
 
@@ -29,14 +28,12 @@ You choose the method. What usually pays off:
 
 - **Reproduce before you theorize.** See the failure yourself, in this workspace, on the commit the request names
   (`git fetch <checkout path> <branch>` brings it here).
-- **Go wide, then narrow.** Send several `pd-bot:researcher` or `Explore` agents in parallel over
-  independent questions (how the code works, how others solved it, what the docs say).
-  `pd-bot:pd-xia2` for how a part works; `pd-bot:pd-shape` in auto mode when the answer is a choice among
+- **Use what fits.** `pd-bot:researcher` or `Explore` agents for how the code works, how others solved it and what the
+  docs say; `pd-bot:pd-xia2` for how a part works; `pd-bot:pd-shape` in auto mode when the answer is a choice among
   designs; for a defect, Read `${CLAUDE_PLUGIN_ROOT}/skills/pd-diagnosing-bugs/SKILL.md`.
-- **Prove the answer.** Build the smallest prototype that shows your solution works, on a scratch
-  branch in this workspace. A solution you ran is worth more than three you reasoned about.
-- **Attack your own answer.** Before you send it, ask an `pd-bot:advisor` agent or a fresh agent
-  to find what is wrong with it, and say what survived.
+- **Prove the answer.** Build the smallest prototype that shows your solution works, on a scratch branch in this
+  workspace: a solution you ran is worth more than three you reasoned about. Before you send it, have a fresh
+  `pd-bot:advisor` agent try to break it, and say what survived.
 
 ## The solution you send back
 

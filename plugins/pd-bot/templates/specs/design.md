@@ -1,5 +1,6 @@
 # Design: <title>
 Ticket: <id> · Depth: S|M|L · Date: <YYYY-MM-DD> · ADR: <docs/adr/NNNN-*.md | none>
+Confidence: high|medium|low · needs_review: yes|no
 
 ## Context
 <the goal in one line; what exists that the change builds on, with file pointers; Pins: <short sha>>

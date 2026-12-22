@@ -14,9 +14,8 @@ Look up facts yourself in the code and docs (the owner answers decisions, not fa
 request quoted verbatim. Do not plan or implement. A slice brief with an owner-confirmed
 behavior table (`pd-shape` slice mode) skips intake: the table already is the check.
 
-When `.claude/pd-bot.json` has `prototype` and the ticket's only spec is a claude.ai artifact link,
-say so in Reason: the link cannot be read by a fleet session, so the spec belongs in the tracked
-file or in the ticket text. Never open the link.
+When `.claude/pd-bot.json` has `prototype` and the ticket's only spec is a claude.ai artifact link, never
+open it; say in Reason that the spec belongs in the tracked file or the ticket text (`rules/behavior.md` rule 7).
 
 ## Verdict
 
@@ -28,8 +27,7 @@ file or in the ticket text. Never open the link.
   it restates the owner's words, so it is not a decision to ask about.
 - **CONFIRM**: one to three small decisions remain. Ask each with a recommended answer that "yes"
   accepts. A missing `Verify:` row that the ticket's words do not settle is one of them: draft the row as
-  the recommended answer. The
-  accepted row goes into the Confirmed decisions comment. If the row logs in, check the login
+  the recommended answer; the accepted row goes into the Confirmed decisions comment. If the row logs in, check the login
   variables first: `references/verify-login.md`.
 - **GRILL**: the ticket is important or its decisions run deep (auth or security, data migration
   or deletion, a public contract, money, an irreversible action, cross-module design, or the label
