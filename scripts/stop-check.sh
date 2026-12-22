@@ -20,6 +20,8 @@ done
 base=$(git rev-parse --verify -q origin/main 2>/dev/null || echo HEAD)
 changed=$( { git diff --name-only "$base" 2>/dev/null; git ls-files --others --exclude-standard 2>/dev/null; } | sort -u)
 tests=""
+log=$(mktemp) || log=/dev/null
+trap '[ "$log" = /dev/null ] || rm -f "$log"' EXIT
 for f in $changed; do
   case "$f" in
     plugins/pd-bot/hooks/*.sh) name=$(basename "$f" .sh); tests="$tests tests/hooks/$name.test.sh" ;;
@@ -29,6 +31,6 @@ done
 # shellcheck disable=SC2086 # the list is split into its names on purpose
 for t in $(printf '%s\n' $tests | sort -u); do
   [ -f "$t" ] || continue
-  bash "$t" >/dev/null 2>&1 || { echo "FAIL $t"; bash "$t" 2>&1 | tail -n 15; RC=1; }
+  bash "$t" >"$log" 2>&1 || { echo "FAIL $t"; tail -n 15 "$log"; RC=1; }
 done
 exit "$RC"

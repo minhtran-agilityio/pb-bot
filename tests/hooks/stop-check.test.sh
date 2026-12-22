@@ -15,7 +15,8 @@ unset CLAUDE_PROJECT_DIR
 # The slow command of the time-limit cases. A kill partway leaves its own process group behind, so
 # this file ends it on every exit; the odd number keeps the kill to this run.
 NAP="37.$$"
-trap 'pkill -f "sleep $NAP" 2>/dev/null' EXIT
+NAP_RE="sleep $NAP([^0-9]|\$)"   # not the sleep of a process id that only starts the same
+trap 'pkill -f "$NAP_RE" 2>/dev/null' EXIT
 trap 'exit 130' INT; trap 'exit 143' TERM
 
 HOOK=stop-check.sh
@@ -98,7 +99,7 @@ start=$(date +%s); run; took=$(( $(date +%s) - start ))
 if [ "$RC" -eq 0 ] && [ "$took" -lt 15 ] && ! ran && echo "$OUT" | grep -q "ran over 2 s"; then pass
 else fail "rc=$RC took=${took}s out: $(echo "$OUT" | head -2 | tr '\n' ' ')"; fi
 t "time limit leaves no orphan child behind"
-if pgrep -f "sleep $NAP" >/dev/null 2>&1; then fail "a sleep $NAP survived the kill"; else pass; fi
+if pgrep -f "$NAP_RE" >/dev/null 2>&1; then fail "a sleep $NAP survived the kill"; else pass; fi
 
 t "no jq on PATH: the grep fallback reads stopCheck and runs it"
 fresh '{"stopCheck": "echo FALLBACK-OK; exit 1", "stopCheckTimeout": 5}'
@@ -118,24 +119,31 @@ OUT=$(cd "$D" && printf '%s' "$IN" | env PD_BOT_ROLE=worker GIT_CEILING_DIRECTOR
 # stub test counts its starts, starts the hook again as a hook test does, and gives up at the second
 # start, so a recursion stays bounded. The lints are absent there, which does not matter. Sets STARTS.
 chain() {
-  local d f; d=$(new_repo); mkdir -p "$d/scripts" "$d/tests/hooks" "$d/.claude" "$d/plugins/pd-bot/hooks"
+  local d f; d=$(new_repo)
+  [ -n "$d" ] && [ -d "$d/.git" ] || { STARTS="no repo"; SEEN="no repo"; return 1; }   # never the current repo
+  mkdir -p "$d/scripts" "$d/tests/hooks" "$d/.claude" "$d/plugins/pd-bot/hooks"
   cp "$ROOT/scripts/stop-check.sh" "$d/scripts/"; cp "$ROOT/plugins/pd-bot/hooks/$HOOK" "$d/plugins/pd-bot/hooks/"
   printf '{"stopCheck": "bash scripts/stop-check.sh"}\n' > "$d/.claude/pd-bot.json"
   cat > "$d/tests/hooks/stop-check.test.sh" <<'STUB'
-echo x >> .git/starts
+echo "x ${CLAUDE_PROJECT_DIR-}" >> .git/starts
 [ "$(grep -c . .git/starts)" -lt 2 ] || exit 0
 printf '{}' | PD_BOT_ROLE=worker bash plugins/pd-bot/hooks/stop-check.sh
+exit 1   # a failing test must still run only once
 STUB
   git -C "$d" add -A && git -C "$d" commit -q -m init
   for f in "$@"; do echo '# changed' >> "$d/$f"; done
   (cd "$d" && printf '%s' "$IN" | env -u PD_BOT_IN_STOP_CHECK PD_BOT_ROLE=worker CLAUDE_PROJECT_DIR="$d" \
     bash plugins/pd-bot/hooks/$HOOK >/dev/null 2>&1)
   STARTS=$(grep -c . "$d/.git/starts" 2>/dev/null)
+  SEEN=$(head -n 1 "$d/.git/starts" 2>/dev/null)
 }
 
 t "a changed hook test that starts the hook does not start the stop check again"
 chain tests/hooks/stop-check.test.sh
 if [ "$STARTS" = 1 ]; then pass; else fail "the test started $STARTS times"; fi
+
+t "the tests do not inherit CLAUDE_PROJECT_DIR"
+if [ "$SEEN" = "x " ]; then pass; else fail "the test saw: $SEEN"; fi
 
 t "a changed hook has its test run once, also when the test changed with it"
 chain plugins/pd-bot/hooks/$HOOK; a=$STARTS
@@ -143,16 +151,30 @@ chain plugins/pd-bot/hooks/$HOOK tests/hooks/stop-check.test.sh
 if [ "$a $STARTS" = "1 1" ]; then pass; else fail "started $a and $STARTS times"; fi
 
 
+# copy_run <sed script> <TMPDIR>: run an edited copy of this file in a throwaway repo that holds
+# uncommitted work and no stop check or hook to start, so it is bounded either way. Sets RC, KEPT.
+copy_run() {
+  local d; d=$(new_repo)
+  if [ -z "$d" ] || [ ! -d "$d/.git" ]; then RC=0; KEPT="no repo"; return; fi
+  mkdir -p "$d/tests/hooks"; cp "$ROOT/tests/lib.sh" "$d/tests/"; sed "$1" "$ROOT/tests/hooks/stop-check.test.sh" > "$d/tests/hooks/stop-check.test.sh"
+  git -C "$d" add -A && git -C "$d" commit -q -m init
+  : > "$d/mine.txt"   # an unguarded run commits this
+  (cd "$d" && IN_COPY=1 TMPDIR="$2" bash tests/hooks/stop-check.test.sh >/dev/null 2>&1); RC=$?
+  KEPT="$(git -C "$d" rev-list --count HEAD) $(git -C "$d" status --porcelain)"
+}
+
 t "without a temp directory this file stops before it touches any repo"
 if [ -n "${IN_COPY:-}" ] || TMPDIR=/nonexistent mktemp -d >/dev/null 2>&1; then skip "mktemp works without TMPDIR here"
 else
-  # A copy in a throwaway repo, which holds no stop check and no hook to start: bounded either way.
-  d=$(new_repo); mkdir -p "$d/tests/hooks"; cp "$ROOT/tests/lib.sh" "$d/tests/"; cp "$ROOT/tests/hooks/stop-check.test.sh" "$d/tests/hooks/"
-  git -C "$d" add -A && git -C "$d" commit -q -m init
-  : > "$d/mine.txt"   # uncommitted work, which an unguarded run commits
-  (cd "$d" && IN_COPY=1 TMPDIR=/nonexistent bash tests/hooks/stop-check.test.sh >/dev/null 2>&1); rc=$?
-  n=$(git -C "$d" rev-list --count HEAD)
-  if [ "$rc" -ne 0 ] && [ "$n" = 1 ] && [ "$(git -C "$d" status --porcelain)" = "?? mine.txt" ]; then pass; else fail "rc=$rc commits=$n"; fi
+  copy_run '' /nonexistent
+  if [ "$RC" -ne 0 ] && [ "$KEPT" = "1 ?? mine.txt" ]; then pass; else fail "rc=$RC repo: $KEPT"; fi
+fi
+
+t "a chain case that gets no repo of its own touches no other"
+if [ -n "${IN_COPY:-}" ]; then skip "inside a copy"
+else
+  copy_run 's/^  local d f; d=$(new_repo)$/  local d f; d=$(false)/' "${TMPDIR:-/tmp}"
+  if [ "$KEPT" = "1 ?? mine.txt" ]; then pass; else fail "rc=$RC repo: $KEPT"; fi
 fi
 
 finish
