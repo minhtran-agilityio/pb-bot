@@ -17,9 +17,8 @@ reverse, beyond this ticket, two real options). A one-off fact, a preference alr
 and write nothing.
 
 **Where it goes.**
-- A lesson: `docs/solutions/<category>/<slug>.md`, shaped by the matching file in `templates/`
-  (`bug-track`, `knowledge-track`, `failure-track`). Frontmatter needs `applicable_when` and
-  `confirmed_at: <today>`. For a bug with `specs/<slug>/diagnosis.md`, the root cause is its
+- A lesson: `docs/solutions/<category>/<slug>.md`, shaped by `${CLAUDE_SKILL_DIR}/templates/lesson.md`.
+  Frontmatter needs `applicable_when` and `confirmed_at: <today>`. For a bug with `specs/<slug>/diagnosis.md`, the root cause is its
   confirmed hypothesis.
 - A decision: the next numbered `docs/adr/NNNN-<slug>.md`, with the same frontmatter and sections as
   the newest ADR there, and `decided_by` set to who decided. An agent's own decision gets
@@ -28,8 +27,8 @@ and write nothing.
 
 **Same mistake twice.** Before writing, search `docs/solutions/` and `docs/adr/`. When an existing
 record covers the same learning, update it instead of adding a new one, add a
-`**Recurred:** <date>` line, and promote it into `docs/solutions/critical-patterns.md` (templates
-`critical-patterns-*.md`). A recurrence that applies only to certain paths: propose a rule in the
+`**Recurred:** <date>` line, and promote it into `docs/solutions/critical-patterns.md` (entry shape:
+`${CLAUDE_SKILL_DIR}/templates/critical-patterns-entry.md`). A recurrence that applies only to certain paths: propose a rule in the
 report; a human decides, because a rule changes what every session loads.
 
 **Done when** each new or updated file is listed in your report with one line on why it will

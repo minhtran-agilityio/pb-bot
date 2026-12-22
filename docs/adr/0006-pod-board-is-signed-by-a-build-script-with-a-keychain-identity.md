@@ -1,13 +1,15 @@
 ---
 ticket: 177
 stage: decision
-status: accepted
+status: superseded
 confidence: medium
 decided_by: owner
 date: 2026-11-26
 ---
 
 # 0006. Pod Board is signed by a build script with a keychain identity, and says when a machine gave no address
+
+The owner had Pod Board removed on 2026-12-22, so nothing here applies any more. The code is in git at tag `v0.9.4`.
 
 ## Context
 

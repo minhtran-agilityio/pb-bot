@@ -16,20 +16,12 @@ In a fleet run (`pd-orchestrate`) the main session assigns one worker session pe
 Bay workspace, a separate session reviews, and an advisor session (`pd-advise`) helps when the
 orchestrator is stuck.
 
-A prototype slice (one part of a prototype, ADR 0010) takes a shorter path: `pd-shape` in slice
-mode saves the prototype and ends on an owner-confirmed behavior table (B1..Bn); the worker writes a
-failing test per row before the code; a session other than the worker runs the table in the browser
-with `pd-verify`, blind to plan and diff; the PR shows the table with PASS or FAIL per row and the
-stills. No `pd-tickets`, no second intake.
+A prototype slice (one part of a prototype, ADR 0010) takes a shorter path, from one owner-confirmed
+behavior table to the PR: `pd-shape` slice mode, `pd-work`, a blind `pd-verify` run.
 
-Tickets live in the project's own tracker. Skills read and comment on them through the project's
-tracker recipe, `.claude/pd-bot/tracker.md`, which `pd-setup` writes (GitHub and Tazko examples in
-`templates/tracker/`); without one, the owner pastes the ticket text.
-
-A bug fix starts with a test that fails for the reported reason (`pd-diagnosing-bugs`).
-
-Tests run to the change: each round runs the tests and e2e specs the diff can affect, and the
-full suite runs once per ticket, by CI or the reviewer (`pd-work/references/test-scope.md`).
+Tickets live in the project's own tracker, reached through `.claude/pd-bot/tracker.md`
+(`templates/tracker/README.md`). A bug fix starts with a failing test (`pd-diagnosing-bugs`). Which
+tests run when: `pd-work/references/test-scope.md`.
 
 ## Skills
 
@@ -55,15 +47,9 @@ changes.
 
 ## Knowledge
 
-`pd-compound` writes lessons to `docs/solutions/` (and updates its `INDEX.md`) and ADRs to `docs/adr/`; `pd-shape` and
-`pd-xia2` read them. Decisions go to `docs/adr/`. Schema:
-`docs/solutions/README.md` (scaffolded by `/pd-bot:pd-setup`).
+`pd-compound` writes lessons to `docs/solutions/` and decisions to `docs/adr/`; `pd-shape` and
+`pd-xia2` read them. Schema: `docs/solutions/README.md` (scaffolded by `/pd-bot:pd-setup`).
 
 ## Hooks
 
-`session-rules.sh` delivers `rules/behavior.md`; `session-role.sh` gives the main Pod Bay session
-its orchestrator role; `secrets-scan.sh` blocks secrets in a commit; `merge-guard.sh` asks the owner
-before a merge outside `feat/*` (ADR 0004).
-`hooks/clean-worktrees.sh` removes merged worktrees and branches after a merge and at session start; every run (post-merge and session start) also skips a worktree another live process uses.
-
-The full table is in the root `CLAUDE.md`.
+The hooks, what each does and when it runs: `hooks/README.md`.

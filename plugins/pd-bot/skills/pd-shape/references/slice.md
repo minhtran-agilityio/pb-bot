@@ -22,11 +22,7 @@ in the pd-bot harness repo.
 
 Find the part's states, behaviors and navigation targets in the prototype: every click, input,
 empty, loading and error state it shows, and every page it leads to. One row per observable
-behavior:
-
-| id | precondition | action | observable result |
-|---|---|---|---|
-| B1 | <state before, in the owner's words> | <what the user does> | <what the user sees, exact text or element> |
+behavior, in the table of `brief-template.md`:
 
 - A row must be able to fail: name the text, element or page, never "works" or "correctly".
 - The owner's words, not code names; the glossary maps them.

@@ -4,12 +4,11 @@ Skill framework for Claude Code (the only supported runtime) with Pod Bay (`podb
 
 ## Run and test
 
-- `bash scripts/run-tests.sh` runs the whole suite (CI runs it on ubuntu and macOS). While you work, run the suites your change can affect (`bash tests/<dir>/<name>.test.sh`); run the whole suite once, on the head that goes to the PR. Add or update a focused test with every behavior change.
+- `bash scripts/run-tests.sh` runs the whole suite (CI runs it on ubuntu and macOS). While you work, run the suites your change can affect (`bash tests/<dir>/<name>.test.sh`); do not run the whole suite when CI runs it on the PR (check that a workflow in `.github/workflows/` does so for that base branch). When none does, run it once, on the head that goes to the PR. Add or update a focused test with every behavior change.
 - The repo holds no Python or JS scripts (ADR 0009): write a tool as a short bash script that runs on macOS bash 3.2 (no bash 4 features, no GNU-only flags), or leave the job to the model.
 - Run `bash scripts/check-shellcheck.sh` before the PR with the pinned version: `PATH="$(bash scripts/install-shellcheck.sh):$PATH"`. CI sets `REQUIRE_SHELLCHECK=1`, which fails when shellcheck is missing or another version.
 - Also before the PR: `bash scripts/lint-doc-truth.sh` and `bash scripts/check-md-links.sh` (a path or link a doc names must exist).
 - To develop, run `claude --plugin-dir plugins/pd-bot` from the repo root. The plugin's hooks and rule then load from there (the repo's `.claude/settings.json` wires no hooks), and its skills appear as `/pd-bot:<name>`.
-- `apps/pod-board/` is the Pod Bay session board, a menu bar app (`apps/pod-board/README.md`).
 
 ## Models
 
@@ -36,7 +35,7 @@ The model gets goals, reasons and completion criteria, not procedures (ADR 0008)
 - Ask the owner before a change to auth or permissions, `settings.json` or `plugins/pd-bot/hooks/` (the safety boundaries), data migration or deletion, a public contract (a skill or agent name, a hook's behavior, the manifests: consuming projects depend on them), an external provider, or one that removes a test or feature. A ticket that names the change is that approval, for that change only. Also ask when the direction is ambiguous.
 - "Done" means you ran it and saw it work: say what you ran and what you did not verify.
 - A bug fix starts with a failing repro test, so the fix is proven and stays fixed.
-- After a new build of an app that a person runs, keep one current copy (the installed one) and move old copies to the Trash (`mv` to `~/.Trash`, never `rm -rf`). Pod Board: `apps/pod-board/README.md`, "One installed copy". Build output that stays in the checkout (`dist/`, cargo `target/`) is overwritten by the next build.
+- After a new build of an app that a person runs, keep one current copy (the installed one) and move old copies to the Trash (`mv` to `~/.Trash`, never `rm -rf`). Build output that stays in the checkout (`dist/`, cargo `target/`) is overwritten by the next build.
 - Commits use Conventional Commit subjects. Only the release PR changes `VERSION`, `plugin.json` and the versioned sections of `CHANGELOG.md` (the `release` workflow, run from `main`, opens it; merging it tags and publishes the release); other PRs add notes under `## [Unreleased]`.
 
 Hooks and their table: `plugins/pd-bot/hooks/README.md`. They are boundaries, not checks of the model's work, and fail open.

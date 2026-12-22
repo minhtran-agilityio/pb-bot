@@ -26,9 +26,9 @@ Then pick for each ticket:
 
 | Type | When | Label | Template |
 |---|---|---|---|
-| feature | New or changed behavior | `enhancement` | `references/feature.md` |
-| bug | Wrong behavior today | `bug` | `references/bug.md` |
-| docs | Only docs change | `documentation` | `references/docs.md` |
+| feature | New or changed behavior | `enhancement` | `references/templates.md`, feature |
+| bug | Wrong behavior today | `bug` | `references/templates.md`, bug |
+| docs | Only docs change | `documentation` | `references/templates.md`, docs |
 
 Each ticket: title `[P1|P2] <verb> <one thing>`, type label, `size:S|M|L`, `area:<name>`. Every template ends with:
 
@@ -42,7 +42,7 @@ Rewrite a ticket until all are yes:
 
 - [ ] The goal fits one sentence.
 - [ ] Each AC is checkable by a command or a visible behavior.
-- [ ] `Verify:` names a real command and an exact string, count or exit code. A row for a change also fails on the base commit today: the ship workflow blocks a row that passes there.
+- [ ] `Verify:` names a real command and an exact string, count or exit code. A row for a change also fails on the base commit today: a row that already passes there proves nothing.
 - [ ] Out of scope has at least one line.
 - [ ] Deps exist and come earlier in the order.
 - [ ] `source:` names a real section of the brief and has a unique slug.
@@ -51,9 +51,11 @@ Rewrite a ticket until all are yes:
 
 ## Publish check
 
-Run in step 1, before you read a file, because a file you read enters the transcript, and an issue on a public repo cannot be fully removed. Also run the step 1 command on any other file before a ticket quotes it.
+Run in step 1, before you read a file (a file you read enters the transcript, and an issue on a public repo cannot be fully removed), and on any other file before a ticket quotes it. Reading the file yourself does not replace this check.
 
-`publish-check: MATCH, stop` means a match: stop, do not read the file, and create nothing. Give the `file:line` it prints, not the value. A fake or example value, or a harmless line that the pattern matches, also stops the run: the owner rewrites the line, then runs the skill again. Any other failure of the script also stops the run. A file the brief names that does not exist yet has nothing to scan: skip it. If a file the brief names (not the brief) is binary and the check cannot scan, do not read it or quote it, and name it in the report. Reading the file yourself does not replace this check.
+- `publish-check: MATCH, stop`: do not read the file, create nothing, and give the `file:line` it prints, not the value. A fake value or a harmless matching line stops the run too: the owner rewrites the line and runs the skill again.
+- Any other failure of the script also stops the run.
+- A named file that does not exist yet has nothing to scan: skip it. A named file (not the brief) that is binary and cannot be scanned: do not read or quote it, and name it in the report.
 
 ## Duplicates
 
@@ -90,34 +92,23 @@ A dep on a skipped overlap uses that `#n`, so the Deps rules can make a ticket `
 
 ## Milestone
 
-Optional. Decide before step 3, because the choice changes which deps are `wait`:
+Optional. Decide before step 3, because the choice changes which deps are `wait`. `--milestone <name>` uses that name; `--no-milestone` means create none and pass no `--milestone`; both: stop and ask the owner to pick one; neither: ask in step 2.
 
-| Input | Result |
-|---|---|
-| `--milestone <name>` | Use that name |
-| `--no-milestone` | No milestone. Create none and pass no `--milestone` |
-| Both flags | Stop and ask the owner to pick one |
-| Neither flag | Ask in step 2 |
-
-The step 2 question is "Group these issues under a milestone?". Options: `Use "<brief title>"` (recommended, because `/pd-bot:pd-orchestrate` can then start the whole batch by name) and `No milestone`. The owner types another name under Other. If the dialog is not available, stop and name the two flags.
-
-If the milestone question makes more than 4 questions in step 2, say that a milestone flag removes it.
+The step 2 question is "Group these issues under a milestone?": `Use "<brief title>"` (recommended, because `/pd-bot:pd-orchestrate` can then start the whole batch by name) or `No milestone`; the owner types another name under Other. If the dialog is not available, stop and name the two flags. If this makes more than 4 questions in step 2, say that a milestone flag removes it.
 
 Compare the name with the milestones you read in step 1, ignoring case:
 
-- Open match: reuse it. Use the name exactly as GitHub spells it.
+- Open match: reuse it, spelled exactly as GitHub spells it.
 - No match: create it in step 9 with `gh api repos/{owner}/{repo}/milestones -f title='<name>'`.
 - Name of a closed milestone: stop before step 8 and ask for another name: `gh issue create` cannot rely on it, and this skill never reopens one.
 
-In step 9 pass `--milestone '<name>'` on every new ticket, never on the epic. With no milestone, pass no `--milestone`. An `exists` ticket stays where it is, because this skill never edits an issue.
+In step 9 pass `--milestone '<name>'` on every new ticket, never on the epic. An `exists` ticket stays where it is, because this skill never edits an issue.
 
-After step 9, if a milestone was chosen, read it back:
+After step 9 with a milestone, read it back:
 
     gh issue list --milestone '<name>' --state all --limit 1000 --json number,title
 
-The report lists these issues under the milestone name, with the milestone URL. Each new ticket must be on that list: name any that is not, and do not call the run done. Also name each `exists` ticket outside the milestone, because `/pd-bot:pd-orchestrate <milestone>` will not start it.
-
-Next command in the report: `/pd-bot:pd-orchestrate <milestone>`. With no milestone: `/pd-bot:pd-orchestrate #n #m ...` with every open ticket of this batch.
+The report lists these issues under the milestone name, with the milestone URL. Name any new ticket that is not on the list, and do not call the run done. Name each `exists` ticket outside the milestone, because `/pd-bot:pd-orchestrate <milestone>` will not start it. Next command in the report: `/pd-bot:pd-orchestrate <milestone>`, or with no milestone `/pd-bot:pd-orchestrate #n #m ...` with every open ticket of this batch.
 
 ## Shell safety
 
@@ -155,8 +146,8 @@ Order: labels, milestone (Milestone section), tickets by dependency, epic last.
 
 ## Re-run
 
-Running again on the same brief, as the same GitHub user, creates no duplicate: Duplicates skips each `source:` that exists, including the epic. A re-run by another author shows as `overlap #n`: pick `Skip all`, or the batch and the epic are duplicated.
+A re-run on the same brief by the same GitHub user creates no duplicate, epic included: Duplicates skips each `source:` that exists. By another author it shows as `overlap #n`: pick `Skip all`, or the batch and the epic are duplicated.
 
-- A new outcome becomes a new ticket. If the epic already exists, name the new ticket in the report, because the epic is not edited.
-- A changed outcome shows as `exists #n`. Do not edit it: list them for the owner to update by hand.
+- A new outcome becomes a new ticket. An existing epic is not edited: name the new ticket in the report.
+- A changed outcome shows as `exists #n`. Do not edit it: list these for the owner to update by hand.
 - A slug that changed between runs shows as `overlap #n`, not as a skip, so read overlaps with care.

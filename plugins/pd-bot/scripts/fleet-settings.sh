@@ -11,7 +11,8 @@
 #
 # Run it before `podbay-dev start`, and with --restore after the session stops. It sets these keys
 # in <DIR>/.claude/settings.local.json: model, effortLevel, permissions.defaultMode, env.PD_BOT_ROLE,
-# env.PD_BOT_TICKET, env.PD_BOT_RUN, and the token trim of fleet-trim.json (next to this script:
+# env.PD_BOT_TICKET, env.PD_BOT_RUN, subagentPromptCacheTtl "1h" (a subagent that waits for a long
+# run does not pay to write its context again), and the token trim of fleet-trim.json (next to this script:
 # disableClaudeAiConnectors and enabledPlugins; --keep-connectors skips the trim). Every other key
 # stays. The values the keys had before (or that they were absent, or that the file did not exist)
 # go to `pd-bot-fleet-settings.json` in the checkout's git directory, never in the work tree. A
@@ -136,7 +137,8 @@ pairs=$(jq -nc --argjson trim "$trim" \
   --arg model "$model" --arg mode "$mode" --arg role "$role" --arg ticket "$ticket" \
   --arg run "$run" --arg effort "$effort" '
   [[["model"], $model], [["permissions", "defaultMode"], $mode], [["env", "PD_BOT_ROLE"], $role],
-   [["env", "PD_BOT_TICKET"], $ticket], [["env", "PD_BOT_RUN"], $run], [["effortLevel"], $effort]] + $trim')
+   [["env", "PD_BOT_TICKET"], $ticket], [["env", "PD_BOT_RUN"], $run], [["effortLevel"], $effort],
+   [["subagentPromptCacheTtl"], "1h"]] + $trim')
 
 # Save the current value of each key we set, unless an earlier apply saved it already.
 new_state=$(printf '%s' "$old" | jq -c --argjson cur "$cur" --argjson pairs "$pairs" '

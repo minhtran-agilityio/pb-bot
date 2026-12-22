@@ -28,16 +28,17 @@ NL=$'\n'
 printf 'feat/x\n' > "$D/base.2"; printf 'main\n' > "$D/base.1"   # PR 3 has no readable base
 
 # run <command> [tool_name] : run the hook; AGENT=<id> sets agent_id (a subagent); P=<dir> sets PATH;
+# ROLE=<role> sets PD_BOT_ROLE (unset otherwise, also when the session that runs this test has one);
 # W=<dir> is the working directory (payload cwd), default the throwaway repo $R
 run() {
   local w="${W:-$R}" json; json=$(jq -n --arg c "$1" --arg t "${2:-Bash}" --arg a "${AGENT-}" --arg w "$w" \
     '{tool_name:$t, tool_input:{command:$c}, cwd:$w, permission_mode:"default"} + (if $a == "" then {} else {agent_id:$a} end)')
   rm -f "$LOG"
-  OUT=$(cd "$w" && printf '%s' "$json" | env PATH="${P:-$STUB:$PATH}" "$BASH_BIN" "$R/hooks/merge-guard.sh" 2>&1); RC=$?
+  OUT=$(cd "$w" && printf '%s' "$json" | env -u PD_BOT_ROLE ${ROLE:+"PD_BOT_ROLE=$ROLE"} PATH="${P:-$STUB:$PATH}" "$BASH_BIN" "$R/hooks/merge-guard.sh" 2>&1); RC=$?
 }
 # expect <pass|ask|deny> <command> [tool_name]
 expect() {
-  t "$1: ${2//$NL/<NL>}${3:+ ($3)}${AGENT:+ (subagent)}"; run "$2" "${3:-}"
+  t "$1: ${2//$NL/<NL>}${3:+ ($3)}${AGENT:+ (subagent)}${ROLE:+ (role $ROLE)}"; run "$2" "${3:-}"
   local got=pass
   if [ "$RC" = 2 ]; then got=deny
   elif [ "$RC" = 0 ] && [ -n "$OUT" ] && printf '%s' "$OUT" | jq -e '.hookSpecificOutput.permissionDecision == "ask"' >/dev/null 2>&1; then got=ask
@@ -210,6 +211,163 @@ expect pass 'gh pr view 5 --json state,mergeStateStatus,mergedAt'
 expect pass 'gh pr create --base main --title "fix: guard" --body-file /tmp/b.md'
 expect pass 'git log --oneline --merges -3'
 expect pass 'echo merge'
+
+echo "== a quoted heredoc that only writes a text file is data (slim-1/K9) =="
+B="PR sizes: gh pr view; numstat of the merge commit."; M="gh pr merge 1"; T="cat > r.md <<'EOF'$NL"; E="${NL}EOF"
+expect pass "$T$B$E"
+AGENT=a1 expect pass "$T$B$E"
+expect pass "$T$M --auto$E"
+expect pass "cat <<\"EOF\" >> notes/r.txt$NL$B$E"
+expect pass "mkdir -p \$S/x && cat > \"\$S/x/r.md\" <<'EOF'$NL$B$E"
+expect pass "$T$B$E$NL${NL}cat > b.md <<'B'$NL$M${NL}B"
+# a real merge next to it
+expect ask  "$T$B$E$NL$M"
+expect ask  "$M$NL$T$B$E"
+expect ask  "$M && $T$B$E"
+expect ask  "cat > r.md <<'EOF' && $M$NL$B$E"
+expect ask  "cat > r.md <<'EOF'; $M$NL$B$E"
+expect ask  "cat > r.md <<'EOF' \\$NL&& $M$NL$B$E"
+# the shell reads the body, or something else does
+expect ask  "cat > r.md <<EOF$NL\$($M)$E"
+expect ask  "cat > r.md <<EOF$NL$B$E"
+expect ask  "cat > r.md <<\\EOF$NL$B$E"
+expect ask  "bash <<'EOF'$NL$M$E"
+expect ask  "perl - <<'EOF'$NL$M$E"
+expect ask  "cat <<'EOF' | bash$NL$M$E"
+expect ask  "cat > r.md <<'EOF' | bash$NL$M$E"
+expect ask  "tee r.md <<'EOF' | bash$NL$M$E"
+expect ask  "cat <<'EOF' > >(bash)$NL$M$E"
+expect ask  "cat <<'EOF' > >(bash -s r.md)$NL$M$E"
+expect ask  "bash <(cat <<'EOF'$NL$M$E$NL)"
+expect ask  "eval \"\$(cat <<'EOF'$NL$M$E$NL)\""
+expect ask  "cat <<'EOF'$NL$M$E"
+# the same command runs or sources the file
+for x in 'bash r.md' '. r.md' 'source ./r.md' 'chmod +x r.md && ./r.md' 'bash < r.md' 'cat r.md | sh' 'bash *.md'; do
+  expect ask "$T$M$E$NL$x"
+done
+expect ask  "cat() { bash; }$NL$T$M$E"
+expect ask  "alias cat=bash$NL$T$M$E"
+expect ask  "mkdir -p \$($M) && $T$B$E"
+expect ask  "cat > \"\$($M).md\" <<'EOF'$NL$B$E"
+# an open quote before the heredoc swallows its first line: what looks like the body is then a command
+expect ask  "mkdir -p \" && cat > r.md <<'EOF'$NL\"; $M$E"
+expect ask  "cd x\" && cat > r.md <<'EOF'$NL\"; $M$E"
+expect ask  "mkdir -p x' && cat > r.md <<'EOF'$NL'; $M$E"
+expect ask  "cat > \`$M\`.md <<'EOF'$NL$B$E"
+# a file that a later command, git or the shell may run
+for x in r.sh Makefile .git/hooks/pre-commit '~/.bashrc' r.md.sh /dev/stdout; do expect ask "cat > $x <<'EOF'$NL$M$E"; done
+# two heredocs, one of them for a shell
+expect ask  "$T$B$E${NL}bash <<'EOF'$NL$M$E"
+expect ask  "bash <<'EOF'$NL$M$E$NL$T$B$E"
+expect ask  "cat > r.md <<'A' && bash <<'B'$NL$B${NL}A$NL$M${NL}B"
+expect ask  "cat <<'A' > r.md <<'B'$NL$B${NL}A$NL$M${NL}B"
+# where the body ends: a second or an almost right delimiter, <<-, no end
+expect ask  "$T$B$E$NL$M$E"
+expect ask  "$T$B$NL EOF$NL$M$E"
+expect ask  "$T$B${NL}EOF $NL$M$E"
+expect ask  "$T$B${NL}EOF"$'\r'"$NL$M$E"
+expect ask  "cat > r.md <<-'EOF'$NL$B$NL"$'\t'"EOF$NL$M"
+expect ask  "cat > r.md <<-'EOF'$NL$B$E"
+expect ask  "$T$B"
+expect ask  "$T$B${NL}EOFX"
+
+echo "== a command split over lines is read as the shell joins it (slim-1/K15) =="
+J="\\$NL"  # backslash-newline
+expect ask  "gh ${J}pr merge 1"
+expect ask  "gh$J pr merge 1"
+expect ask  "gh pr ${J}merge 1"
+expect ask  "gh pr$J merge 1"
+expect ask  "gh pr merge ${J}1"
+expect ask  "gh pr mer${J}ge 1"
+expect ask  "g${J}h pr merge 1"
+expect ask  "gh $J  pr $J"$'\t'"merge $J    1 $J  --squash"
+expect ask  "cd x && gh pr $J  merge 1"
+expect ask  "echo \$(gh pr $J  merge 1)"
+expect ask  "bash -c \"gh pr $J merge 1\""
+expect ask  "glab mr $J  merge 1"
+expect ask  "gh api -X PUT $J  repos/o/r/pulls/1/${J}merge"
+expect deny "gh pr $J  merge 1 $J  --auto"
+expect deny "gh pr merge 1 --admin $J  --squash"
+AGENT=a1 expect deny "gh pr $J  merge 1"
+ROLE=worker expect deny "gh pr $J  merge 1"
+ROLE=reviewer expect deny "git push origin $J  main"
+W=$ON_FEAT expect ask  "git push origin $J  main"
+W=$ON_FEAT expect ask  "git push $J  origin $J"$'\t'"HEAD:main"
+W=$ON_FEAT expect ask  "git $J  push origin main"
+W=$ON_FEAT expect ask  "git push origin ma${J}in"
+W=$ON_FEAT expect ask  "git add x && git push -u $J  origin $J  main"
+W=$ON_FEAT expect ask  "git push $J  --all"
+W=$ON_FEAT expect ask  "git push origin main$J"
+W=$ON_FEAT expect ask  "git push origin main\\"
+W=$ON_FEAT expect ask  "git checkout $J  main && git push"
+# where a backslash at the end of a line does not join: a comment, an escaped backslash
+expect ask  "# note$J""gh pr $J  merge 1"
+expect ask  "ls # note$J""gh pr $J  merge 1"
+expect ask  "echo a\\\\$NL""gh pr $J  merge 1"
+expect ask  "echo \"a #b\" && gh pr $J  merge 1"
+expect ask  "gh pr$J #x merge 1"
+expect ask  "echo \"text$NL# Title\" && gh pr $J  merge 1"
+W=$ON_FEAT expect ask  "echo \"text$NL# Title\" && git push origin $J  main"
+W=$ON_FEAT expect ask  "# note$J""git push origin $J  main"
+W=$ON_FEAT expect ask  "ls # note$J""git push origin $J  main"
+W=$ON_FEAT expect ask  "echo a\\\\$NL""git push origin $J  main"
+W=$ON_FEAT expect ask  "echo \"a #b\" && git push origin $J  main"
+W=$ON_FEAT expect ask  "echo 'a\\$NL'; git push origin $J  main"
+# a text-only heredoc: a backslash there is text, and hides neither the end nor a command after it
+expect pass "${T}run gh pr $J  merge 1 by hand$E"
+expect pass "$T$B \\$E"
+expect ask  "$T$B \\$E$NL$M"
+expect ask  "$T$B \\$E${NL}gh pr $J  merge 1"
+expect ask  "$T$B${NL}EOF\\$NL$M$E"
+expect ask  "cat > r.md $J <<'EOF'$NL$B$E"
+expect ask  "cat > r.md <<EOF$NL$B \\$E$NL$M"
+expect ask  "bash <<'EOF'${NL}gh pr $J  merge 1$E"
+W=$ON_FEAT expect ask  "${T}text \\$E${NL}git push origin $J  main"
+# the hook's own marker character in a command is an ordinary character, not a new reading
+C=$'\001'
+W=$ON_FEAT expect ask  "cd $ON_MAIN$NL$C${NL}git push"
+W=$ON_FEAT expect ask  "$C git push origin main"
+W=$ON_FEAT expect ask  "git checkout main; $C ; git push"
+W=$ON_FEAT expect ask  "cd $ON_MAIN $J && ls$NL$C${NL}git push"
+W=$ON_FEAT expect ask  "git push -o $C#x origin main"
+W=$ON_FEAT expect ask  "git push -o $C#x $J origin main"
+expect ask  "${C}gh pr merge 1"
+# split commands with nothing to ask about
+expect pass "gh pr view 1 $J  --json mergeable"
+expect pass "gh pr create --base main $J  --title x $J  --body-file /tmp/b.md"
+expect pass "git merge $J  feat/x"
+expect pass "ls $J  -la"
+W=$ON_FEAT expect pass "git push -u $J  origin $J  feature/x"
+W=$ON_FEAT expect pass "git push origin $J  feature/x && echo $J  main"
+expect pass 'gh pr merge 2 --squash --repo o/r'
+
+echo "== a worker or reviewer is refused, every other role is asked (slim-1/K9) =="
+for r in worker reviewer; do
+  for a in "" a1; do
+    ROLE=$r AGENT=$a expect deny 'gh pr merge 1 --repo o/r'
+  done
+  ROLE=$r expect deny 'gh pr merge 3 --repo o/r'
+  ROLE=$r expect deny 'cd x && gh pr merge 2 --repo o/r'
+  ROLE=$r expect deny 'git commit -m "docs: say when gh pr merge asks"'
+  ROLE=$r expect deny '' mcp__github__merge_pull_request
+  ROLE=$r expect deny 'git push origin HEAD:main'
+  W=$ON_MAIN ROLE=$r expect deny 'git push'
+  t "the reason tells a $r whose merge it is, and what to do with text"
+  ROLE=$r run 'git commit -m "docs: say when gh pr merge asks"'
+  if printf '%s' "$OUT" | grep -q 'orchestrator' && printf '%s' "$OUT" | grep -q 'owner' && printf '%s' "$OUT" | grep -q 'Write tool'; then pass; else fail "$OUT"; fi
+  # what needs no question today still runs
+  ROLE=$r expect pass 'gh pr merge 2 --squash --repo o/r'
+  ROLE=$r expect pass 'git push origin feat/x'
+  ROLE=$r expect pass 'git merge feat/x'
+  ROLE=$r expect pass "$T$B$E"
+  ROLE=$r expect pass 'ls -la'
+done
+for r in "" orchestrator tester advisor keeper none Worker workers "worker reviewer"; do
+  ROLE=$r expect ask 'gh pr merge 1 --repo o/r'
+  ROLE=$r expect ask 'git push origin HEAD:main'
+  ROLE=$r expect ask '' mcp__github__merge_pull_request
+done
+ROLE=orchestrator AGENT=a1 expect deny 'gh pr merge 1 --repo o/r'
 
 echo "== a stalled or missing tool =="
 t "a gh that stalls is cut after 15 s and the merge asks"; touch "$D/slow"; s=$SECONDS

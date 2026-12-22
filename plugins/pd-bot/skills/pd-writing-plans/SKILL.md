@@ -30,6 +30,5 @@ sentence), then `## Steps` with `### 1. <title>   (group A)` and the fields abov
 
 ## Auto mode
 
-With `Mode: auto` the caller cannot answer. Take the recommended option on any ambiguity, return
-it in `decisions[]`, and return the plan text instead of writing files. When blocked or unsure,
-return `needs_advisor: true` with the question.
+`Mode: auto` (the caller cannot answer): take the recommended option, return it in `decisions[]`, and return the
+plan text instead of writing files. Blocked or unsure: `needs_advisor: true` with the question.

@@ -6,8 +6,12 @@
 # command (escapes, scripts, interpreters, curl with a token); see docs/adr/0004-*.
 # Rule: doubt means ask. Anything that looks like a merge and is not a plain `gh pr merge <n>` or
 # `glab mr merge <n>` into feat/* is put to the owner. In a subagent nobody can answer, so ask = deny.
-# The hook reads bash only as far as git push / checkout / switch words, never a merge command. A false ask on prose (`git commit -m "... gh pr merge ..."`): put the
-# text in a file (`git commit -F`, `--body-file`).
+# A worker or reviewer (PD_BOT_ROLE, set by fleet-settings.sh) runs unattended, where a question stops it
+# until the owner clicks: ask = deny there too. Every other role, or none, is asked. A plain merge into
+# feat/* passes for every role.
+# The hook reads bash only as far as git push / checkout / switch words, never a merge command. A false
+# ask on prose (`git commit -m "... gh pr merge ..."`): write the text to a file first, in a command of
+# its own (text_only below), then `git commit -F` or `--body-file`.
 set -u
 payload=$(cat)
 command -v jq >/dev/null 2>&1 || case "$payload" in
@@ -16,7 +20,9 @@ command -v jq >/dev/null 2>&1 || case "$payload" in
 field() { printf '%s' "$payload" | jq -r "$1 // empty" 2>/dev/null; }
 
 deny() { echo "merge-guard: BLOCKED. $1" >&2; exit 2; }
-ask() {  # the owner decides; where nobody can answer (a subagent), it is a denial
+ask() {  # the owner decides; for a worker or reviewer, and where nobody can answer (a subagent), it is a denial
+  case "${PD_BOT_ROLE:-}" in worker|reviewer)
+    deny "$1 You are a $PD_BOT_ROLE: a merge, or a push to main, is the orchestrator's or the owner's, so leave it to them. If the command only holds text about merging, put that text in a file with the Write tool and run the command without it." ;; esac
   [ -z "$(field .agent_id)" ] || deny "$1 A subagent cannot ask the owner; the main session or the owner must run it."
   jq -n --arg r "merge-guard: $1" \
     '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"ask",permissionDecisionReason:$r}}'
@@ -27,15 +33,34 @@ ask() {  # the owner decides; where nobody can answer (a subagent), it is a deni
 tool=$(field .tool_name)
 case "$tool" in mcp__*) ask "The MCP tool '$tool' merges a pull or merge request." ;; esac
 
-cmd=$(field .tool_input.command)
-low=$(printf '%s' "$cmd" | tr '[:upper:]' '[:lower:]')
+nl=$'\n'; mark=$'\001'  # a line $mark starts the next reading (split_views), so the command may not hold one
+cmd=$(field .tool_input.command | tr "$mark" %); all=$cmd
+# A command split with a backslash at the end of a line: read it as written and also joined, and ask when
+# any reading asks. In a comment the shell does not join, but quotes are not read here, so a # may be text:
+# reading a joins every line, j all but a line that starts with #, k all but a line where a # may start a
+# comment. An escaped backslash (\\) never joins.
+split_views() {  # one awk pass: a long command must not reach the hook's time limit
+  printf '%s \n%s\n' "$1" "$mark"
+  printf '%s\n' "$1" | LC_ALL=C awk -v mark="$mark" '
+    { n = length($0); while (n > 0 && substr($0, n, 1) == "\\") n--
+      if ((length($0) - n) % 2 == 0) { a[NR] = j[NR] = k[NR] = $0 " \n"; cont = 0; next }
+      b = substr($0, 1, length($0) - 1); a[NR] = j[NR] = k[NR] = b
+      if (b ~ /^[ \t]*#/) { k[NR] = b " \n"; if (!cont) j[NR] = b " \n" }
+      else if (b ~ /[ \t;&|()]#/) k[NR] = b " \n"
+      cont = 1 }
+    END { for (i = 1; i <= NR; i++) printf "%s", a[i]; print " \n" mark
+          for (i = 1; i <= NR; i++) printf "%s", j[i]; print " \n" mark
+          for (i = 1; i <= NR; i++) printf "%s", k[i]; print " " }'
+}
+case "$cmd" in *\\"$nl"*|*\\) all=$(split_views "$cmd") ;; esac
+low=$(printf '%s' "$all" | tr '[:upper:]' '[:lower:]')
 
 # 2. A git push that reaches main or master: ask. Quotes are dropped first ("main", 'main').
 #    a. Named: origin main, HEAD:main, refs/heads/main (one word of the push, so text in another command is not read).   b. --all and --mirror push every branch.
 #    c. No branch named (`git push`, `git push origin`, `git push origin HEAD`): the current branch and its
 #       upstream decide, read from the repository of the command (payload cwd, or git -C). A checkout of
 #       main earlier in the same command counts. Nothing to resolve (no repository, detached HEAD): pass.
-q=$(printf '%s' "$cmd" | tr -d "\"'")  # case kept: a path after -C is case-sensitive
+q=$(printf '%s' "$all" | tr -d "\"'")  # case kept: a path after -C is case-sensitive
 is_main() { case "$1" in [Mm][Aa][Ii][Nn]|[Mm][Aa][Ss][Tt][Ee][Rr]) return 0 ;; esac; return 1; }
 abs_dir() {  # <dir or ""> : the directory of a git -C or cd, as a path ("~" expanded, relative to the command's cwd)
   case "$1" in "") echo "${cwd:-$PWD}" ;; \~|\~/*) echo "$HOME${1#\~}" ;; /*) echo "$1" ;; *) echo "${cwd:-$PWD}/$1" ;; esac
@@ -55,10 +80,10 @@ resolves_to_main() {  # <dir> <push.default> <cur-branch or ""> <remote or ""> <
   return 1
 }
 bt='`'; dl='$'; q=${q//$bt/$dl$bt}  # a backtick splits a command like `$(`: mark it with `$` so the push before it still sees a run-time word
-cwd=$(field .cwd); moved=""; tomain=0; nl=$'\n'; sep='[;&|()`]'  # one command per line
+cwd=$(field .cwd); cwd0=$cwd; moved=""; tomain=0; sep='[;&|()`]'  # one command per line
 while IFS= read -r seg; do
   read -ra tk <<<"$seg"; i=0; n=${#tk[@]}
-  case "${tk[0]:-}" in cd|pushd) [ -z "${tk[1]:-}" ] || [ "${tk[1]}" = - ] || cwd=$(abs_dir "${tk[1]}"); continue ;; esac  # a later push runs there
+  case "${tk[0]:-}" in "$mark") cwd=$cwd0; moved=""; tomain=0; continue ;; cd|pushd) [ -z "${tk[1]:-}" ] || [ "${tk[1]}" = - ] || cwd=$(abs_dir "${tk[1]}"); continue ;; esac  # a later push runs there
   while [ "$i" -lt "$n" ] && ! [[ ${tk[i]##*/} =~ ^[Gg][Ii][Tt]$ ]]; do i=$((i+1)); done
   [ "$i" -lt "$n" ] || continue
   i=$((i+1)); dir=""; pd=""; cfgr=""
@@ -119,10 +144,31 @@ done <<<"${q//$sep/$nl}"
 # 3. Not a merge: leave at once. `merge` must be a whole word, so mergeable and merged do not count.
 printf '%s' "$low" | grep -qE '(^|[^a-z0-9_-])(gh|glab)[[:space:]].*[^a-z]merge([^a-z]|$)|(pulls|merge_requests)/[0-9]+/merge|mergepullrequest' || exit 0
 
-# 4. Never automatic.
+# 4. Text, not a command: the whole command only writes quoted heredocs to .md, .markdown or .txt files.
+#    Each line outside a body must have this one shape, so nothing in the command can run a body or the
+#    file: no pipe, no substitution, no second command but a leading cd or mkdir -p. A file a later command
+#    may run (a script, a git hook, a Makefile) does not count. Any other shape goes on to the questions.
+text_only() {
+  local line end="" c="\$A-Za-z0-9_./~" x='\.(md|markdown|txt)' d f q re
+  d="(\"[$c -]+\"|[$c-]+)"; f="(\"[$c -]+$x\"|[$c-]+$x)"; q="('[A-Za-z0-9_]+'|\"[A-Za-z0-9_]+\")"  # quotes only in pairs
+  re="^((cd|mkdir -p) $d && )?cat (>>? ?$f <<$q|<<$q >>? ?$f)\$"
+  while IFS= read -r line; do
+    if [ -n "$end" ]; then
+      [ "$line" != "$end" ] || { end=""; continue; }
+      [ "${line//[[:space:]\\]/}" != "$end" ] || return 1  # almost the delimiter: do not guess where the body ends
+    elif [ -n "$line" ]; then
+      [[ $line =~ $re ]] || return 1
+      end=${line##*<<}; end=${end%% *}; end=${end//[\"\']/}
+    fi
+  done <<<"$1"
+  [ -z "$end" ]
+}
+text_only "$cmd" && exit 0
+
+# 5. Never automatic.
 case " $low " in *" --auto "*|*" --admin "*) deny "--auto and --admin are not allowed; the owner decides each merge." ;; esac
 
-# 5. A plain `gh pr merge <n> [flags]` or `glab mr merge <n> [flags]`: read the base (at most 15 s).
+# 6. A plain `gh pr merge <n> [flags]` or `glab mr merge <n> [flags]`: read the base (at most 15 s).
 #    feat/* passes; every other base, and one that cannot be read, is the owner's call.
 plain='^(gh pr|glab mr) merge [0-9]+( -[-a-zA-Z]+( [A-Za-z0-9._/-]+)?)*$'
 if [[ $cmd =~ $plain ]]; then
@@ -140,5 +186,5 @@ if [[ $cmd =~ $plain ]]; then
   ask "Merge #$n into '${base:-a base that could not be read}'?"
 fi
 
-# 6. Any other form (a chain, a pipe, quotes, gh api, glab api, GraphQL, merge in a text): ask.
+# 7. Any other form (a chain, a pipe, quotes, gh api, glab api, GraphQL, merge in a text): ask.
 ask "This command looks like a merge but is not a plain 'gh pr merge <n>' or 'glab mr merge <n>'. Approve only if you mean it."
