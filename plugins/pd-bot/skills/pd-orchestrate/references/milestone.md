@@ -18,8 +18,8 @@ this; its PR goes to `main` and the owner merges it.
 
 Write the scenarios yourself, from the epic and the ticket texts only: what a normal user does with
 the feature, an id per scenario, the tickets it covers, the expected result. Keep them
-in one file, `specs/<run>-scenarios/brief.md`, that you copy to the tester, because no fleet session
-opens an artifact (`rules/behavior.md`, rule 7). For the owner, publish the same text as an Artifact
+under `## Behavior table` in one file, `specs/<run>-scenarios/brief.md`. Copy it to the tester, and
+again after each change, because no fleet session opens an artifact (`rules/behavior.md`, rule 7). For the owner, publish the same text as an Artifact
 page with a `Changes` section. Only you edit them, with a reason per change.
 
 A tester session in its own workspace, on a checkout of the tip, that saw no plan and no diff, runs
