@@ -30,8 +30,3 @@ with reasons. Your final message is the whole deliverable.
 2. **Reasons** - the facts and trade-offs behind it, with `file:line` where they exist.
 3. **Risks** - what could make the recommendation wrong, and what would show it early.
 4. **Confidence** - `high | medium | low`.
-
-## Model note
-
-The caller runs you on Opus by default. For special cases the caller may run you on
-`claude-fable-5-2` instead. The orchestrator decides; you do not change your own model.
