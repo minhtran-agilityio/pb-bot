@@ -2,7 +2,7 @@
 name: security-reviewer
 description: "Use this agent for the security gate on one risky ticket: login or sessions, permissions, payments, secrets, personal data, or bulk or irreversible deletion. It is read-only. It reports findings with a severity and a risk note, and it never edits."
 tools: Glob, Grep, Read, Bash
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: high
 ---
 

@@ -77,11 +77,11 @@ Choose the model by what the task needs; the script writes whatever you pick. An
 
 | Kind of work | Model | Effort |
 | --- | --- | --- |
-| Docs or skill text that follows a decided ADR; a small, clear fix | Sonnet 5.5 | medium |
-| Ordinary feature or bug fix | Sonnet 5.5 | medium |
-| Hard, cross-cutting, or after a failed attempt | Opus 5.5 | high |
-| Reviewer, ordinary ticket | Sonnet 5.5 | high (pass `--effort high`) |
-| Reviewer, large or risky ticket (depth L) | Opus 5.5 | high (pass `--effort high`) |
+| Docs or skill text that follows a decided ADR; a small, clear fix | Sonnet 5.6 | medium |
+| Ordinary feature or bug fix | Sonnet 5.6 | medium |
+| Hard, cross-cutting, or after a failed attempt | Opus 5.6 | high |
+| Reviewer, ordinary ticket | Sonnet 5.6 | high (pass `--effort high`) |
+| Reviewer, large or risky ticket (depth L) | Opus 5.6 | high (pass `--effort high`) |
 | Research and lookups | Haiku 5.5 | low |
 
 ## Review
@@ -98,7 +98,7 @@ advisor's help, not alone.
 
 Read the evidence yourself first: often the brief was wrong or missed a fact. Retry a few times,
 with a better brief, a stronger model or more effort when that is what was missing. A
-`pd-bot:advisor` question (Opus 5.5) is cheap; a `pd-bot:pd-advise` session on Fable 5.2 in its own
+`pd-bot:advisor` question (Opus 5.6) is cheap; a `pd-bot:pd-advise` session on Fable 5.2 in its own
 workspace is for a problem the Opus advice did not unblock or a high-stakes design call. After
 that, ask the owner one specific question with the evidence, the options and your recommendation,
 and note it. Waiting never counts as approval. Always answer an agent that sent `escalate`.
