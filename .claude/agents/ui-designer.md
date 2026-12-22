@@ -2,7 +2,7 @@
 name: ui-designer
 description: Builds or changes one shared Shape Board UI part (apps/pod-shape) in answer to one UI component request issue, and opens its own pull request with the label design-system. The only agent that edits the shared parts (src/components/ui, src/components/app, icons.ts, tokens.css, DESIGN_SYSTEM.md §6). Run by the Pb Bot Storehouse keeper; never for screen work.
 tools: Read, Write, Edit, Grep, Glob, Bash
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: medium
 ---
 

@@ -6,7 +6,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Skill, SendMessage, WebSear
 
 # Advise on a stuck problem
 
-An orchestrator on Opus 5.5 tried to solve something and could not. It opened this session, on
+An orchestrator on Opus 5.6 tried to solve something and could not. It opened this session, on
 Fable 5.2 in a workspace of its own, so that one agent can think about the problem with fresh
 context and no ticket to deliver. You return a solution. The orchestrator decides and acts.
 

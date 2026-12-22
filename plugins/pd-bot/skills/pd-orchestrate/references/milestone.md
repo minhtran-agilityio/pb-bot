@@ -11,7 +11,7 @@ this; its PR goes to `main` and the owner merges it.
 - When every ticket is in, one PR goes from `feat/<slug>` into `main`, and the owner merges it.
   Open it as a draft once the first ticket is in (`gh pr create --draft --base main --head
   feat/<slug>`), list each ticket PR in it, and mark it ready (`gh pr ready <n>`) at the end.
-- Before that, the whole feature is reviewed once (a fresh reviewer, Opus 5.5, on the range from
+- Before that, the whole feature is reviewed once (a fresh reviewer, Opus 5.6, on the range from
   `main` to the tip) and tested against user scenarios.
 
 ## Scenarios and the feature test

@@ -2,7 +2,7 @@
 name: implementer
 description: "Write, review, or refactor code end-to-end — implement features, fix bugs, and add/update tests with minimal, scoped diffs. Stack-agnostic: defers all project specifics to the project's CLAUDE.md and .claude/rules/. Use when a plan step needs code written."
 color: orange
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: medium
 ---
 
