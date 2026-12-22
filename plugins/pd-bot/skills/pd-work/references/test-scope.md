@@ -35,9 +35,10 @@ request into this ticket's base branch?
 - It does: CI is the runner, and nobody runs it locally.
 - It does not, or only in part (say, no e2e): the reviewer runs what is missing, once, on
   the head it is about to pass, not in every round. It can start it while it reads the diff; when the
-  first look already shows findings, it sends those and waits for the fixed head. After a full run, a
-  fix round runs what the fix touched, and the full check again only when the fix went beyond the
-  findings.
+  first look already shows findings, it sends those and waits for the fixed head. Only a run that
+  reached the end counts: exit 75, a timeout or a stopped run is no run. After one, a fix round runs
+  what the fix touched and every test that failed in it, and the full check again when the fix went
+  beyond the findings. A `pass` names the SHA that the full check ran on.
 
 Run it as `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-heavy.sh -- <full command>` (with the real path), so
 heavy runs on one machine take turns: two at once overload it, and tests then fail that pass alone. Exit 75 means the

@@ -25,8 +25,9 @@ IDs link the files instead of copies: `AC<n>` in `intent.md`, cited by plan step
 Extra files when they apply: `research-brief.md` (`xia2`, depth L) and `diagnosis.md`
 (`diagnosing-bugs`).
 
-A step that runs with `Mode: auto` writes no `specs/` file, except `design.md` from `shape`. It returns
-the text, and its caller (the worker session of the ticket) writes the files to `specs/<slug>/` of its own checkout.
+`writing-plans` with `Mode: auto` writes no file: it returns the plan text, and its caller (the worker
+session of the ticket) writes it to `specs/<slug>/` of its own checkout. `shape` in auto mode still
+writes `design.md` (depth M and L).
 
 ## What stays tracked
 

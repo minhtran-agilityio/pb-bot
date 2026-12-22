@@ -15,7 +15,9 @@ reviewed pull request, or as a clear report of why it did not. How you split the
 - Each ticket has a pull request (or, in `local` mode, a commit) whose head someone other than
   its author checked once against the ticket's `done_when` and found passing: a reviewer session, or
   a new agent for a small edit you made yourself.
-- The full check passed on that head: CI, or the reviewer's run where CI does not run it.
+- The full check passed: CI on that head; where CI does not run it, the reviewer's full run on that
+  head, or on an earlier one when only fixes for its findings or a base merge followed and what they
+  touched passed.
 - Every question only the owner could answer was asked, in as few batches as you could manage, and
   the answers are in your notes and on the ticket (tracker recipe, `.claude/pd-bot/tracker.md`).
 - The owner has your final report (`references/run.md`), and the sessions you started are stopped.

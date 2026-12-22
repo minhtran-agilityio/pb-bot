@@ -26,7 +26,7 @@ ticket -> intake (verdict + size) -> shape when unclear -> build -> one independ
 - An unclear or important ticket goes to `shape`, which settles the open decisions with the owner first.
 - A bug fix starts from a failing repro test (`diagnosing-bugs` helps find the root cause).
 - The worker chooses its own method: a plan, research, subagents, or none of these.
-- Each round runs only the tests and e2e specs the change can affect; the full suite runs once per head, in CI, or by the reviewer when CI does not cover it.
+- Each round runs only the tests and e2e specs the change can affect; the full suite runs in CI; where CI does not cover it, the reviewer runs it once on the head it is about to pass, and again only if a later fix goes beyond the findings.
 - A different session reviews the finished work once, against the owner's request, and runs the tests itself. Then the PR opens, and a human merges into main.
 
 One principle drives it: **give the model the goal, the reasons and the completion criteria, not a procedure.** pd-bot keeps only real boundaries: owner approval for merges into main, a secrets scan, no force-push (ADR 0008).
