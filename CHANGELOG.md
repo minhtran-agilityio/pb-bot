@@ -27,6 +27,7 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 - `fleet-clean-rust.sh` keeps a `target/` when git fails or its answer cannot be trusted, and prints the reason. Before, it could delete a committed `target/`.
 - `merge-guard`: a command that only writes a quoted heredoc to a text file is no longer stopped because its text mentions a merge.
+- `merge-guard`: a merge, or a push to main, that is split over lines with a backslash raises the question like one on a single line. Before, it passed.
 - This repo's stop check no longer starts itself without end when `hooks/stop-check.sh` changes, and its clean-up test takes about 25 seconds instead of more than six minutes.
 
 ### Removed
