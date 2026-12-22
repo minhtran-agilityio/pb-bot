@@ -14,7 +14,22 @@ PIDS=()
 kill_pids() { for p in ${PIDS[@]+"${PIDS[@]}"}; do kill "$p" 2>/dev/null; done; }
 # Every folder a case makes goes under one temp folder, removed at the end.
 BASE=$(mktemp -d) || exit 1; export TMPDIR="$BASE"
-trap 'rm -rf "$BASE"' EXIT
+# The case groups run in the background, each in its own process group (GPIDS). Stop them and all they
+# started before BASE goes: a case that lost its folders could otherwise work in the caller's repo.
+GPIDS=()
+stop_all() {
+  local g sig i
+  trap '' HUP INT TERM
+  for sig in TERM KILL; do
+    for g in ${GPIDS[@]+"${GPIDS[@]}"}; do kill -"$sig" -- "-$g" 2>/dev/null; done
+    for g in ${GPIDS[@]+"${GPIDS[@]}"}; do
+      for i in $(seq 40); do kill -0 -- "-$g" 2>/dev/null || break; sleep 0.05; done
+    done
+  done
+  wait
+  rm -rf "$BASE"
+}
+trap stop_all EXIT; trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
 
 TAG2='# This file is a cache directory tag created by cargo.'
 # mk_bin <dir> <name>: a program called <name> that sleeps for a minute. lsof names a process after its
@@ -41,7 +56,8 @@ mk_project() {
   printf '[package]\nname = "%s"\n' "$2" > "$1/apps/$2/src-tauri/Cargo.toml"
   echo 'fn main() {}' > "$1/apps/$2/src-tauri/src/main.rs"
 }
-new_dir() { mktemp -d; }
+# Never an empty string: `git -C ""` and `cd ""` would mean the caller's folder.
+new_dir() { mktemp -d "$BASE/d.XXXXXX" 2>/dev/null || echo "$BASE/gone"; }
 # hold <pid> <name>: sets P to a background process that uses a folder, and waits until it runs <name> (its
 # folder and files are set before that exec).
 hold() {
@@ -398,7 +414,7 @@ if [ "$RC" = 0 ] && [ ! -e "$S/ct" ] && echo "$OUT" | grep -q '^deleted '; then 
 
 t "F17: it works from a working folder with a non-ASCII name"
 S=$(new_dir); mk_target "$S/ct"; WD="$S/d"$'\xe1\xbb\xb1'" "$'\xc3\xa1'"n"; mkdir -p "$WD"
-run bash -c "cd '$WD' && bash '$CL' --target '$S/ct'"
+run env PATH="$REAL_PATH" bash -c "cd '$WD' && bash '$CL' --target '$S/ct'"   # only the real lsof escapes the name
 if [ "$RC" = 0 ] && [ ! -e "$S/ct" ] && echo "$OUT" | grep -q '^deleted '; then pass; else fail "rc=$RC out: $OUT"; fi
 
 t "F18: a .git created deep inside the target after the checks (while du runs) keeps the folder, exit 1"
@@ -649,11 +665,15 @@ if [ "$RC" = 1 ] && [ -f "$S/ct/release/moved/main.rs" ] && echo "$OUT" | grep -
 # Run the groups side by side, print each one's output in order, and add up the counts. A group that stops
 # before its end leaves no count file, and that is a failure.
 ALL_GROUPS='root use names spelling swap layout build'
+set -m   # a process group for each background job
 for g in $ALL_GROUPS; do
-  ( PASS=0; FAIL=0; SKIP=0; trap kill_pids EXIT
-    "group_$g"; echo "$PASS $FAIL $SKIP" > "$BASE/$g.count" ) > "$BASE/$g.log" 2>&1 &
+  ( trap - HUP INT TERM; PASS=0; FAIL=0; SKIP=0; trap kill_pids EXIT
+    "group_$g"; echo "$PASS $FAIL $SKIP" > "$BASE/$g.count" ) > "$BASE/$g.log" 2>&1 < /dev/null &
+  GPIDS+=("$!")
 done
+set +m
 wait
+GPIDS=()
 for g in $ALL_GROUPS; do
   cat "$BASE/$g.log"
   if [ -s "$BASE/$g.count" ]; then
