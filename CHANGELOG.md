@@ -7,6 +7,8 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.9.4] — 2026-12-22
+
 ### Changed
 
 - Models: Opus 5.5 becomes Opus 5.6 and Sonnet 5.5 becomes Sonnet 5.6 in the agents (`advisor`,
@@ -15,6 +17,11 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 - `researcher` runs at effort `medium`: it had no `effort` field, so the documented `low` never applied,
   and Anthropic recommends starting Haiku 5.5 at `medium`.
 - `pd-work` no longer mentions a time budget; no brief carries one.
+
+### Pull requests
+
+- feat(models): move the kit to Opus 5.6 and Sonnet 5.6 (PR #239)
+- docs(models): one model table, researcher effort medium, current keeper and UI reviewer settings (PR #241)
 
 ## [0.9.3] — 2026-12-21
 
