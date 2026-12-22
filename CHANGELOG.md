@@ -18,6 +18,9 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 ### Fixed
 
 - Skill text that contradicted other files or named a wrong path, found with `/claude-api prompt-audit`: a milestone tester gets the scenarios as a file instead of an artifact, and `pd-setup`, `verify-login.md`, `ui-evidence.md`, `toolbox.md` and the skills README match the current rules.
+
+### Pull requests
+
 - docs(work): check enough and no more, and give UI tickets a picture (PR #254)
 - feat(orchestrator): allow a small, clear edit without a worker session (PR #255)
 
