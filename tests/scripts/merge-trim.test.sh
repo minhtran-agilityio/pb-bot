@@ -84,6 +84,14 @@ bash "$SCRIPT" "$d/t.json" "$d/s.json" >/dev/null; rc=$?
 if [ "$rc" -eq 0 ] && jq -e 'has("autoCompactWindow") | not' "$d/s.json" >/dev/null; then pass
 else fail "rc=$rc file: $(cat "$d/s.json")"; fi
 
+t "--subagent-cache-1h writes the one-hour subagent cache; without it the project's value stays"
+d=$(work)
+printf '%s' '{"subagentPromptCacheTtl":"5m"}' > "$d/s.json"
+bash "$SCRIPT" "$TRIM" "$d/s.json" >/dev/null; kept=$(jq -r .subagentPromptCacheTtl "$d/s.json")
+bash "$SCRIPT" --subagent-cache-1h "$TRIM" "$d/s.json" >/dev/null; rc=$?
+if [ "$kept" = 5m ] && [ "$rc" -eq 0 ] && jq -e '.subagentPromptCacheTtl == "1h"' "$d/s.json" >/dev/null; then pass
+else fail "kept=$kept rc=$rc file: $(cat "$d/s.json")"; fi
+
 t "usage error exits 1"
 bash "$SCRIPT" "$TRIM" >/dev/null 2>&1; rc=$?
 [ "$rc" -eq 1 ] && pass || fail "rc=$rc"

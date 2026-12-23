@@ -57,16 +57,16 @@ if [ "$(row agent | grep -c .)" -eq 2 ] && row agent | grep -qxF "$want"; then p
 t "a header and three rows, no transcript text, nothing from other .jsonl files"
 if [ "$(wc -l <"$OUT_F" | tr -d ' ')" = 4 ] && ! grep -qE 'SECRET|model-x|run-tests' "$OUT_F"; then pass; else fail "$(cat "$OUT_F")"; fi
 
-t "a second call appends rows without a second header"
+t "a second call for the same sessions replaces their rows, one header"
 bash "$SCRIPT" "$CO" "$OUT_F"
-if [ "$(wc -l <"$OUT_F" | tr -d ' ')" = 7 ] && [ "$(grep -c '^session' "$OUT_F")" = 1 ]; then pass; else fail "$(cat "$OUT_F")"; fi
+if [ "$(wc -l <"$OUT_F" | tr -d ' ')" = 4 ] && [ "$(grep -c '^session' "$OUT_F")" = 1 ]; then pass; else fail "$(cat "$OUT_F")"; fi
 
 t "a checkout without a transcript folder: exit 1, a message, no output file"
 err=$(bash "$SCRIPT" "$HOME/nowhere" "$HOME/none.tsv" 2>&1); rc=$?
 if [ "$rc" -eq 1 ] && [ ! -e "$HOME/none.tsv" ] && printf '%s' "$err" | grep -q 'no transcripts'; then pass; else fail "rc=$rc $err"; fi
 
-# full_checks: each call in its own message of one transcript; the count is the last column
-checks() { # checks <command>... → full_checks of a transcript with these Bash calls
+# heavy_runs: each call in its own message of one transcript; the count is the last column
+checks() { # checks <command>... → heavy_runs of a transcript with these Bash calls
   local d="$HOME/c$((++NC))" p c i=0; mkdir -p "$d"
   p="$HOME/.claude/projects/$(cd "$d" && pwd -P | sed 's/[^a-zA-Z0-9]/-/g')"; mkdir -p "$p"
   for c in "$@"; do i=$((i+1))
@@ -76,7 +76,7 @@ checks() { # checks <command>... → full_checks of a transcript with these Bash
 }
 NC=0
 
-t "a mention in a string, a heredoc or a comment is not a full check"
+t "a mention in a string, a heredoc or a comment is not a heavy run"
 bad=""
 for c in $'git commit -m "fix: x\nbash scripts/run-tests.sh is green"' 'grep -nE "lint|run-tests.sh" CLAUDE.md' \
   'echo "the suite (run-tests.sh) passed"' 'git log --grep="x; run-tests.sh"' $'cat >p.sh <<\'EOF\'\nbash scripts/run-tests.sh\nEOF' \
@@ -85,7 +85,7 @@ for c in $'git commit -m "fix: x\nbash scripts/run-tests.sh is green"' 'grep -nE
 done
 if [ -z "$bad" ]; then pass; else fail "$bad"; fi
 
-t "a run behind a prefix, a quoted path or a heredoc is a full check"
+t "a run behind a prefix, a quoted path or a heredoc is a heavy run"
 bad=""
 for c in 'bash scripts/run-tests.sh 2>&1 | tail' './scripts/run-tests.sh' 'timeout -k 10 600 bash scripts/run-tests.sh' \
   'env CI=1 bash scripts/run-tests.sh' 'if bash scripts/run-tests.sh; then :; fi' 'cd x && PATH="$(a b):$PATH" bash scripts/run-tests.sh' \
@@ -104,5 +104,41 @@ t "a project folder with no request in it: exit 1, no output file"
 : >"$p/s.jsonl"
 bash "$SCRIPT" "$HOME" "$HOME/empty.tsv" >/dev/null 2>&1; rc=$?
 if [ "$rc" -eq 1 ] && [ ! -e "$HOME/empty.tsv" ]; then pass; else fail "rc=$rc"; fi
+
+t "rows of other sessions in the file stay, and a grown session gets one new row"
+printf 'other\tmain\tm\t1\t0\t0\t0\t0\t0\tx\tx\t0\n' >>"$OUT_F"
+line 09 m9 model-a "$(u 1 0 0 0 1)" >>"$P/s1.jsonl"
+bash "$SCRIPT" "$CO" "$OUT_F"
+if [ "$(wc -l <"$OUT_F" | tr -d ' ')" = 5 ] && grep -q '^other' "$OUT_F" && [ "$(row main | cut -f4)" = 3 ]; then pass; else fail "$(cat "$OUT_F")"; fi
+
+t "a transcript that cannot be read keeps the session's earlier rows: exit 1"
+cp "$OUT_F" "$HOME/before.tsv"
+echo FAILME >"$P/s1/subagents/agent-9.jsonl"; chmod 000 "$P/s1/subagents/agent-9.jsonl"
+if [ -r "$P/s1/subagents/agent-9.jsonl" ]; then skip "this user reads every file"; else
+  bash "$SCRIPT" "$CO" "$OUT_F" 2>/dev/null; rc=$?
+  if [ "$rc" -eq 1 ] && cmp -s "$OUT_F" "$HOME/before.tsv"; then pass; else fail "rc=$rc $(cat "$OUT_F")"; fi
+fi
+rm -f "$P/s1/subagents/agent-9.jsonl"
+
+t "--since counts only what happened from that time: requests, runs and whole sessions before it are left out"
+CO2="$HOME/co2"; mkdir -p "$CO2"
+P2="$HOME/.claude/projects/$(cd "$CO2" && pwd -P | sed 's/[^a-zA-Z0-9]/-/g')"; mkdir -p "$P2"
+line 01 o1 m "$(u 1 0 0 0 1)" >"$P2/old.jsonl"
+{ line 02 r1 m "$(u 5 0 0 0 1)" "$(bash_use a 'bash scripts/run-tests.sh')"
+  line 10.500 r2 m "$(u 7 0 0 0 1)"; } >"$P2/reused.jsonl"
+bash "$SCRIPT" --since 2026-01-01T00:00:10Z "$CO2" "$HOME/since.tsv"; rc=$?
+want=$(tsv reused main m 1 7 0 0 0 1 2026-01-01T00:00:10.500Z 2026-01-01T00:00:10.500Z 0)
+if [ "$rc" -eq 0 ] && [ "$(sed 1d "$HOME/since.tsv")" = "$want" ]; then pass; else fail "rc=$rc $(cat "$HOME/since.tsv")"; fi
+
+t "--since with a time it cannot compare, or without a value: exit 2"
+bad=""
+for v in yesterday 2026-01-01T00:00:00+07:00 ''; do
+  bash "$SCRIPT" --since "$v" "$CO2" "$HOME/x.tsv" >/dev/null 2>&1; [ $? -eq 2 ] || bad="$bad [$v]"
+done
+bash "$SCRIPT" --since >/dev/null 2>&1; [ $? -eq 2 ] || bad="$bad [no value]"
+if [ -z "$bad" ] && [ ! -e "$HOME/x.tsv" ]; then pass; else fail "$bad"; fi
+
+t "the last column is named for what it counts"
+if head -1 "$OUT_F" | grep -q "$(printf '\theavy_runs$')"; then pass; else fail "$(head -1 "$OUT_F")"; fi
 
 finish

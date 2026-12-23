@@ -3,8 +3,9 @@
 ## Notes file
 
 It (`SKILL.md` has the path) is in the git directory so `git clean` leaves it and nobody commits it.
-Append a dated line for whatever a successor would need: the goal and base, each task with the
-path of its brief, which session and workspace works on it, attempts and their outcome, PRs and
+Append a dated line for whatever a successor would need: the goal, base and start time
+(`date -u +%FT%TZ`), each task with the path of its brief,
+which session and workspace works on it, attempts and their outcome, PRs and
 their state, a session line at every change
 (`session <title> <checkout> <role> <model> <ticket> assigned|reported|stopped`), open owner
 questions with the exact wording, the owner's answers verbatim, and workspaces you kept and why.
@@ -39,8 +40,8 @@ share one PR: a worker with three screens compacted four times and re-read about
 A ticket's author and reviewer are sessions (a small edit of your own may be reviewed by a new
 agent). They wait for test runs and each other, and on a
 subscription a session's cache lasts an hour, a subagent's five minutes: after a longer wait it
-writes its whole context again. A project that keeps subagents for tickets sets
-`"subagentPromptCacheTtl": "1h"` in its `.claude/settings.json`.
+writes its whole context again; so do your own waiting subagents, unless the project's
+`.claude/settings.json` sets `"subagentPromptCacheTtl": "1h"` (`pd-setup` offers it).
 
 A subagent is for a bounded helper that does not wait: a lookup (`researcher`), research, a
 mechanical edit. Give each its own scratch folder (on Gyre one overwrote another's files). Start
@@ -59,7 +60,8 @@ One file per ticket, shaped as in `protocol.md`, so worker and reviewer hold the
   heavy runs take turns. It is never a `done_when` item: worker and reviewer each run those, which
   took 26 of one ticket's 33 minutes.
 - `tests` also gives the path of the project's known-failures file (test name, base SHA, failure
-  line), tracked or in `localFiles` so each workspace has it. Add a line when a report brings one.
+  line), tracked or in `localFiles`. Start it before the first review; each base failure goes there,
+  not only into your notes. Before the first full check, `command -v` its tools; report a missing one.
 - `done_when` holds what a reviewer can observe, not commit counts. A text change names the file and
   the section.
 - A UI change asks for before and after screenshots
@@ -152,3 +154,6 @@ Lead with the outcome. Per ticket: state, PR, CI, review rounds, what nobody ver
 decisions. Then cost (the run's usage file and `podbay-dev usage`), sessions still running (normally
 none) and workspaces kept, each with its reason, workspaces removed, and the `freed` line of the
 Rust clean-up.
+
+This session is then spent: end the report with "Next run: a fresh session" and the offer to start
+it, and write that line in the notes.
