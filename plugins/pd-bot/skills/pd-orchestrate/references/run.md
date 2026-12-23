@@ -146,7 +146,7 @@ decision that landed there can change what "done" means (twice in that run):
   open the ticket again with `findings`; its review then covers the changed `done_when` too.
 - No such change, no conflict, no file changed on both sides, and CI checks the merge result: go on.
 - Otherwise the worker (resumed if stopped) merges the base in, once, now and not at each move; the
-  reviewer checks only that merge and what it touched, and gives a verdict for the new head.
+  reviewer checks it as `test-scope.md` says for such a head, and gives a verdict for it.
 
 ## Final report
 

@@ -45,8 +45,17 @@ heavy runs on one machine take turns: two at once overload it, and tests then fa
 wait ran out and nothing ran. `fleet-usage.sh` sees a heavy run only by that call or by a
 `run-tests.sh`.
 
-Merging a moved base is not a reason for a full run. Run the targeted list again, plus the tests
-of the files that conflicted or that the base changed under you.
+## A head that only merges the base in
+
+Worker and reviewer alike: it needs no new full check.
+
+- Read the files that both sides changed, and run the targeted list plus the tests those files touch.
+- A merge without a conflict can still undo the ticket: two people once changed one rule in opposite
+  directions on one day. Look for each of the ticket's decisions (`done_when`, the owner's answers) in the
+  merged text and code, not only for conflict marks.
+- The `pass` names the new head and the earlier SHA that the full check ran on.
+
+A conflict, or a fix that changes behavior beyond the merge, is a new change: check it as one.
 
 ## Known failures on the base
 
