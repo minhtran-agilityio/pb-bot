@@ -17,6 +17,9 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 - A head that only merges the base in needs no new full check once one has finished for the ticket, unless a conflict was resolved in code or tests or a fix went beyond the merge; `test-scope.md` says what such a head needs, lost decisions included.
 - `fleet-heavy.sh` tells a waiter how many other runs wait.
 - `pd-orchestrate`: once the final check starts, a new ask from the owner becomes its own ticket.
+
+### Pull requests
+
 - fix(fleet): trustworthy usage numbers, and fewer repeated checks (PR #259)
 
 ## [0.10.2] — 2026-12-22
