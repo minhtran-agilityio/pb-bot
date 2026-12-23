@@ -155,5 +155,5 @@ decisions. Then cost (the run's usage file and `podbay-dev usage`), sessions sti
 none) and workspaces kept, each with its reason, workspaces removed, and the `freed` line of the
 Rust clean-up.
 
-This session is then spent: end the report with "Next run: a fresh session" and the offer to start
-it, and write that line in the notes.
+This session is then spent: end the report with "Next run: a fresh session" and how to get one
+(`podbay.md`, A fresh orchestrator), and write that line in the notes.

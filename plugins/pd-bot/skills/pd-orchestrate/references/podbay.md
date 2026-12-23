@@ -54,9 +54,9 @@ overrides it; set it per session, never in a shell profile.
 
 ## A fresh orchestrator
 
-With the owner's yes: note their request verbatim, `podbay-dev start <project> <repo> --ws src`,
-`SendMessage` it to run `pd-bot:pd-orchestrate` from those notes, and stop working here. If no second
-session starts, ask the owner to open one.
+Pod Bay allows one session per workspace and this one holds `src`, so the owner restarts it: note
+their request verbatim, then ask them to type `/clear` here and paste the line you give them, such as
+`/pd-bot:pd-orchestrate <request>; earlier notes: <notes path>`.
 
 ## Waiting
 
