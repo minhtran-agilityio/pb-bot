@@ -58,4 +58,25 @@ for sig in INT:130 TERM:143 HUP:129; do
   else fail "rc=$rc next=$next"; fi
 done
 
+
+t "a waiter says how many others wait, again when that changes, and no marker stays"
+newhome
+heavy bash -c 'touch "$1.held"; while [ ! -e "$1.go" ]; do sleep 0.1; done' _ "$W/h" & await "$W/h.held"
+said() { local i=0; while ! grep -q "$2" "$1" 2>/dev/null && [ $i -lt 100 ]; do sleep 0.1; i=$((i+1)); done; }
+heavy true 2>"$W/a" & said "$W/a" 'others waiting: 0'
+heavy true 2>"$W/b" & said "$W/b" 'others waiting: 1'; said "$W/a" 'others waiting: 1'
+touch "$W/h.go"; wait
+left=$(ls "$HOME/.pd-bot-heavy" | grep -c '^w\.')
+if grep -q 'others waiting: 0' "$W/a" && grep -q 'others waiting: 1' "$W/a" && grep -q 'others waiting: 1' "$W/b" && [ "$left" = 0 ]; then pass
+else fail "a=$(cat "$W/a") b=$(cat "$W/b") left=$left"; fi
+
+t "a dead waiter is not counted and its marker goes; a waiter that gave up leaves none"
+newhome
+heavy bash -c 'touch "$1"; sleep 2' _ "$W/held" & await "$W/held"
+sh -c : & dead=$!; wait $dead; ln -s /gone "$HOME/.pd-bot-heavy/w.$dead"
+PD_BOT_HEAVY_WAIT=1 heavy true 2>"$W/err"; rc=$?
+left=$(ls "$HOME/.pd-bot-heavy" | grep -c '^w\.')
+if [ "$rc" -eq 75 ] && grep -q 'others waiting: 0' "$W/err" && [ "$left" = 0 ]; then pass; else fail "rc=$rc left=$left err=$(cat "$W/err")"; fi
+wait
+
 finish

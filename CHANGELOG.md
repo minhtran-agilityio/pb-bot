@@ -7,6 +7,15 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Changed
+
+- `fleet-usage.sh` takes `--since <UTC time>`, a second call replaces a session's rows instead of appending them, and the `full_checks` column is now `heavy_runs`.
+- `pd-orchestrate`: after a run the orchestrator has the owner restart it with `/clear`; the known-failures file exists before the first review and missing tools are reported before the first full check.
+- `pd-setup` offers the one-hour subagent cache for the project (`merge-trim.sh --subagent-cache-1h`).
+- A head that only merges the base in needs no new full check once one has finished for the ticket, unless a conflict was resolved in code or tests or a fix went beyond the merge; `test-scope.md` says what such a head needs, lost decisions included.
+- `fleet-heavy.sh` tells a waiter how many other runs wait.
+- `pd-orchestrate`: once the final check starts, a new ask from the owner becomes its own ticket.
+
 ## [0.10.2] — 2026-12-22
 
 ### Changed

@@ -20,7 +20,10 @@ limit=${PD_BOT_HEAVY_WAIT:-3600}; child="" said=""
 
 top() { n=0; for f in "$L"/*; do f=${f##*/}; case $f in *[!0-9]*) ;; *) [ "$f" -gt "$n" ] && n=$f ;; esac; done
   held=$(readlink "$L/$n" 2>/dev/null); pid=${held%% *}; }
-release() { top; [ "$pid" = $$ ] && ln -s free "$L/$((n + 1))"; }
+# A waiter marks itself with w.<pid>, only for the count in its message; a dead one is removed by the next.
+others() { o=0; for f in "$L"/w.*; do [ -L "$f" ] && [ "${f##*.}" != $$ ] || continue
+  if kill -0 "${f##*.}" 2>/dev/null; then o=$((o + 1)); else rm -f "$f"; fi; done; }
+release() { rm -f "$L/w.$$"; top; [ "$pid" = $$ ] && ln -s free "$L/$((n + 1))"; }
 stop() { trap '' INT TERM HUP; [ -n "$child" ] && { kill -TERM -- "-$child" 2>/dev/null; wait "$child"; } 2>/dev/null; exit "$1"; }
 
 top
@@ -35,12 +38,15 @@ while :; do
       top; [ "$n" = "$mine" ] && break
       rm -f "$L/$mine"   # an older number than the current lock: we looked too long ago
     fi
-  elif [ -n "$held" ] && [ "$held" != "$said" ]; then
-    echo "fleet-heavy: waiting for pid $pid in ${held#* }" >&2; said=$held
+  elif [ -n "$held" ]; then
+    [ -L "$L/w.$$" ] || ln -s waiting "$L/w.$$" 2>/dev/null
+    others
+    [ "$held $o" = "$said" ] || { echo "fleet-heavy: waiting for pid $pid in ${held#* } (others waiting: $o)" >&2; said="$held $o"; }
   fi
   [ "$SECONDS" -lt "$limit" ] || { echo "fleet-heavy: gave up after ${limit}s; the command did not run" >&2; exit 75; }
   sleep "${PD_BOT_HEAVY_POLL:-5}"
 done
+rm -f "$L/w.$$"
 for f in "$L"/*; do [ "${f##*/}" -lt "$mine" ] 2>/dev/null && rm -f "$f"; done
 
 export PD_BOT_HEAVY_HOLDER=$$

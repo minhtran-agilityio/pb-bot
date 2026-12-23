@@ -52,6 +52,12 @@ After `start`, check the model and mode on `detail`, `describe` the session, and
 The session-role hook gives the orchestrator role only to the session in `src`. `PD_BOT_ROLE`
 overrides it; set it per session, never in a shell profile.
 
+## A fresh orchestrator
+
+Pod Bay allows one session per workspace and this one holds `src`, so the owner restarts it: note
+their request verbatim, then ask them to type `/clear` here and paste the line you give them, such as
+`/pd-bot:pd-orchestrate <request>; earlier notes: <notes path>`.
+
 ## Waiting
 
 A session's message wakes you: do other work or yield until then. Keep no standing idle subscription
@@ -90,9 +96,9 @@ Remove a workspace yourself once every ticket that used it has a PR that is MERG
 review result is saved, and no session outside this run uses it. An advisor workspace stays while a
 worker may still need a file from it. First save the worker's gitignored `specs/` folder into
 `specs/fleet/<run>/<ticket>/` in your checkout (`ws-rm` does not protect ignored files), then
-`podbay-dev stop` its session, then save its usage numbers, once, because its transcripts go with
-the workspace:
-`bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-usage.sh <checkout> <git dir>/pd-bot/runs/<run>/usage`.
+`podbay-dev stop` its session, then save its usage numbers, because its transcripts go with the
+workspace:
+`bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-usage.sh --since <run start> <checkout> <git dir>/pd-bot/runs/<run>/usage`.
 Then `podbay-dev ws-rm`. When `ws-rm` refuses (often after a squash merge), keep the workspace and
 note why, with the PR link. Never `--force`, never delete files by hand, never remove `src`.
 

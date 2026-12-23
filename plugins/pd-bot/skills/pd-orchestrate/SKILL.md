@@ -34,7 +34,8 @@ reviewed pull request, or as a clear report of why it did not. How you split the
 ## Start fresh, and keep your state in files
 
 A run starts in a fresh session, because every message you get re-reads your whole context. If this
-one holds other work, ask the owner to open a new one; what they said so far goes into the briefs.
+one holds other work or an earlier run, offer a fresh one before you read a ticket
+(`references/podbay.md`, A fresh orchestrator).
 
 `<git dir>/pd-bot/runs/<run>/notes.md` (`git rev-parse --absolute-git-dir`) is your state: append,
 never rewrite earlier lines. A new orchestrator, or you after a compaction, resumes from it and the

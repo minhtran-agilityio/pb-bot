@@ -38,6 +38,9 @@ Run once per project, after `claude plugin install pd-bot@pd-bot`. Work in the p
    (merge the key when the file exists). `PD_BOT_ROLE=none` switches it off for one session.
 7. **Token trim.** Run `bash ${CLAUDE_SKILL_DIR}/scripts/merge-trim.sh --dry-run ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-trim.json ${CLAUDE_PROJECT_DIR}/.claude/settings.json`
    and show the diff. Merge after the owner agrees. Set a cap in `~/.claude/settings.json`, not here.
+   With it, offer `--subagent-cache-1h` (add it to the same command): it writes `"subagentPromptCacheTtl": "1h"`,
+   so a subagent that waits on a long run in the main checkout does not write its context again. Pass it only
+   when the owner says yes to it.
 8. **Tracker recipe.** Skills read and comment on tickets through `${CLAUDE_PROJECT_DIR}/.claude/pd-bot/tracker.md`
    (contract: `${CLAUDE_PLUGIN_ROOT}/templates/tracker/README.md`). Skip when the file exists. Ask the
    owner (AskUserQuestion) where the project's tickets live: GitHub issues, Tazko, another tracker,

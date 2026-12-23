@@ -1,7 +1,8 @@
 #!/bin/bash
 # Merge the token trim (fleet-trim.json: no claude.ai connectors, unused plugins off) into a
 # project settings.json, so each request of every session there carries fewer tool and skill lists.
-# Usage: merge-trim.sh [--dry-run] [--compact-window N] <trim.json> <settings.json>
+# Usage: merge-trim.sh [--dry-run] [--compact-window N] [--subagent-cache-1h] <trim.json> <settings.json>
+#   --subagent-cache-1h writes subagentPromptCacheTtl "1h"; without it the project's value stays.
 #   --compact-window N writes autoCompactWindow N (at least 100000) into this project only. Without it
 #   the script writes no autoCompactWindow and keeps the one the project already has, so the user's
 #   ~/.claude/settings.json value (or Claude Code's own window) applies.
@@ -15,9 +16,11 @@ set -eu
 
 DRY=0
 WINDOW=""
+TTL=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run) DRY=1; shift ;;
+    --subagent-cache-1h) TTL=1h; shift ;;
     --compact-window)
       [ "$#" -ge 2 ] || { echo "merge-trim: --compact-window needs a number" >&2; exit 1; }
       case "$2" in ''|*[!0-9]*|??????????*) echo "merge-trim: --compact-window needs a number of at most 9 digits" >&2; exit 1 ;; esac
@@ -26,7 +29,7 @@ while [ "$#" -gt 0 ]; do
     *) break ;;
   esac
 done
-[ "$#" -eq 2 ] || { echo "usage: merge-trim.sh [--dry-run] [--compact-window N] <trim.json> <settings.json>" >&2; exit 1; }
+[ "$#" -eq 2 ] || { echo "usage: merge-trim.sh [--dry-run] [--compact-window N] [--subagent-cache-1h] <trim.json> <settings.json>" >&2; exit 1; }
 TRIM=$1
 FILE=$2
 command -v jq >/dev/null 2>&1 || { echo "merge-trim: jq is required (install jq, then re-run)" >&2; exit 3; }
@@ -41,13 +44,14 @@ else
   CUR='{}'
 fi
 
-NEW=$(printf '%s' "$CUR" | jq --slurpfile t "$TRIM" --arg w "$WINDOW" '
+NEW=$(printf '%s' "$CUR" | jq --slurpfile t "$TRIM" --arg w "$WINDOW" --arg ttl "$TTL" '
   . * ($t[0] | del(.enabledPlugins, .disableClaudeAiConnectors, .autoCompactWindow))
   | .disableClaudeAiConnectors = (if ($t[0] | has("disableClaudeAiConnectors"))
                                 then $t[0].disableClaudeAiConnectors else true end)
   | .enabledPlugins = ((.enabledPlugins // {}) + ($t[0].enabledPlugins // {}))
   | if .enabledPlugins == {} then del(.enabledPlugins) else . end
-  | if $w != "" then .autoCompactWindow = ($w | tonumber) else . end')
+  | if $w != "" then .autoCompactWindow = ($w | tonumber) else . end
+  | if $ttl != "" then .subagentPromptCacheTtl = $ttl else . end')
 
 SAME=0
 if [ -f "$FILE" ] && [ "$(printf '%s' "$CUR" | jq -S .)" = "$(printf '%s' "$NEW" | jq -S .)" ]; then SAME=1; fi
