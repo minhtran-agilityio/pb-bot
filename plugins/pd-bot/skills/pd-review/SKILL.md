@@ -58,7 +58,7 @@ not check.
 
 On a new SHA, recheck the earlier findings and the new commits: run what the fix touched and whatever
 failed before. Run the full check, when it is yours, only on a head you are about to pass, and only if
-none has finished yet or the fix went beyond the findings; name the SHA it ran on. When the new SHA
+none has finished yet, the fix went beyond the findings or a merge conflicted in code or tests; name the SHA it ran on. When the new SHA
 only merges the base in, follow `test-scope.md`, "A head that only merges the base in". Change your verdict for a new commit or for
 evidence that a finding was wrong, not for pressure. After three rounds without a pass, tell the
 orchestrator.

@@ -47,7 +47,8 @@ wait ran out and nothing ran. `fleet-usage.sh` sees a heavy run only by that cal
 
 ## A head that only merges the base in
 
-Worker and reviewer alike: it needs no new full check.
+Worker and reviewer alike: once a full check has finished on an earlier head of this ticket, it needs no
+new one; when none has, this head needs it.
 
 - Read the files that both sides changed, and run the targeted list plus the tests those files touch.
 - A merge without a conflict can still undo the ticket: two people once changed one rule in opposite
@@ -55,7 +56,8 @@ Worker and reviewer alike: it needs no new full check.
   merged text and code, not only for conflict marks.
 - The `pass` names the new head and the earlier SHA that the full check ran on.
 
-A conflict, or a fix that changes behavior beyond the merge, is a new change: check it as one.
+A conflict resolved in code or tests, or a fix that changes behavior beyond the merge, needs the full
+check again; a conflict only in docs or the CHANGELOG does not. Where CI runs it, CI does so either way.
 
 ## Known failures on the base
 

@@ -39,7 +39,7 @@ while :; do
       rm -f "$L/$mine"   # an older number than the current lock: we looked too long ago
     fi
   elif [ -n "$held" ]; then
-    [ -L "$L/w.$$" ] || ln -s "$PWD" "$L/w.$$" 2>/dev/null
+    [ -L "$L/w.$$" ] || ln -s waiting "$L/w.$$" 2>/dev/null
     others
     [ "$held $o" = "$said" ] || { echo "fleet-heavy: waiting for pid $pid in ${held#* } (others waiting: $o)" >&2; said="$held $o"; }
   fi
