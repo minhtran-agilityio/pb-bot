@@ -113,6 +113,9 @@ gets the full `review-result`, so test output stays out of your context, and goe
 without you: send `findings` only for what you must decide. A new head needs a new review. Before
 you open the PR, check that the pass is for the head the worker reported. You decide a disputed
 finding with the advisor's help, not alone.
+Once the final check starts (the full check on the head about to pass, or CI on the PR), a new ask from
+the owner is its own ticket, said in one line, unless they say plainly it belongs in this one. A defect
+in the ticket's own work, or a change on main to what "done" means, is no new ask and reopens it.
 
 ## When a task fails
 
