@@ -143,7 +143,8 @@ recipe's `Link PR` line. Where there is CI, wait until every check passed on the
 each one, because a cancelled or missing job is no pass and `gh pr checks` exits 0 for a cancelled one.
 
 - Base `feat/*`: once the review passed, and CI where it runs on that PR, merge with a plain `gh pr merge <n>`. A
-  fix where the worker decided a requirement the ticket left open waits for the owner instead.
+  fix where the worker decided a requirement the ticket left open waits for the owner instead. Before
+  the branch goes to `main`, `milestone.md`'s full check applies, also when it holds a single ticket.
 - Any other base: the owner merges, through the merge guard's prompt; you never merge it.
 
 When the base moves after the pass, a round per commit is waste (38 minutes in one run), but a

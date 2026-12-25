@@ -13,8 +13,13 @@ this; its PR goes to `main` and the owner merges it.
   feat/<slug>`), list each ticket PR in it, and mark it ready (`gh pr ready <n>`) at the end.
 - Before that, the whole feature is reviewed once (a fresh reviewer, by the large-ticket
   row of the model table in `run.md`, on the range from `main` to the tip) and tested against user scenarios.
-- Where CI does not run the full check, that reviewer runs it once, last of all: on the tip that goes
-  to `main`, when the review, the scenarios and their fixes are done. No ticket PR gets one of its own.
+- Where CI does not run the full check on a PR into `main`, that reviewer runs it once, last of all, on
+  the tip that goes to `main`. No ticket PR gets one of its own. You ask for it when the review, the
+  scenarios and their fixes are merged; until then the reviewer holds it (say so in its brief).
+- Mark the feature PR ready only when the full check covers its tip. A red run is fixed by a ticket into
+  `feat/<slug>`; the same reviewer then runs the failed tests and what the fix touched on the new tip.
+  The full check runs again only when a fix went beyond the failures, another ticket landed after it, or
+  a merge of `main` conflicted in code or tests: nothing reaches `main` without it.
 
 ## Many small fixes, one PR
 

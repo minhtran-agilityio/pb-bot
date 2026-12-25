@@ -36,7 +36,8 @@ request into this ticket's base branch?
 - It does not, or only in part (say, no e2e): the reviewer runs what is missing, once, as its last
   step: no finding is open, the targeted tests passed, and this is the head it is about to pass.
   A ticket into a `feat/*` branch passes on its targeted tests; the full check then runs once for the
-  whole feature, on the tip that goes to main (`pd-orchestrate/references/milestone.md`). Only a run that
+  whole feature, on the tip that goes to main: by CI on the feature PR, else by the whole-feature
+  reviewer (`pd-orchestrate/references/milestone.md`). Only a run that
   reached the end counts: exit 75, a timeout or a stopped run is no run. After one, a fix round runs
   what the fix touched and every test that failed in it, and the full check again when the fix went
   beyond the findings. A `pass` names the SHA that the full check ran on.
@@ -55,8 +56,9 @@ each was run alone, passed, and is named in the result.
 
 ## A head that only merges the base in
 
-Worker and reviewer alike: once a full check has finished on an earlier head of this ticket, it needs no
-new one; when none has, this head needs it.
+Worker and reviewer alike: a ticket into a `feat/*` branch needs no full check here, whatever follows
+below. For any other, once a full check has finished on an earlier head of this ticket, it needs no new
+one; when none has, this head needs it.
 
 - Read the files that both sides changed, and run the targeted list plus the tests those files touch.
 - A merge without a conflict can still undo the ticket: two people once changed one rule in opposite
