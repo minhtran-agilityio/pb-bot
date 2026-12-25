@@ -33,8 +33,8 @@ branch.
 1. **Does it do what the owner asked?** What is missing, what drifted, what is extra.
 2. **Does the done_when hold?** Run the done_when commands and the targeted tests yourself
    (`pd-work/references/test-scope.md`). Check the worker's targeted list against the diff: a spec
-   it missed is a finding. Run the full check only when CI
-   does not run it, once, on the head you are about to pass (`test-scope.md`, "Full check"). For a
+   it missed is a finding. Run the full check only when it is yours (`test-scope.md`, "Full check"):
+   once, as your last step, on the head you are about to pass. For a
    bug, run the new test on the base (it should fail for the reported reason) and on the head (it
    passes).
 3. **Is it correct?** `/code-review` on the range is a good start; read the diff yourself when it is
@@ -61,7 +61,8 @@ not check.
 On a new SHA, recheck the earlier findings and the new commits: run what the fix touched and whatever
 failed before. A fix is new code: read its own diff for a new fault, above all where it saves, deletes
 or grants access, not only whether it closes the finding. Run the full check, when it is yours, only
-on a head you are about to pass, and only if none has finished yet, the fix went beyond the findings or a merge conflicted in code or tests; name the SHA it ran on. When the new SHA
+on a head you are about to pass, and only if none has finished yet, the fix went beyond the findings, a merge conflicted in code or tests or,
+for a whole feature, another ticket that changed code or tests landed after it; name the SHA it ran on. When the new SHA
 only merges the base in, follow `test-scope.md`, "A head that only merges the base in". Change your verdict for a new commit or for
 evidence that a finding was wrong, not for pressure. After three rounds without a pass, tell the
 orchestrator.

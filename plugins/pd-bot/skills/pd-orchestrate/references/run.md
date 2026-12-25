@@ -59,7 +59,8 @@ One file per ticket, shaped as in `protocol.md`, so worker and reviewer hold the
 - `tests` names who runs the full check. Find out, do not assume: read whether a CI config runs it
   on a pull request into this ticket's base branch. If so, nobody runs it locally and you read the
   result before a merge. If not, or only in part (say, no e2e), the reviewer runs what is missing,
-  once on the head it is about to pass, not in every round, as
+  once, as its last step on the head it is about to pass (for tickets into `feat/*`, once on the
+  feature's tip: `milestone.md`), as
   `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-heavy.sh -- <full command>` (with the real path), so
   heavy runs take turns. It is never a `done_when` item: worker and reviewer each run those, which
   took 26 of one ticket's 33 minutes.
@@ -141,8 +142,9 @@ PR; a UI report with no screenshot paths goes back to the worker. Link the PR on
 recipe's `Link PR` line. Where there is CI, wait until every check passed on the reviewed head: read
 each one, because a cancelled or missing job is no pass and `gh pr checks` exits 0 for a cancelled one.
 
-- Base `feat/*`: once the review and the full check passed, merge with a plain `gh pr merge <n>`. A
-  fix where the worker decided a requirement the ticket left open waits for the owner instead.
+- Base `feat/*`: once the review passed, and CI where it runs on that PR, merge with a plain `gh pr merge <n>`. A
+  fix where the worker decided a requirement the ticket left open waits for the owner instead. Before
+  the branch goes to `main`, `milestone.md`'s full check applies, also when it holds a single ticket.
 - Any other base: the owner merges, through the merge guard's prompt; you never merge it.
 
 When the base moves after the pass, a round per commit is waste (38 minutes in one run), but a
