@@ -18,8 +18,9 @@ this; its PR goes to `main` and the owner merges it.
   scenarios and their fixes are merged; until then the reviewer holds it (say so in its brief).
 - Mark the feature PR ready only when the full check covers its tip. A red run is fixed by a ticket into
   `feat/<slug>`; the same reviewer then runs the failed tests and what the fix touched on the new tip.
-  The full check runs again only when a fix went beyond the failures, another ticket landed after it, or
-  a merge of `main` conflicted in code or tests: nothing reaches `main` without it.
+  The full check runs again only when a fix went beyond the failures, another ticket that changed
+  code or tests landed after it, or a merge of `main` conflicted in code or tests: no code reaches `main`
+  without it.
 
 ## Many small fixes, one PR
 

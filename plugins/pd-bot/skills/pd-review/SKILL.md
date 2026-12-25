@@ -61,7 +61,8 @@ not check.
 On a new SHA, recheck the earlier findings and the new commits: run what the fix touched and whatever
 failed before. A fix is new code: read its own diff for a new fault, above all where it saves, deletes
 or grants access, not only whether it closes the finding. Run the full check, when it is yours, only
-on a head you are about to pass, and only if none has finished yet, the fix went beyond the findings or a merge conflicted in code or tests; name the SHA it ran on. When the new SHA
+on a head you are about to pass, and only if none has finished yet, the fix went beyond the findings, a merge conflicted in code or tests or,
+for a whole feature, another ticket that changed code or tests landed after it; name the SHA it ran on. When the new SHA
 only merges the base in, follow `test-scope.md`, "A head that only merges the base in". Change your verdict for a new commit or for
 evidence that a finding was wrong, not for pressure. After three rounds without a pass, tell the
 orchestrator.
