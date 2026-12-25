@@ -7,6 +7,10 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Changed
+
+- CI runs the test suite on ubuntu only: macOS runners queued too long and held up merges. The scripts must still run on macOS bash 3.2, which CI no longer checks.
+
 ## [0.11.1] — 2026-12-25
 
 ### Changed

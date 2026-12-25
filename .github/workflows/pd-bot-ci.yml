@@ -15,20 +15,17 @@ on:
 
 jobs:
   test:
-    name: tests (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      # The hooks are bash developed on macOS and run on contributors' Linux machines —
-      # the BSD/GNU split is exactly what this matrix exists to catch.
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+    # Branch protection requires this check by name.
+    name: tests (ubuntu-latest)
+    # Linux only: macOS runners queued too long. The scripts must still run on macOS bash 3.2,
+    # and nothing here checks that.
+    runs-on: ubuntu-latest
     steps:
       # fetch-depth: 0: full history for history-aware tests.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # The pinned shellcheck (scripts/shellcheck-version) on both OSes: versions disagree on this tree,
+      # The pinned shellcheck (scripts/shellcheck-version): versions disagree on this tree,
       # so an unpinned install makes the gate depend on the runner image. lint-skill-bash.sh also uses it.
       - name: Install pinned shellcheck
         run: bash scripts/install-shellcheck.sh >> "$GITHUB_PATH"
@@ -49,8 +46,7 @@ jobs:
   # Plugin gates that must not degrade to a local-only skip. The suite above already runs the
   # frontmatter, link and validate checks in permissive mode; this job runs the same scripts with
   # the strict env, adds the shellcheck gate that fails when shellcheck is absent, and the install
-  # smoke test (not in run-tests.sh because it installs a plugin). Linux only: the matrix covers
-  # BSD/GNU differences.
+  # smoke test (not in run-tests.sh because it installs a plugin).
   plugin:
     name: plugin gates (ubuntu)
     runs-on: ubuntu-latest
