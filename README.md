@@ -80,7 +80,7 @@ Check it with `claude plugin validate plugins/pd-bot --strict` and `claude plugi
 
 ### Test
 
-`bash scripts/run-tests.sh` runs what CI runs: syntax checks, the doc-truth, plugin-validate and markdown-link lints, and hermetic hook and script tests. The `pd-bot-ci` workflow runs it on ubuntu and macOS. `bash scripts/check-shellcheck.sh` runs shellcheck over the harness shell scripts; CI runs it with `REQUIRE_SHELLCHECK=1` and the shellcheck version pinned in `scripts/shellcheck-version`.
+`bash scripts/run-tests.sh` runs what CI runs: syntax checks, the doc-truth, plugin-validate and markdown-link lints, and hermetic hook and script tests. The `pd-bot-ci` workflow runs it on ubuntu only; the scripts must still run on macOS bash 3.2. `bash scripts/check-shellcheck.sh` runs shellcheck over the harness shell scripts; CI runs it with `REQUIRE_SHELLCHECK=1` and the shellcheck version pinned in `scripts/shellcheck-version`.
 
 ## Author
 

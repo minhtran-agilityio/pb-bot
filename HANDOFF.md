@@ -55,7 +55,7 @@ Left from the agent-SDLC audit of 2026-12-15 (items 1–3 shipped in v0.8.3), by
    the built-in no-plugin baseline. Each run costs model calls.
 3. A REVIEW.md PR (owner approval) that drops the row on deriving the project root from a script's
    own location: `check-hook-root-source.sh` now covers every shell file under `plugins/pd-bot/`.
-4. A local bash 3.2 check: Linux machines miss bash 3.2 and BSD awk bugs until macOS CI runs.
+4. A local bash 3.2 check: Linux machines miss bash 3.2 and BSD awk bugs, and CI no longer runs macOS.
    `docker run --rm -i bash:3.2` reproduces the bash ones; Debian's `original-awk` is the awk macOS
    ships (`nawk` on Ubuntu is mawk).
 
