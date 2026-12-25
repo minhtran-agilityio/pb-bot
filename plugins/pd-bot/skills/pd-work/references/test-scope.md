@@ -45,6 +45,13 @@ heavy runs on one machine take turns: two at once overload it, and tests then fa
 wait ran out and nothing ran. `fleet-usage.sh` sees a heavy run only by that call or by a
 `run-tests.sh`.
 
+## A red full check
+
+Rerun only the failed tests, each alone, on the same head. A failure that repeats is the change's, or
+the base's (known failures decide). A test that passes alone is never silently green: report it with
+its evidence, and the orchestrator adds it to the known-failures file marked `load-dependent`. No test is skipped or loosened. A reviewer may `pass` with such tests only when
+each was run alone, passed, and is named in the result.
+
 ## A head that only merges the base in
 
 Worker and reviewer alike: once a full check has finished on an earlier head of this ticket, it needs no
@@ -61,8 +68,8 @@ check again; a conflict only in docs or the CHANGELOG does not. Where CI runs it
 
 ## Known failures on the base
 
-Look first in the project's known-failures file, which the brief names: a failure listed there is
-proven, so nobody proves it again. Prove a new one once: run it on the base, and put the test name,
+Look first in the project's known-failures file, which the brief names: a base failure listed there is
+proven, so nobody proves it again (a `load-dependent` entry proves nothing: run it alone again). Prove a new one once: run it on the base, and put the test name,
 the base SHA and the failure line under `known_base_failures` in your `review-request`, so the
 reviewer does not prove it again, and in your report, so the orchestrator adds it to the file. Never skip, delete or loosen such a test to get green. A tool missing on this machine is not a base
 failure: tell the orchestrator at once.

@@ -52,4 +52,5 @@ code) or `file:line` that shows it; each finding with severity (critical, high, 
 evidence and what would close it; and what was not checked. A result is valid for its head only. A
 ticket is risky when it touches login, sessions, permissions, payments, secrets, personal data, bulk
 or irreversible deletion, or a path under `hooks/`, `scripts/`, `.github/`, `migrations/` or a
-settings file; the reviewer of a risky ticket also runs a security review and lists its findings.
+settings file, or what the project file's `Risky here` names; the reviewer of a risky ticket also
+runs a security review and lists its findings.

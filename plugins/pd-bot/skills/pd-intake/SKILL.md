@@ -12,7 +12,8 @@ contract in `${CLAUDE_PLUGIN_ROOT}/templates/tracker/README.md`), or the text th
 Look up facts yourself in the code and docs (the owner answers decisions, not facts), and write
 `specs/<slug>/intent.md` from `${CLAUDE_PLUGIN_ROOT}/templates/specs/intent.md` with the owner's
 request quoted verbatim. Do not plan or implement. A slice brief with an owner-confirmed
-behavior table (`pd-shape` slice mode) skips intake: the table already is the check.
+behavior table (`pd-shape` slice mode) skips intake: the table already is the check. The project
+file (`${CLAUDE_PLUGIN_ROOT}/templates/project/README.md`) names what is risky and goes together here.
 
 When `.claude/pd-bot.json` has `prototype` and the ticket's only spec is a claude.ai artifact link, never
 open it; say in Reason that the spec belongs in the tracked file or the ticket text (`rules/behavior.md` rule 7).
