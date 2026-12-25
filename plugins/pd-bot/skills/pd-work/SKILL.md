@@ -11,7 +11,8 @@ it, and again after a compaction. The ticket is yours from start to finish. How 
 your call; `references/toolbox.md` lists what can help. When the brief does not quote the ticket,
 read it with the project's tracker recipe as the base has it
 (`git show <base>:.claude/pd-bot/tracker.md`), or your checkout's copy when the project keeps it
-local.
+local. Read the project file (`${CLAUDE_PLUGIN_ROOT}/templates/project/README.md`: what it holds,
+from where to read it) when there is one.
 
 ## Done
 

@@ -1,6 +1,6 @@
 ---
 name: pd-setup
-description: "First-run setup for a project that installed the pd-bot plugin. Scaffolds specs and docs, proposes a Run and test section for CLAUDE.md, merges the permissions.deny rules into project settings, names the merge guard, ignores specs/, asks about the Pod Bay orchestrator role, and writes the tracker recipe (.claude/pd-bot/tracker.md) that skills use to read and comment on tickets. Use when the plugin was just installed in a project."
+description: "First-run setup for a project that installed the pd-bot plugin. Scaffolds specs and docs, drafts the project file or a Run and test section, merges the permissions.deny rules into project settings, names the merge guard, ignores specs/, asks about the Pod Bay orchestrator role, and writes the tracker recipe (.claude/pd-bot/tracker.md) that skills use to read and comment on tickets. Use when the plugin was just installed in a project."
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Bash, AskUserQuestion
 ---
@@ -12,13 +12,15 @@ Run once per project, after `claude plugin install pd-bot@pd-bot`. Work in the p
 
 1. **Scaffold.** Run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/init-structure.sh --root ${CLAUDE_PROJECT_DIR}`.
    It creates `specs/` and `docs/solutions/` README files, and never overwrites.
-2. **Run and test.** If `${CLAUDE_PROJECT_DIR}/CLAUDE.md` has no `## Run and test` section, propose
-   one, detected from the manifests, and show it. It lists the commands for unit tests, a targeted
+2. **Project file, Run and test.** Skip what exists. Draft `${CLAUDE_PROJECT_DIR}/.claude/pd-bot/project.md`
+   (contract and template: `${CLAUDE_PLUGIN_ROOT}/templates/project/`) from the manifests, CLAUDE.md and
+   docs, and show it. `## Run and test` in CLAUDE.md is the other place for the commands, when the
+   owner prefers it and CLAUDE.md may be edited. Either lists the commands for unit tests, a targeted
    run (one module, one e2e spec), lint, the full suite and full e2e, with rough times when they
    are known. It also says whether CI runs the full suite on every PR, and which paths are shared
-   ground, where a change widens the targeted run (`${CLAUDE_PLUGIN_ROOT}/skills/pd-work/references/test-scope.md`). Write it
-   only after the owner agrees (AskUserQuestion), with Edit (or Write if `CLAUDE.md` does not
-   exist). Skip the write when the section exists.
+   ground, where a change widens the targeted run (`${CLAUDE_PLUGIN_ROOT}/skills/pd-work/references/test-scope.md`). Write
+   only after the owner agrees (AskUserQuestion). A project file that stays local (gitignored) goes
+   into `localFiles` (step 9).
 3. **Deny rules.** A plugin cannot ship `permissions.deny`, so merge it into the project settings.
    Run `bash ${CLAUDE_SKILL_DIR}/scripts/merge-deny.sh --dry-run ${CLAUDE_PROJECT_DIR}/.claude/settings.json`
    and show the diff. After the owner agrees, run it again without `--dry-run`. It needs `jq`

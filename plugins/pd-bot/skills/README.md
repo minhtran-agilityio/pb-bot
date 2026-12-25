@@ -27,7 +27,7 @@ tests run when: `pd-work/references/test-scope.md`.
 
 | Skill | Use it when | Output |
 |---|---|---|
-| `pd-setup` | Once per project after installing the plugin (user-invoked) | Scaffold, `## Run and test` proposal (targeted, full and e2e commands), merged deny rules, `specs/` ignored, orchestrator role choice, token trim, tracker recipe |
+| `pd-setup` | Once per project after installing the plugin (user-invoked) | Scaffold, project file or `## Run and test` proposal (targeted, full and e2e commands), merged deny rules, `specs/` ignored, orchestrator role choice, token trim, tracker recipe |
 | `pd-intake` | Before starting a ticket | READY / CONFIRM / GRILL / BLOCKED, a size S / M / L, `specs/<slug>/intent.md` |
 | `pd-shape` | A finalized prototype, one part of a prototype (slice mode), a GRILL ticket, or an unclear approach | An owner-confirmed `specs/<slug>/brief.md` (in slice mode with a behavior table and the prototype it came from); a design note when useful; ADR PR only for an accepted repo-level decision |
 | `pd-xia2` | Before building on code or a library nobody has explained | A research brief, cited |

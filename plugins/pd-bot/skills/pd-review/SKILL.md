@@ -11,7 +11,9 @@ one the worker has. Read anything missing from the ticket with the project's tra
 base has it (`git show <base>:.claude/pd-bot/tracker.md`), or, when the project keeps it local
 (gitignored), from your own checkout; never the branch's copy. A branch that changes or adds the
 recipe would choose the commands you run, so report that as a finding. The worker's `review-request`
-gives the rest (`pd-orchestrate/references/protocol.md`).
+gives the rest (`pd-orchestrate/references/protocol.md`). Read the project file
+(`${CLAUDE_PLUGIN_ROOT}/templates/project/README.md`) under the same rule, and hold the diff to its
+`Goes together` and `Review points`.
 
 ## Stay independent
 
@@ -57,8 +59,9 @@ not check. The orchestrator gets the verdict, the head SHA, what it must decide 
 not check.
 
 On a new SHA, recheck the earlier findings and the new commits: run what the fix touched and whatever
-failed before. Run the full check, when it is yours, only on a head you are about to pass, and only if
-none has finished yet, the fix went beyond the findings or a merge conflicted in code or tests; name the SHA it ran on. When the new SHA
+failed before. A fix is new code: read its own diff for a new fault, above all where it saves, deletes
+or grants access, not only whether it closes the finding. Run the full check, when it is yours, only
+on a head you are about to pass, and only if none has finished yet, the fix went beyond the findings or a merge conflicted in code or tests; name the SHA it ran on. When the new SHA
 only merges the base in, follow `test-scope.md`, "A head that only merges the base in". Change your verdict for a new commit or for
 evidence that a finding was wrong, not for pressure. After three rounds without a pass, tell the
 orchestrator.

@@ -7,6 +7,16 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Added
+
+- A project file, `.claude/pd-bot/project.md` (contract and template in `templates/project/`): commands, what goes together, shared files, risky paths, review points, and where the kit and the project differ. `pd-setup` drafts it.
+- `pd-orchestrate`: migration and list numbers and hot files are handed out before parallel tickets; lanes for many small fixes on one `feat/*` branch.
+
+### Changed
+
+- A red full check reruns the failed tests alone, and one that only passes alone is named, not called green.
+- `pd-review` reads a fix's own diff for a new fault.
+
 ## [0.10.3] — 2026-12-23
 
 ### Changed

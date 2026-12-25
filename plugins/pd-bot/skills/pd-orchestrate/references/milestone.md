@@ -14,6 +14,21 @@ this; its PR goes to `main` and the owner merges it.
 - Before that, the whole feature is reviewed once (a fresh reviewer, by the large-ticket
   row of the model table in `run.md`, on the range from `main` to the tip) and tested against user scenarios.
 
+## Many small fixes, one PR
+
+Group them into lanes by area with disjoint files: one worker, one branch and one small PR into
+`feat/<slug>` per lane, merged by you after its review. Workers do not push. Generated files (SDKs,
+sample data, docs) get one named owner, who regenerates them after the lanes are in.
+
+- Per bug, a verdict against the spec first (correct, partly, not a bug, already fixed, unclear),
+  then a test that fails and the fix; one cause per commit, with the bug's number. An unclear
+  requirement goes on the owner's list (question, options, recommendation) and the lane goes on.
+- A lane runs its new e2e files together with others on one server. Where CI does not run the full
+  check, a reviewer also runs it once when the lanes are first joined; the final one still runs.
+- Review each lane at its head, then the whole: lanes that contradict each other, lost data,
+  permissions, weakened tests. On the riskiest fixes, revert the fix locally to see its test fail.
+- Sessions share the machine: each brief limits its servers and build jobs.
+
 ## Scenarios and the feature test
 
 Write the scenarios yourself, from the epic and the ticket texts only: what a normal user does with

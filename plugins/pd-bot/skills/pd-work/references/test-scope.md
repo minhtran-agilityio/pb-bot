@@ -45,6 +45,14 @@ heavy runs on one machine take turns: two at once overload it, and tests then fa
 wait ran out and nothing ran. `fleet-usage.sh` sees a heavy run only by that call or by a
 `run-tests.sh`.
 
+## A red full check
+
+Rerun only the failed tests, each alone, on the same head. A failure that repeats is the change's, or
+the base's (known failures decide). A test that passes alone is reported for the known-failures file
+as load or order dependent, with its evidence; it is never silently green, and the entry excuses no
+later run by itself. No test is skipped or loosened. A reviewer may `pass` with such tests only when
+each was run alone, passed, and is named in the result.
+
 ## A head that only merges the base in
 
 Worker and reviewer alike: once a full check has finished on an earlier head of this ticket, it needs no

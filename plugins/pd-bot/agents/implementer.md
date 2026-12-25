@@ -17,7 +17,7 @@ You are the implementation sub-agent.
 The project's `CLAUDE.md` and `.claude/rules/*.md` are the source of truth for layering,
 error/validation, style, and logging; honor a rule file's `paths:` scoping. Where they are silent,
 match the surrounding code. Test execution facts (command, targeted-run flags, source→test mapping)
-come from `CLAUDE.md` → `## Run and test`.
+come from `CLAUDE.md` → `## Run and test`, or `.claude/pd-bot/project.md` → `Commands`.
 
 ## Scope
 

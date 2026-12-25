@@ -14,7 +14,9 @@ Read your notes before you push, open a PR or start a session, so a resumed run 
 ## Reading the work
 
 Read tickets with the project's tracker recipe (`.claude/pd-bot/tracker.md`); without one, the owner
-pastes the ticket text. For a milestone, use the recipe's `List` line when it has one. A slice
+pastes the ticket text. The project file (`${CLAUDE_PLUGIN_ROOT}/templates/project/README.md`), when
+there is one, feeds the briefs' `tests` and `scope`, the order of tickets and the risk. For a
+milestone, use the recipe's `List` line when it has one. A slice
 (`specs/<slug>/brief.md` with an owner-confirmed behavior table, from `pd-shape` slice mode) skips
 intake: the table is its `done_when`, and the brief quotes it verbatim. `pd-bot:pd-intake` (one
 agent per ticket, in parallel) gives a readiness verdict and a depth; a ticket that needs design
@@ -34,6 +36,8 @@ Tickets that change the same files or depend on each other's code conflict in pa
 sequence, or stack the later one on the earlier branch (that branch is then its base everywhere,
 including the PR). Note the reason for the order. One ticket per worker context, also when several
 share one PR: a worker with three screens compacted four times and re-read about 700k characters.
+Before parallel tickets start, hand out in the briefs what git does not flag as a conflict: the next
+migration and list numbers, and one writer or an order for each hot file (`Shared files`).
 
 ## Session or subagent
 
