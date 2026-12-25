@@ -6,7 +6,7 @@ section, means the kit's own defaults. It points at the project's docs and does 
 
 | Section | Holds | Used by |
 |---|---|---|
-| `Commands` | one unit area, one e2e spec, lint, the full check, rough times, needed tools and variables, the known-failures file, whether CI runs the full check | orchestrate (the brief's `tests`), work, review |
+| `Commands` | one unit area, one e2e spec, lint, the full check, rough times, shared ground, needed tools and variables, the known-failures file, whether CI runs the full check | orchestrate (the brief's `tests`), work, review |
 | `Goes together` | when X changes, Y changes too, and the tool that checks it, or none | intake, work, review (a missed one is a finding) |
 | `Shared files` | hot files, numbered lists and migrations | orchestrate, work |
 | `Risky here` | paths and topics risky on top of `protocol.md`'s list | intake, orchestrate, review |

@@ -9,6 +9,7 @@ Delete a section that has nothing to say.
 - One e2e spec: `<command>`
 - Lint and types: `<command>`
 - Full check: `<command>` (<rough time>)
+- Shared ground, where a change widens the targeted run: `<paths>`
 - Needs: <tools, variables, access>
 - Known failures: `<path>`
 - CI runs the full check on a pull request: <yes, on which base branches | no | only part>

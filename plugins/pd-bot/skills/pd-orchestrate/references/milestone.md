@@ -16,18 +16,21 @@ this; its PR goes to `main` and the owner merges it.
 
 ## Many small fixes, one PR
 
-Group them into lanes by area with disjoint files: one worker, one branch and one small PR into
-`feat/<slug>` per lane, merged by you after its review. Workers do not push. Generated files (SDKs,
-sample data, docs) get one named owner, who regenerates them after the lanes are in.
+Group them into lanes by area with disjoint files. A lane is one ticket (brief, worker, reviewer,
+small PR into `feat/<slug>` that you merge), and a long one gets a fresh worker between bugs.
+Workers do not push. Generated files (SDKs, sample data, docs) are a last lane of their own, after
+the others are in. Each lane brief carries these rules and names what it leaves to that lane:
 
 - Per bug, a verdict against the spec first (correct, partly, not a bug, already fixed, unclear),
   then a test that fails and the fix; one cause per commit, with the bug's number. An unclear
   requirement goes on the owner's list (question, options, recommendation) and the lane goes on.
-- A lane runs its new e2e files together with others on one server. Where CI does not run the full
-  check, a reviewer also runs it once when the lanes are first joined; the final one still runs.
-- Review each lane at its head, then the whole: lanes that contradict each other, lost data,
-  permissions, weakened tests. On the riskiest fixes, revert the fix locally to see its test fail.
-- Sessions share the machine: each brief limits its servers and build jobs.
+- New e2e files run together with the other e2e files on one server. Limit servers and build jobs.
+- The reviewer reverts the riskiest fixes locally to see their tests fail.
+
+Where CI does not run the full check, the last lane's reviewer also runs it on the `feat/<slug>` tip
+once the lanes are first joined (its brief asks for this exception); the final one still runs. The
+whole-feature review also looks for lanes that contradict each other, lost data, permissions and
+weakened tests.
 
 ## Scenarios and the feature test
 

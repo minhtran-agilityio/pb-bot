@@ -12,7 +12,7 @@ Run once per project, after `claude plugin install pd-bot@pd-bot`. Work in the p
 
 1. **Scaffold.** Run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/init-structure.sh --root ${CLAUDE_PROJECT_DIR}`.
    It creates `specs/` and `docs/solutions/` README files, and never overwrites.
-2. **Project file, Run and test.** Skip what exists. Draft `${CLAUDE_PROJECT_DIR}/.claude/pd-bot/project.md`
+2. **Project file, Run and test.** Skip the file or section that exists. Draft `${CLAUDE_PROJECT_DIR}/.claude/pd-bot/project.md`
    (contract and template: `${CLAUDE_PLUGIN_ROOT}/templates/project/`) from the manifests, CLAUDE.md and
    docs, and show it. `## Run and test` in CLAUDE.md is the other place for the commands, when the
    owner prefers it and CLAUDE.md may be edited. Either lists the commands for unit tests, a targeted

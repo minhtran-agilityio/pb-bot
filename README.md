@@ -55,7 +55,7 @@ claude plugin marketplace add minhtran-agilityio/pb-bot
 claude plugin install pd-bot@pd-bot
 ```
 
-Then, in the project, run `/pd-bot:pd-setup`. It scaffolds `specs/` and `docs/solutions/`, proposes a `## Run and test` section for your `CLAUDE.md` if it has none, merges the `permissions.deny` rules into `.claude/settings.json` (needs [jq](https://jqlang.github.io/jq/)), adds `specs/` to `.gitignore`, asks whether to keep the orchestrator role, and offers a token trim (unused plugins and connectors off). Every step is safe to run twice. A plugin cannot ship `permissions.deny`, which is why setup does it. Restart Claude Code after installing so it loads the skills, agents and hooks.
+Then, in the project, run `/pd-bot:pd-setup`. It scaffolds `specs/` and `docs/solutions/`, drafts `.claude/pd-bot/project.md` (or a `## Run and test` section for your `CLAUDE.md`) for you to approve, merges the `permissions.deny` rules into `.claude/settings.json` (needs [jq](https://jqlang.github.io/jq/)), adds `specs/` to `.gitignore`, asks whether to keep the orchestrator role, and offers a token trim (unused plugins and connectors off). Every step is safe to run twice. A plugin cannot ship `permissions.deny`, which is why setup does it. Restart Claude Code after installing so it loads the skills, agents and hooks.
 
 ### Requirements
 
