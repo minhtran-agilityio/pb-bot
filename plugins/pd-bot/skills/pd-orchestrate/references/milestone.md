@@ -24,11 +24,11 @@ the others are in. Each lane brief carries these rules and names what it leaves 
 - Per bug, a verdict against the spec first (correct, partly, not a bug, already fixed, unclear),
   then a test that fails and the fix; one cause per commit, with the bug's number. An unclear
   requirement goes on the owner's list (question, options, recommendation) and the lane goes on.
-- New e2e files run together with the other e2e files on one server. Limit servers and build jobs.
+- Run new e2e files on one server with a few that share their data, not all. Limit servers and builds.
 - The reviewer reverts the riskiest fixes locally to see their tests fail.
 
 Where CI does not run the full check, the last lane's reviewer also runs it on the `feat/<slug>` tip
-once the lanes are first joined (its brief asks for this exception); the final one still runs. The
+after that lane is merged (its brief asks for this exception); the final one still runs. The
 whole-feature review also looks for lanes that contradict each other, lost data, permissions and
 weakened tests.
 
