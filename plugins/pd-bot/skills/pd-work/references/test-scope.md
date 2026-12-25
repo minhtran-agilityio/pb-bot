@@ -33,9 +33,10 @@ When the brief does not say, the reviewer reads the CI config: does it run the f
 request into this ticket's base branch?
 
 - It does: CI is the runner, and nobody runs it locally.
-- It does not, or only in part (say, no e2e): the reviewer runs what is missing, once, on
-  the head it is about to pass, not in every round. It can start it while it reads the diff; when the
-  first look already shows findings, it sends those and waits for the fixed head. Only a run that
+- It does not, or only in part (say, no e2e): the reviewer runs what is missing, once, as its last
+  step: no finding is open, the targeted tests passed, and this is the head it is about to pass.
+  A ticket into a `feat/*` branch passes on its targeted tests; the full check then runs once for the
+  whole feature, on the tip that goes to main (`pd-orchestrate/references/milestone.md`). Only a run that
   reached the end counts: exit 75, a timeout or a stopped run is no run. After one, a fix round runs
   what the fix touched and every test that failed in it, and the full check again when the fix went
   beyond the findings. A `pass` names the SHA that the full check ran on.

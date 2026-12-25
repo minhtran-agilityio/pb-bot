@@ -33,8 +33,8 @@ branch.
 1. **Does it do what the owner asked?** What is missing, what drifted, what is extra.
 2. **Does the done_when hold?** Run the done_when commands and the targeted tests yourself
    (`pd-work/references/test-scope.md`). Check the worker's targeted list against the diff: a spec
-   it missed is a finding. Run the full check only when CI
-   does not run it, once, on the head you are about to pass (`test-scope.md`, "Full check"). For a
+   it missed is a finding. Run the full check only when it is yours (`test-scope.md`, "Full check"):
+   once, as your last step, on the head you are about to pass. For a
    bug, run the new test on the base (it should fail for the reported reason) and on the head (it
    passes).
 3. **Is it correct?** `/code-review` on the range is a good start; read the diff yourself when it is

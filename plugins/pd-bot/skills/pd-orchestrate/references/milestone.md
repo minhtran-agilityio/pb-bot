@@ -13,6 +13,8 @@ this; its PR goes to `main` and the owner merges it.
   feat/<slug>`), list each ticket PR in it, and mark it ready (`gh pr ready <n>`) at the end.
 - Before that, the whole feature is reviewed once (a fresh reviewer, by the large-ticket
   row of the model table in `run.md`, on the range from `main` to the tip) and tested against user scenarios.
+- Where CI does not run the full check, that reviewer runs it once, last of all: on the tip that goes
+  to `main`, when the review, the scenarios and their fixes are done. No ticket PR gets one of its own.
 
 ## Many small fixes, one PR
 
@@ -27,9 +29,7 @@ the others are in. Each lane brief carries these rules and names what it leaves 
 - Run new e2e files on one server with a few that share their data, not all. Limit servers and builds.
 - The reviewer reverts the riskiest fixes locally to see their tests fail.
 
-Where CI does not run the full check, the last lane's reviewer also runs it on the `feat/<slug>` tip
-after that lane is merged (its brief asks for this exception); the final one still runs. The
-whole-feature review also looks for lanes that contradict each other, lost data, permissions and
+The whole-feature review also looks for lanes that contradict each other, lost data, permissions and
 weakened tests.
 
 ## Scenarios and the feature test

@@ -7,6 +7,10 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Changed
+
+- The full check runs once, as the last step. Tickets into a `feat/*` branch pass on their targeted tests, and where CI does not run it the whole-feature reviewer runs the full check on the tip that goes to main. The early full run for lanes is gone.
+
 ## [0.11.0] — 2026-12-25
 
 ### Added
