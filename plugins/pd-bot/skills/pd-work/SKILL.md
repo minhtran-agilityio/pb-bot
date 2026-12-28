@@ -58,7 +58,7 @@ While you build, not afterwards, note in `specs/<slug>/decision.md` each visible
 ticket, the brief and the prototype leave open or disagree on: | Decision | Other options | Why |, one
 line each. Keep the few (about six at most) that the owner could want otherwise; leave out what follows
 the spec or the design system. With none, write nothing. The owner corrects a choice by its row. One
-that changes behavior or what done means is a `question`, not a row.
+that changes what done means or a behavior table row is a `question`, not a row.
 
 ## Report
 
