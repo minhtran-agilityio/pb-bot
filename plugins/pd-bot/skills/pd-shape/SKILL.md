@@ -22,10 +22,8 @@ cannot show. Order the decisions so each is asked after the ones it depends on. 
 spans parts that share no files or data, shape them as separate designs. When it is too large for
 one session, name which scope items each decision blocks, so `pd-tickets` can order the work.
 
-Before you compare approaches, settle three things with the owner: the user's problem, apart from the
-feature they asked for; which limits are real and which are only how it is done today; and the
-smallest change that solves the problem. That change is one of the options. A slice skips this: its
-prototype already settled it.
+Before you compare approaches, state the user's problem (not the feature asked for), which limits are
+real and which are habit, and the smallest change that solves it; that change is one of the approaches.
 
 Keep a short glossary in the brief as terms come up: each domain word in the owner's meaning, and
 the code's name for it when that differs. Workers and reviewers then use the owner's words, and
