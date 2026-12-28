@@ -29,7 +29,9 @@ Goal: a pushed branch and one open PR that a human can review and merge with con
 - **Summary**: what changed, in two or three sentences.
 - **Why**: the problem, and the ticket id (`Closes #n` when the tracker is GitHub).
 - **Changes**: the behavior changes a reviewer should know, not a file list.
-- **Decisions**: ADR links, or the decisions made on the way and how to reverse each.
+- **Decisions**: ADR links, or the decisions made on the way and how to reverse each. For a
+  UI change, the worker's design decision table (decision, other options, why), so the owner can
+  correct a choice by its row; leave it out when there is none.
 - **Testing**: the real commands run and their counts (for example `pytest: 42 passed`).
 - **Behavior table** (when the brief has one): each row's id, precondition, action and observable
   result, with PASS or FAIL from the `pd-verify` run and its still (`references/ui-evidence.md`):
