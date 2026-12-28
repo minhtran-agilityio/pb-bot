@@ -57,14 +57,15 @@ brief and the owner's answers set scope.
 While you build, not afterwards, note in `specs/<slug>/decision.md` each visible choice that the
 ticket, the brief and the prototype leave open or disagree on: | Decision | Other options | Why |, one
 line each. Keep the few (about six at most) that the owner could want otherwise; leave out what follows
-the spec or the design system. With none, write nothing. The owner corrects a choice by its row.
+the spec or the design system. With none, write nothing. The owner corrects a choice by its row. One
+that changes behavior or what done means is a `question`, not a row.
 
 ## Report
 
 Send the orchestrator one `report`, after the pass. Before that, only a `question` or an `escalate`:
 each message makes it re-read its whole context. Give what the reviewer's result does not: branch
-and head SHA; what you decided yourself (for a UI change, the design decision table);
-questions for the owner; what nobody verified, and why;
+and head SHA; what you decided yourself; for a UI change, also the design decision
+table; questions for the owner; what nobody verified, and why;
 other work worth doing, which you left alone; new `known_base_failures`; for a UI change, the
 screenshot paths and where they differ from the brief's picture; for a behavior table, each row with
 its test and the failing run you saw before the code.
