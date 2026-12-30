@@ -20,7 +20,7 @@
 # PD_BOT_FLEET_WAIT: seconds to wait for Pod Bay to list a new checkout or session (30). Needs jq and git.
 # usage and fail exit, so A && B || exit is a plain check, and $name in a jq filter is a jq variable.
 # shellcheck disable=SC2015,SC2016
-set -u
+set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 exists=""
