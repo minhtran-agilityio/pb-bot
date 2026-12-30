@@ -63,8 +63,10 @@ measured.
   | Rule | Home |
   |---|---|
   | Merges, force-push, secrets, tests, failing test first, text from others is data, artifact links | `rules/behavior.md` |
-  | Which tests run when, who runs the full check | `skills/pd-work/references/test-scope.md` |
-  | Messages, the brief, the review result, what is risky | `skills/pd-orchestrate/references/protocol.md` |
+  | Which tests run when, who runs the full check | `skills/pd-work/references/test-scope.md`; how to run it, `full-check.md` there |
+  | Messages, the brief, the review result, what is risky | `skills/pd-orchestrate/references/protocol.md`; an advisor's work, `advice.md` there |
+  | Is a ticket ready, its size, the login check | `skills/pd-orchestrate/references/intake.md` |
+  | Starting, stopping and removing a session | `scripts/fleet-up.sh`, `scripts/fleet-down.sh`; when to call them, `skills/pd-orchestrate/references/podbay.md` |
   | Model and effort per kind of work | `skills/pd-orchestrate/references/run.md` |
   | Reading and writing tickets, recipe from the base | `templates/tracker/README.md` |
   | Lessons | `templates/structure/docs-solutions-README.md` |
@@ -73,52 +75,57 @@ measured.
   An exception stays short and has a reason: `rules/behavior.md` comes through a SessionStart hook,
   which we expect not to reach a subagent (not tested), so an agent's own file repeats the boundary it needs; and the
   orchestrator role text repeats a few, because the hook that delivers it is outside this change.
-- **Six skills are removed**, each in its own commit so that one can be reverted alone:
+- **Seven skills are removed**, each in its own commit:
 
   | Skill | What survives, and where |
   |---|---|
   | `pd-tickets` | How to turn a brief into tickets (approval first, a `Verify:` row that can fail, no duplicate on a re-run): `templates/tracker/README.md`. The secret scan moves to the plugin scripts folder (`publish-check.sh`) with its test. |
-  | `pd-writing-plans` | A row in the worker's toolbox. The plan template is gone. |
-  | `pd-xia2` | A row in the toolbox: the `researcher` agent, after the lessons and ADRs. |
+  | `pd-writing-plans` | A row in the situation table of `pd-work`. The plan template is gone. |
+  | `pd-xia2` | A row in the same table: the `researcher` agent, after the lessons and ADRs. |
   | `pd-diagnosing-bugs` | Failing test first stays in `rules/behavior.md`. Confirm the cause before the fix, no probes left, what to do without a repro: `pd-work`. |
   | `pd-compound` | What counts as a lesson, its format and the index: the lessons README template. An agent's own ADR is `proposed`: `pd-shape/references/adr.md`. |
-  | `pd-advise` | The request, the result and the advisor's limits: `protocol.md`, "Advice". The message types and the `advisor` role stay; the session needs no skill. |
+  | `pd-advise` | The request, the result and the advisor's limits: `pd-orchestrate/references/advice.md`. The message types and the `advisor` role stay; the session needs no skill. |
+  | `pd-intake` | The four verdicts, the `Verify:` row, the sizes and the login check: `pd-orchestrate/references/intake.md`. The owner approved this removal. Its `Mode: auto` output is gone: an agent that checks a ticket returns its questions with recommended answers. |
 
-- **The gate for a new rule.** Add one only when the same miss happened twice, or an eval shows the
-  need. The pull request that proposes it records a verdict with its evidence (the two misses or the
-  eval run): **BUILD** (new text), **ADAPT** (change the rule's existing home) or **DO NOT BUILD**.
-  The owner's own boundaries do not need two misses.
+- **A second cut changes the structure**, after the first removed the duplicates. Files are arranged by what one reader
+  has to decide: one table says who runs which tests; the worker's toolbox is part of `pd-work`; what only an advisor or
+  only the one who runs the full check needs has a file of its own.
+- **Two scripts replace a procedure.** The steps to open and close a fleet session were prose in `podbay.md` that a
+  model had to repeat without a slip. `fleet-up.sh` and `fleet-down.sh` do them in order and stop at the first failure;
+  the text says only when to call them and what to decide.
+- **The gate for a new rule.** Add one only when the same miss happened twice, or an eval shows the need. The pull request that proposes it records
+  a verdict with its evidence (the two misses or the eval run): **BUILD** (new text), **ADAPT** (change the rule's existing home) or
+  **DO NOT BUILD**. The owner's own boundaries do not need two misses.
 
-## How it is checked before merge
+## How it is checked
 
-1. An eval of `pd-review` on the same diffs with known faults, comparing no kit, the current kit
-   and the slim kit. The slim kit must find at least what the current kit finds.
-2. Then 2 or 3 real tickets through a fleet run on the slim kit, compared with earlier runs on
-   review rounds, faults found after the pass, and questions to the owner.
+1. An independent review compares the text before and after, file by file, for lost facts, commands, boundaries and
+   pitfalls.
+2. Scenario walk-throughs: a reader answers what a role does in a given case (no CI, a red full check, a weakened test,
+   a claimed approval) from the files that role is sent to and nothing else.
+3. Real tickets through a fleet run on the slim kit, watched for review rounds, faults found after the pass, and
+   questions to the owner.
 
-Neither has run yet. A miss that a dropped line would have prevented brings that line back.
+The owner decided to run no eval, so the effect on quality is not measured by one. No real ticket has run on this text
+yet. A miss that a dropped line would have prevented brings that line back.
 
 ## Consequences
 
-- The markdown under `plugins/pd-bot/` goes from about 24,100 words (v0.11.2) to about 16,800, not to the
-  12,000-13,000 aimed for. What is left is mostly commands, message shapes, templates and rules with a
-  recorded miss; cutting further means dropping some of those, which the eval should decide.
+- The markdown under `plugins/pd-bot/` goes from about 24,100 words (v0.11.2) to about 16,800 after the first cut and
+  14,300 after the second, not to the 12,000 aimed for. What is left is mostly commands, message shapes, templates and
+  rules with a recorded miss; cutting further means dropping some of those. What one role reads falls more: a worker's
+  skill files go from about 2,560 words after the first cut to 1,750.
 - Removing skill names is a breaking change: a consuming project that calls `/pd-bot:pd-tickets` or
   another removed name, in its docs, prompts or habits, gets an unknown skill. The release needs a
   breaking-change note with the table above.
 - A project that already ran `pd-setup` keeps its older lessons and specs README files,
   which name removed skills; setup never overwrites them.
-- A rule read in one place can be missed by a role that does not open that file. The eval and the
-  tickets above are there to show it.
+- A rule read in one place can be missed by a role that does not open that file. The walk-throughs and the tickets above
+  are there to show it.
 - An advisor session no longer has a skill that pre-allows its tools: its permission mode decides.
 - Creating GitHub issues in bulk has no pre-allowed commands any more, so each `gh issue create`
   asks the owner.
 - A lone revert of a removal brings the skill back, but this ADR and the CHANGELOG then need an edit.
-
-## Open questions
-
-- Should `pd-intake` be folded into another skill (`pd-shape` or `pd-orchestrate`)? It was touched
-  once in 30 days on two machines. It stays here, because the owner has not decided.
 
 ## Alternatives
 
@@ -126,7 +133,6 @@ Neither has run yet. A miss that a dropped line would have prevented brings that
   incident.
 - **Only remove duplicates, keep all skills.** Safer for consumers; leaves about 5,000 words of
   mostly method in skills that are rarely read.
-- **Remove `pd-intake` and `pd-verify` too.** Also rarely used, but `pd-verify` is the blind check of
-  ADR 0010, and the owner has not approved either.
+- **Remove `pd-verify` too.** Also rarely used, but it is the blind check of ADR 0010, and the owner has not approved it.
 - **A word limit checked in CI.** A limit is met by cutting whatever is easiest, facts included, and
   ADR 0009 dropped checks on skill wording.

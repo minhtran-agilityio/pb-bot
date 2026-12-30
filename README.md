@@ -42,7 +42,7 @@ See [plugins/pd-bot/skills/README.md](plugins/pd-bot/skills/README.md) for every
 | Orchestrator | `pd-orchestrate` | Splits and routes the work, keeps the run notes, watches the machine's capacity, stops each session once its work is reported, pushes and opens the PRs |
 | Worker | `pd-work` | Builds one ticket by its own method and reports what it ran |
 | Reviewer | `pd-review` | A different session: runs the tests and judges the work against the request |
-| Advisor | none (`protocol.md`, "Advice") | A strong-model session that researches a problem when the orchestrator is stuck |
+| Advisor | none (`plugins/pd-bot/skills/pd-orchestrate/references/advice.md`) | A strong-model session that researches a problem when the orchestrator is stuck |
 
 For a milestone, the tickets go into one `feat/<slug>` branch, and the owner merges that branch into main. `/pd-bot:pd-shape` turns an idea into a brief, and a large brief into several tickets.
 
