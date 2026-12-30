@@ -127,7 +127,8 @@ read each one, because a cancelled or missing job is no pass and `gh pr checks` 
 
 - Base `feat/*`: once the review passed, and CI where it runs on that PR, merge with a plain
   `gh pr merge <n>`. A fix where the worker decided a requirement the ticket left open waits for the owner
-  instead. Before the branch goes to `main`, the full check applies, also when it holds a single ticket.
+  instead. Before the branch goes to `main`, also with a single ticket, the full check runs on its tip
+  (`pd-work/references/test-scope.md` names who runs it).
 - Any other base: the owner merges, through the merge guard's prompt; you never merge it.
 
 When the base moves after the pass, a round per commit is waste (38 minutes in one run), but a decision that

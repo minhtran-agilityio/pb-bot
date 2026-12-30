@@ -33,17 +33,20 @@ does; when it does not, the reviewer reads the CI config:
   targeted tests passed, on the head it is about to pass.
 - **A ticket into `feat/*`** passes on its targeted tests. The full check runs once for the whole
   feature, on the tip that goes to `main`: by CI on the feature PR, else by the whole-feature reviewer
-  (`pd-orchestrate/references/milestone.md`).
+  (`pd-orchestrate/references/milestone.md`), or, when the branch holds a single ticket, by that ticket's
+  own reviewer.
+- **You**, when there is no reviewer, as when `pd-finishing-a-development-branch` is used alone, the PR goes
+  into `main` and CI does not cover it: last, on the head you push. If it cannot run, the PR says so.
 
 After a full check has finished, a later head runs only what the new commits touched and every test
 that failed in it. The full check runs again only when a fix went beyond the findings or failures, a
 merge of the base conflicted in code or tests (not only docs or the CHANGELOG), or, for a feature,
-another ticket that changed code or tests landed after it. A `pass` names the SHA it ran on. Exit 75, a
-timeout or a stopped run is no run.
+another ticket that changed code or tests landed after it. A `pass` names the SHA it ran on. Exit 75 (the
+wait below ran out), a timeout or a stopped run is no run.
 
 Run it as `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-heavy.sh -- <full command>` (with the real path), so
 heavy runs on one machine take turns: two at once overload it, and tests then fail that pass alone.
-Exit 75 means the wait ran out and nothing ran. `fleet-usage.sh` sees a heavy run only by that call or
+`fleet-usage.sh` sees a heavy run only by that call or
 by a `run-tests.sh`.
 
 ## A red full check

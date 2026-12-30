@@ -13,6 +13,9 @@ Goal: a pushed branch and one open PR that a human can review and merge with con
    Skip what already ran on this exact head SHA, such as a reviewer's pass, and say so. A failing branch
    is not ready to push: fix it or report what fails. A branch built from a behavior table also needs
    that table's `pd-verify` result on this head, with no FAIL row.
+   For a PR into `main` whose full check neither CI nor a reviewer runs, run it here, once, last
+   (`test-scope.md`, "Full check"). Never present the PR as finished without it: if it cannot run, say so
+   under Testing.
 3. Push (`git push -u origin <branch>`) and open one PR against the base with `gh pr create`. A UI
    change needs before and after screenshots on it: `references/ui-evidence.md` (skip when the caller
    says a later step attaches them).
