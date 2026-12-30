@@ -17,7 +17,7 @@ The table of model and effort per kind of work is in
 It gives starting points; the orchestrator picks per task from how hard it is.
 
 - Orchestrator: Opus 5.6. Coding tasks start on Sonnet 5.6 at effort `medium`; `fleet-settings.sh` writes that effort unless you pass `--effort`.
-- Advisor (`advisor`, `pd-advise`): Opus 5.6; Fable 5.2 when Opus advice did not unblock the work or for a high-stakes architecture decision. Ask it when stuck, not as a fixed step.
+- Advisor (the `advisor` agent, or an advisor session): Opus 5.6; Fable 5.2 when Opus advice did not unblock the work or for a high-stakes architecture decision. Ask it when stuck, not as a fixed step.
 - Pass `model` to an agent that has no model in its frontmatter: otherwise it inherits the main session's model.
 - For less thinking, lower the effort rather than adding prompt text. Run independent tasks in parallel.
 

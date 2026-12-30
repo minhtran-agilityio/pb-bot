@@ -17,7 +17,6 @@ is a session of its own. A prototype slice (ADR 0010) goes from one owner-confir
 | `pd-shape` | An owner-confirmed `specs/<slug>/brief.md` (in slice mode with a behavior table); a design note when useful; an ADR PR only for an accepted repo-level decision |
 | `pd-work` | Commits on its branch and a short plain report |
 | `pd-review` | `pass` or `changes` with findings, from tests the reviewer ran |
-| `pd-advise` | A solution with diagnosis and risks |
 | `pd-verify` | A PASS or FAIL table from assertions, a still per row |
 | `pd-finishing-a-development-branch` | Tests run, branch pushed, one PR; never merges |
 | `pd-orchestrate` | One PR per ticket, a final report; stops each session once it has reported |

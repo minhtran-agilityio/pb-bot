@@ -110,7 +110,7 @@ ticket's own work, or a change on main to what "done" means, is no new ask and r
 Read the evidence yourself first: often the brief was wrong or missed a fact. Retry a few times, with what was
 missing: a better brief, a stronger model or more effort. A `pd-bot:advisor` question (Opus 5.6) is cheap.
 
-A `pd-bot:pd-advise` session on Fable 5.2 in its own workspace is for a problem the Opus advice did not unblock or a high-stakes design call.
+An advisor session (`protocol.md`, "Advice") on Fable 5.2 in its own workspace is for a problem the Opus advice did not unblock or a high-stakes design call.
 
 After that, ask the owner one specific question with the evidence, the options and your recommendation. Waiting
 never counts as approval. Always answer an agent that sent `escalate`.
