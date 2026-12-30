@@ -9,7 +9,7 @@ apply.
 
 | File | Written by | What it holds |
 |---|---|---|
-| `intent.md` | `pd-intake`; `pd-shape` adds to it | The request verbatim, the goal, acceptance criteria `AC<n>`, out of scope, verdict, depth and confirmed decisions. |
+| `intent.md` | `pd-orchestrate`, intake; `pd-shape` adds to it | The request verbatim, the goal, acceptance criteria `AC<n>`, out of scope, verdict, depth and confirmed decisions. |
 | `plan.md` | `pd-work`, many moving parts | The steps, each with its files and a check. |
 | `brief.md` | `pd-shape` | The feature brief the owner confirmed; for a prototype slice, the behavior table B1..Bn that the tests, the browser check and the PR use. |
 | `prototype.html` | `pd-shape` (slice mode) | The prototype the slice was shaped from. Not used when `.claude/pd-bot.json` names a tracked `prototype` file. |

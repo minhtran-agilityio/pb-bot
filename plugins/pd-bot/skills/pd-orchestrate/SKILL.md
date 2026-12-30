@@ -22,6 +22,7 @@ pull request, or as a clear report of why it did not. How you split the work is 
 
 ## Where things are
 
+- `references/intake.md`: is a ticket ready, and how big.
 - `references/run.md`: notes, capacity, the brief, review, retries, merging, the report.
 - `references/podbay.md`: Pod Bay commands, starting and stopping sessions, clean-up.
 - `references/protocol.md`: the message, brief and result shapes that every role reads.

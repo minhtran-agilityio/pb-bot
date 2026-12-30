@@ -34,7 +34,7 @@ Rules for every recipe:
 
 ## Tickets from a brief
 
-Each ticket should pass `pd-intake` as READY, so a run starts it with no new question.
+Each ticket should be ready as it stands, so a run starts it with no new question.
 
 - Split by outcome, not by layer: one ticket, one PR, one result a reviewer can check. Settle an open owner
   decision first; it is not a ticket.

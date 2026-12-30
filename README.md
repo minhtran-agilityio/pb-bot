@@ -22,7 +22,7 @@ Skills are Markdown prompt programs you summon with `/pd-bot:skill-name`. The ha
 ticket -> intake (verdict + size) -> shape when unclear -> build -> one independent review -> PR
 ```
 
-- `/pd-bot:pd-intake` says whether a ticket is ready (READY, CONFIRM, GRILL or BLOCKED) and how big it is (S, M or L).
+- Intake, the first step of `/pd-bot:pd-orchestrate`, says whether a ticket is ready (READY, CONFIRM, GRILL or BLOCKED) and how big it is (S, M or L).
 - An unclear or important ticket goes to `shape`, which settles the open decisions with the owner first.
 - A bug fix starts from a failing repro test.
 - The worker chooses its own method: a plan, research, subagents, or none of these.

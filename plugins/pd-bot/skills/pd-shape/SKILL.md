@@ -69,7 +69,8 @@ A prototype or idea too large for one ticket becomes several: `${CLAUDE_PLUGIN_R
 ## Auto mode
 
 A prototype or a slice needs an owner: stop and say so. Otherwise do not ask: return each recommended
-answer in `decisions[]`, with the fields and `needs_advisor` of `pd-intake`'s auto mode. Set
+answer in `decisions[]`, (`{title, context, options, decision, why, consequences, how_to_reverse, confidence, needs_review}`), and
+`needs_advisor: true` with the question when you are blocked or unsure. Set
 `needs_review: true` only for a question the owner left unanswered, unless the caller says otherwise. At
 depth M and L write `design.md`; a design that is also an ADR goes in `decisions[]` with `stage: design`.
 Write no ADR file and no comment unless the caller asks.

@@ -4,7 +4,7 @@ Skills run as `/pd-bot:<skill>`; an agent type is `pd-bot:<role>`. Each skill st
 behind its rules, and what done looks like; the agent using it picks the method. The `SKILL.md` of each
 skill is the source for its behavior.
 
-A ticket needs an owner request clear enough to start (`pd-intake`, or `pd-shape` when decisions are open), a
+A ticket needs an owner request clear enough to start (`pd-orchestrate`, intake, or `pd-shape` when decisions are open), a
 worker who owns it end to end (`pd-work`), one independent review of the finished diff against the owner's
 verbatim request (`pd-review`), and a PR that a human merges. In a fleet run (`pd-orchestrate`) each of these
 is a session of its own. A prototype slice (ADR 0010) goes from one owner-confirmed behavior table to the PR:
@@ -13,7 +13,7 @@ is a session of its own. A prototype slice (ADR 0010) goes from one owner-confir
 | Skill | What it leaves behind |
 |---|---|
 | `pd-setup` | Scaffold, project file or `## Run and test` proposal, merged deny rules, `specs/` ignored, orchestrator role choice, token trim, tracker recipe |
-| `pd-intake` | READY / CONFIRM / GRILL / BLOCKED, a size S / M / L, `specs/<slug>/intent.md` |
+
 | `pd-shape` | An owner-confirmed `specs/<slug>/brief.md` (in slice mode with a behavior table); a design note when useful; an ADR PR only for an accepted repo-level decision |
 | `pd-work` | Commits on its branch and a short plain report |
 | `pd-review` | `pass` or `changes` with findings, from tests the reviewer ran |

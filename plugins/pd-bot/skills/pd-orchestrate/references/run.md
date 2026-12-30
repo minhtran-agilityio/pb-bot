@@ -14,7 +14,7 @@ or start a session, so a resumed run does not do it twice.
 Read tickets with the project's tracker recipe (`.claude/pd-bot/tracker.md`; its `List` line for a
 milestone); without one, the owner pastes the text. The project file
 (`${CLAUDE_PLUGIN_ROOT}/templates/project/README.md`) feeds the briefs' `tests` and `scope`, the order of
-tickets and the risk. `pd-bot:pd-intake` (one agent per ticket, in parallel) gives a readiness verdict and a
+tickets and the risk. `intake.md` (one agent per ticket, in parallel) gives a readiness verdict and a
 depth; a depth the owner set (a `depth:` label or line) wins. A ticket that needs design work goes through
 `pd-bot:pd-shape` with the owner. Ask the owner all questions together.
 
