@@ -17,6 +17,8 @@ tickets at once with Pod Bay sessions. Hooks block secrets in commits and ask be
 - Design in force: goals and criteria instead of procedures (ADR 0008); bash only (ADR 0009); a
   prototype slice goes from one owner-confirmed behavior table to tests, one blind `pd-verify` run and
   the PR (ADR 0010; no slice has run through it yet); tickets through the project's tracker recipe.
+- Proposed, not decided: ADR 0011 (only text a model cannot know, one home per rule, six skills removed).
+  Its eval and real tickets have not run.
 - Since v0.10.0 a fleet run uses one brief file per ticket, one report after the pass, and one
   full check: CI, or the reviewer when CI does not cover it.
 - Not measured yet: whether that saves tokens and time. Gyre measures its next tickets with

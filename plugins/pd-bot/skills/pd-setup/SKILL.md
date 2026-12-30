@@ -8,9 +8,9 @@ allowed-tools: Read, Write, Edit, Bash, AskUserQuestion
 # Setup
 
 Run once per project, after `claude plugin install pd-bot@pd-bot`, in the project root
-(`${CLAUDE_PROJECT_DIR}`). Every step is safe to run twice. Say what each step did. Show the owner each
-file or settings change and write it only after they agree (AskUserQuestion); merge keys into a file
-that exists.
+(`${CLAUDE_PROJECT_DIR}`). Every step is safe to run twice. Say what each step did. Except for
+the scaffold and the `.gitignore` line, show the owner each change and write it only after they agree
+(AskUserQuestion); merge keys into a file that exists.
 
 1. **Scaffold.** Run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/init-structure.sh --root ${CLAUDE_PROJECT_DIR}`.
    It creates `specs/` and `docs/solutions/` README files, and never overwrites.

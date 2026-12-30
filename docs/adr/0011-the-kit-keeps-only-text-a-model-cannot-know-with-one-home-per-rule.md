@@ -70,8 +70,8 @@ measured.
   | Lessons | `templates/structure/docs-solutions-README.md` |
   | ADRs | `skills/pd-shape/references/adr.md` |
 
-  An exception stays short and has a reason: a subagent does not get `rules/behavior.md`, which a
-  SessionStart hook delivers, so an agent's own file repeats the boundary it needs; and the
+  An exception stays short and has a reason: `rules/behavior.md` comes through a SessionStart hook,
+  which we expect not to reach a subagent (not tested), so an agent's own file repeats the boundary it needs; and the
   orchestrator role text repeats a few, because the hook that delivers it is outside this change.
 - **Six skills are removed**, each in its own commit so that one can be reverted alone:
 
@@ -100,6 +100,9 @@ Neither has run yet. A miss that a dropped line would have prevented brings that
 
 ## Consequences
 
+- The markdown under `plugins/pd-bot/` goes from about 24,100 words (v0.11.2) to about 16,700, not to the
+  12,000-13,000 aimed for. What is left is mostly commands, message shapes, templates and rules with a
+  recorded miss; cutting further means dropping some of those, which the eval should decide.
 - Removing skill names is a breaking change: a consuming project that calls `/pd-bot:pd-tickets` or
   another removed name, in its docs, prompts or habits, gets an unknown skill. The release needs a
   breaking-change note with the table above.
@@ -107,6 +110,7 @@ Neither has run yet. A miss that a dropped line would have prevented brings that
   which name removed skills; setup never overwrites them.
 - A rule read in one place can be missed by a role that does not open that file. The eval and the
   tickets above are there to show it.
+- An advisor session no longer has a skill that pre-allows its tools: its permission mode decides.
 - Creating GitHub issues in bulk has no pre-allowed commands any more, so each `gh issue create`
   asks the owner.
 - A lone revert of a removal brings the skill back, but this ADR and the CHANGELOG then need an edit.
