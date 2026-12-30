@@ -28,11 +28,10 @@ With `Mode: auto` the caller cannot answer: take the recommended option on any a
 
 ## PR body
 
-- **Summary**, in two or three sentences, and **Why**: the problem and the ticket id (`Closes #n` on GitHub).
-- **Changes**: the behavior changes a reviewer should know, not a file list.
+- **Summary**, **Why** (with the ticket id; `Closes #n` on GitHub) and **Changes** (behavior, not a file list).
 - **Decisions**: ADR links, or the decisions made on the way and how to reverse each. For a UI change also the worker's
   design decision table (decision, other options, why), so the owner can correct a choice by its row.
-- **Testing**: the real commands run and their counts (`pytest: 42 passed`).
+- **Testing**: the real commands run and their counts.
 - **Behavior table**, when the brief has one: each row's id, precondition, action and observable result, with PASS or FAIL
   and its still from the `pd-verify` run. The merge is judged against it.
-- **Risk**, **How to revert** (the exact command) and **Notes** (follow-ups, limitations, open questions).
+- **Risk**, **How to revert** (the exact command) and **Notes**.

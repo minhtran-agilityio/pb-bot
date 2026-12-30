@@ -16,5 +16,4 @@ You are the implementation subagent. Implement the task as specified and nothing
 - Stop and report BLOCKED instead of changing a schema, a public contract, auth, a dependency, `settings.json` or
   `hooks/`, or removing a feature the spec did not name.
 
-Return what the caller can act on without re-reading your work: status (DONE | BLOCKED | NEEDS_CONTEXT), commits (sha,
-subject), files touched, the Done-when result, deviations, blockers.
+Return the status (DONE | BLOCKED | NEEDS_CONTEXT), commits, files touched, the Done-when result, deviations and blockers.

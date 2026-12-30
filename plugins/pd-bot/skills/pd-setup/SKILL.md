@@ -23,20 +23,18 @@ owner each change and write it only after they agree (AskUserQuestion); merge ke
    show the diff, then run it without `--dry-run`. It adds `.env` read and
    edit, force-push, and push to main or master, and keeps every existing rule. Exit 3: `jq` is missing. Exit 2: the
    file is not valid JSON or has a wrong type, and is untouched.
-4. **Merge guard (nothing to install).** Tell the owner: the `merge-guard.sh` hook asks about every merge whose base is
-   not `feat/*`, and they approve one named PR in its prompt. Setup writes no allow rule for `gh pr merge`, because no
-   command-text rule can see the PR base; to let a run merge ticket PRs into `feat/<slug>`, the owner adds one to their
-   own settings. Plugin hooks are not proven to fire for workflow agents, so the guard is a second line, not a reason to
-   allow the merge.
+4. **Merge guard (nothing to install).** Tell the owner: `merge-guard.sh` asks about every merge whose base is not
+   `feat/*`, and they approve one named PR in its prompt. Write no allow rule for `gh pr merge`, because no rule can see
+   the PR base: an owner who wants runs to merge ticket PRs into `feat/<slug>` adds it to their own settings. Plugin
+   hooks are not proven to fire for workflow agents, so the guard is a second line.
 5. **Ignore specs.** Add `specs/` to `.gitignore`, unless a line says it or the project tracks files under `specs/`.
-6. **Orchestrator role.** Only when `podbay-dev` or `podbay` is on `PATH`: the session of the main workspace (`src`) is
-   the orchestrator and delegates hands-on work. Ask whether to keep that (write nothing) or switch it off
-   (`{"orchestrator": "off"}` in `.claude/pd-bot.json`; `PD_BOT_ROLE=none` does it for one session).
+6. **Orchestrator role.** Only when `podbay-dev` or `podbay` is on `PATH`: ask whether the session of the main workspace
+   (`src`) stays the orchestrator, which delegates hands-on work (write nothing), or not (`{"orchestrator": "off"}` in
+   `.claude/pd-bot.json`; `PD_BOT_ROLE=none` does it for one session).
 7. **Token trim.**
    `bash ${CLAUDE_SKILL_DIR}/scripts/merge-trim.sh --dry-run ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-trim.json ${CLAUDE_PROJECT_DIR}/.claude/settings.json`,
    show the diff, then merge. A cap belongs in `~/.claude/settings.json`, not here. Offer `--subagent-cache-1h` on the
-   same command: it writes `"subagentPromptCacheTtl": "1h"`, so a subagent that waits on a long run does not write its
-   context again.
+   same command: it writes `"subagentPromptCacheTtl": "1h"`, for subagents that wait on long runs.
 8. **Tracker recipe.** Unless `.claude/pd-bot/tracker.md` exists, ask where the tickets live. GitHub issues or Tazko:
    copy `github.md` or `tazko.md` from `${CLAUDE_PLUGIN_ROOT}/templates/tracker/` (contract: its `README.md`) and fill
    in what the owner names (for Tazko the board and list). Another tracker: the same lines with the owner's commands or

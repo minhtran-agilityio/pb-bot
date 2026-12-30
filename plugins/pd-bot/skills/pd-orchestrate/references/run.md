@@ -9,7 +9,7 @@ verbatim; workspaces kept and why. Read them before you push, open a PR or start
 
 - Tickets that change the same files or need each other's code run in sequence, or the later one is stacked on the
   earlier branch, which is then its base everywhere, the PR included.
-- One ticket per worker context, also when several share a PR: one worker with three screens compacted four times.
+- One ticket per worker context, also when several share a PR: more makes the session compact again and again.
 - Before parallel work, the briefs hand out what git does not flag as a conflict: the next migration and list numbers,
   and one writer or an order for each hot file.
 - Before each session, check `free -g`, `df -h`, `nproc`, `uptime` and `podbay-dev ls` (other people's sessions count):
@@ -25,8 +25,8 @@ verbatim; workspaces kept and why. Read them before you push, open a PR or start
 One file per ticket, shaped as in `protocol.md`:
 
 - `tests` names who runs the full check (`pd-work/references/test-scope.md`): read whether a CI config runs it on a PR
-  into this ticket's base, and which part. It is never a `done_when` item: worker and reviewer each run those, which took
-  26 of one ticket's 33 minutes. Before the first one, `command -v` its tools; report a missing one.
+  into this ticket's base, and which part. It is never a `done_when` item: worker and reviewer would each run it. Before
+  the first one, `command -v` its tools; report a missing one.
 - `tests` also names the known-failures file (test name, base SHA, failure line), tracked or in `localFiles`. Start it
   before the first review. You add each proven base failure, and each test a `review-result` names as `load-dependent`
   (it failed in the full check and passed alone), marked so.
@@ -83,9 +83,9 @@ cancelled or missing job is no pass, and `gh pr checks` exits 0 for a cancelled 
   also with a single ticket, the full check runs on its tip.
 - **Any other base**: the owner merges, through the merge guard's prompt. You never do.
 
-**The base moved after the pass.** A round per commit is waste (38 minutes in one run), but a decision that landed there
-can change what "done" means (twice in that run). Right before the merge, or before you ask the owner for it, read what
-landed in the ticket's spec, prototype or design source since the brief's base SHA:
+**The base moved after the pass.** A round per commit is waste, but a decision that landed there can change what "done"
+means. Right before the merge, or before you ask the owner for it, read what landed in the ticket's spec, prototype or
+design source since the brief's base SHA:
 
 - It changes "done": update the brief and reopen the ticket with `findings`; its review covers the changed `done_when`
   too.

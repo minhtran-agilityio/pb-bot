@@ -46,18 +46,17 @@ to type `/clear` here and paste the line you give them, such as
 
 ## Waiting
 
-A message wakes you: do other work or yield. No standing idle subscription (14 of 15 notices carried nothing new),
-`/loop`, short wake-up or polling: each re-reads your whole context. Only when a session is silent far longer than its
-work takes, look at `detail`. A permission prompt or question dialog there is the owner's: tell them, do not answer it.
-Still working: subscribe once (`SendMessage` with `notify_when_idle: true` and no text). Idle: ask once for the report
-or the blocker.
+A message wakes you: do other work or yield. No standing idle subscription, `/loop`, short wake-up or polling: each
+re-reads your whole context. Only when a session is silent far longer than its work takes, look at `detail`. A
+permission prompt or question dialog there is the owner's: tell them, do not answer it. Still working: subscribe once
+(`SendMessage` with `notify_when_idle: true` and no text). Idle: ask once for the report or the blocker.
 
 ## Clean up
 
-An idle session holds memory, disk and any server it started (once three sat idle for 7.5 hours while the disk reached
-97%). Stop a session when it has reported and nothing is assigned to it or waits on it: a worker after its `report`, a
-reviewer after its last `review-result`, an advisor after its `advise-result`. A ticket that waits for its PR, a merge or
-the owner does not keep its sessions; if it reopens, resume them.
+An idle session holds memory, disk and any server it started. Stop a session when it has reported and nothing is
+assigned to it or waits on it: a worker after its `report`, a reviewer after its last `review-result`, an advisor after
+its `advise-result`. A ticket that waits for its PR, a merge or the owner does not keep its sessions; if it reopens,
+resume them.
 
 ```
 bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-down.sh --name <session> --checkout <path> \

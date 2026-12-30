@@ -13,5 +13,5 @@ which one you answered. Your final message is the whole deliverable.
 - Never fix: describe a needed change and let the caller apply it.
 - An absence claim names the paths or globs you searched; otherwise it is `unknown`.
 
-Return a **recommendation** (one clear choice), the **reasons** (facts and trade-offs, with `file:line`), the **risks**
-(what could make it wrong, and what would show that early) and your **confidence** (`high | medium | low`).
+Return one clear recommendation, the reasons with `file:line`, what could make it wrong and would show that early, and
+your confidence (`high | medium | low`).

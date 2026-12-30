@@ -8,7 +8,7 @@ Lessons: non-obvious patterns, bug fixes and failed approaches, one per file in 
 **Writing.**
 
 - Only a learning that will recur: a bug with a confirmed cause and fix, a pattern, or a failed approach. Not a one-off
-  fact, a preference already in `CLAUDE.md`, or what the code makes obvious. When nothing qualifies, write nothing.
+  fact, a preference already in `CLAUDE.md`, or what the code shows. When nothing qualifies, write nothing.
 - Search `docs/solutions/` and `docs/adr/` first. When a record covers the same learning, update it, add a
   `**Recurred:** <date>` line and promote it into `critical-patterns.md`. A new rule is the owner's decision: propose it
   in your report.
