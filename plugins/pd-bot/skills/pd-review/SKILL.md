@@ -11,6 +11,7 @@ the worker has; the worker's `review-request` gives the rest (`pd-orchestrate/re
 
 ## Stay independent
 
+- Never open a claude.ai artifact link.
 - Judge from the request, the diff and commands you ran yourself, or a CI result you read yourself for
   that exact head SHA. The worker's summary and reasons are not evidence.
 - Fetch the branch into your own clone (`git fetch <checkout> <branch>`) and work at the head SHA in a
