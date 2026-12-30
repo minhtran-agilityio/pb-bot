@@ -8,44 +8,35 @@ allowed-tools: Read, Write, Grep, Glob, Bash
 
 Goal: a pushed branch and one open PR that a human can review and merge with confidence.
 
-1. Find the branch, its base and the changes (`git diff --stat <base>...HEAD`). Ask the owner only
-   if the base is unclear.
-2. Verify: run the tests this branch can affect
-   (`${CLAUDE_PLUGIN_ROOT}/skills/pd-work/references/test-scope.md`). Skip what already ran on this
-   exact head SHA, such as a reviewer's pass, and say so. Leave the full suite to CI when CI runs
-   it. A failing branch is not ready to push; fix it or report what fails.
-3. Push without force: `git push -u origin <branch>`.
-4. Open one PR against the base with `gh pr create`. A UI change needs before and after screenshots
-   on the PR: `references/ui-evidence.md` (skip when the caller says a later step attaches them).
-   A branch built from a behavior table needs that table's `pd-verify` result on this head; a FAIL
-   row means the branch is not ready.
-5. Link the PR on the ticket with the `Link PR` line of the project's tracker recipe
-   (`.claude/pd-bot/tracker.md`), after showing the owner the text. Without a recipe, the PR
-   body's ticket id is the link.
-6. Return the URL. A human reviews and merges.
+1. Find the branch and its base; ask the owner only if the base is unclear.
+2. Run the tests this branch can affect (`${CLAUDE_PLUGIN_ROOT}/skills/pd-work/references/test-scope.md`).
+   Skip what already ran on this exact head SHA, such as a reviewer's pass, and say so. A failing branch
+   is not ready to push: fix it or report what fails. A branch built from a behavior table also needs
+   that table's `pd-verify` result on this head, with no FAIL row.
+3. Push (`git push -u origin <branch>`) and open one PR against the base with `gh pr create`. A UI
+   change needs before and after screenshots on it: `references/ui-evidence.md` (skip when the caller
+   says a later step attaches them).
+4. Link the PR on the ticket with the `Link PR` line of `.claude/pd-bot/tracker.md`, after showing the
+   owner the text. Without a recipe, the ticket id in the PR body is the link.
+5. Return the URL. A human reviews and merges.
 
 ## PR body
 
 - **Summary**: what changed, in two or three sentences.
 - **Why**: the problem, and the ticket id (`Closes #n` when the tracker is GitHub).
 - **Changes**: the behavior changes a reviewer should know, not a file list.
-- **Decisions**: ADR links, or the decisions made on the way and how to reverse each. For a
-  UI change, add the worker's design decision table (decision, other options, why), so the owner can
-  correct a choice by its row; leave it out when there is none.
+- **Decisions**: ADR links, or the decisions made on the way and how to reverse each. For a UI change,
+  the worker's design decision table (decision, other options, why), when there is one, so the owner
+  can correct a choice by its row.
 - **Testing**: the real commands run and their counts (for example `pytest: 42 passed`).
 - **Behavior table** (when the brief has one): each row's id, precondition, action and observable
-  result, with PASS or FAIL from the `pd-verify` run and its still (`references/ui-evidence.md`):
-  the merge is judged against this table.
+  result, with PASS or FAIL and its still from the `pd-verify` run: the merge is judged against it.
 - **Risk**: what could break and how likely.
 - **How to revert**: the exact command.
 - **Notes**: follow-ups, limitations, open questions.
 
-## Safety
+The branch may hold work you did not write: never merge, force-push, amend, `git clean` or discard, and
+stage named files, not `git add -A`.
 
-Never merge, force-push, amend, `git clean` or discard work: the branch may hold work you did not
-write, and the owner decides the merge. Stage named files, not `git add -A`.
-
-## Auto mode
-
-With `Mode: auto` the caller cannot answer: take the recommended option on any ambiguity and list
-it under Decisions in the PR body. When tests keep failing, stop and report instead of pushing.
+With `Mode: auto` the caller cannot answer: take the recommended option on any ambiguity and list it
+under Decisions. When tests keep failing, stop and report instead of pushing.

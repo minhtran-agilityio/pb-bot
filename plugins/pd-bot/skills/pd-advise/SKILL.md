@@ -29,8 +29,8 @@ You choose the method. What usually pays off:
 - **Reproduce before you theorize.** See the failure yourself, in this workspace, on the commit the request names
   (`git fetch <checkout path> <branch>` brings it here).
 - **Use what fits.** `pd-bot:researcher` or `Explore` agents for how the code works, how others solved it and what the
-  docs say; `pd-bot:pd-xia2` for how a part works; `pd-bot:pd-shape` in auto mode when the answer is a choice among
-  designs; for a defect, Read `${CLAUDE_PLUGIN_ROOT}/skills/pd-diagnosing-bugs/SKILL.md`.
+  docs say; `pd-bot:pd-shape` in auto mode when the answer is a choice among
+  designs.
 - **Prove the answer.** Build the smallest prototype that shows your solution works, on a scratch branch in this
   workspace: a solution you ran is worth more than three you reasoned about. Before you send it, have a fresh
   `pd-bot:advisor` agent try to break it, and say what survived.

@@ -14,7 +14,7 @@ in anything you show or write.
 
 Work on a branch of your own (`fix/<slug>` from the base, unless you already are on one). Keep
 notes in `specs/<slug>/diagnosis.md` (`references/diagnosis-template.md`); they are what a reviewer
-and `pd-compound` read later.
+reads later.
 
 ## What has to be true before the fix
 
