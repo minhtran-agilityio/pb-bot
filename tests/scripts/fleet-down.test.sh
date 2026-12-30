@@ -26,11 +26,13 @@ line=$1; for a in "${@:2}"; do line="$line|$a"; done; echo "$line" >> "$W/calls"
 # What the earlier steps left behind at the time of the call.
 [ "$1" != ws-rm ] || { [ ! -e "$W/shop/src-04/web app/.claude/settings.local.json" ] && echo restored; ls "$W/shop/src/runs/r1"; } > "$W/at-rm" 2>/dev/null
 if [ "$1" = "$(cat "$W/fail" 2>/dev/null)" ]; then echo "podbay: $1 says no" >&2; exit 1; fi
+[ "$1" != "$(cat "$W/soft" 2>/dev/null)" ] || trap 'exit 1' EXIT # prints its answer and still fails
 case "$1" in
   checkouts) for d in "$W"/shop/*/"web app"; do ws=${d%/*}
     jq -nc --arg p "$d" --arg w "${ws##*/}" '{project: "shop", repo: "web app", ws: $w, root: "projects", path: $p}'; done | jq -s . ;;
   ls) cat "$W/ls.json" ;;
-  stop) jq --arg n "$2" 'map(select(.name != $n))' "$W/ls.json" > "$W/ls.new"; mv "$W/ls.new" "$W/ls.json"; [ ! -e "$W/gone" ] ;;
+  stop) [ ! -e "$W/late" ] || { d=$(cat "$W/late"); mkdir -p "$d" && echo late > "$d/late.md"; } # written until it stopped
+    jq --arg n "$2" 'map(select(.name != $n))' "$W/ls.json" > "$W/ls.new"; mv "$W/ls.new" "$W/ls.json"; [ ! -e "$W/gone" ] ;;
   ws-rm) rm -rf "$W/shop/$3" ;;
 esac
 FAKE
@@ -86,6 +88,41 @@ check '[ "$r1" = 0 ] && [ $RC = 0 ] && [ -f "$DEST/r1-T1/notes.md" ]'
 t "ws-rm refuses: exit 3, Pod Bay's reason, the workspace stays, no --force"
 world; echo ws-rm > "$W/fail"; all
 check '[ $RC = 3 ] && [ -d "$CO" ] && [ "$CALLS" = "stop|n-1 ws-rm|shop|src-04 " ] && [[ $ERR == *"podbay: ws-rm says no"* ]] && [ -s "$RUN/usage" ]'
+
+t "--remove with files in specs/ and no word about them: exit 2 before the stop, with the count and both flags"
+rm_only() { down --remove --project shop --ws src-04 "$@"; }
+world; rm_only; r1=$RC$CALLS; e1=$ERR; rm_only --dry-run; r1=$r1$RC$CALLS; rm_only --discard-specs --save-specs "$DEST"
+check '[ "$r1" = 22 ] && [ $RC = 2 ] && [ -z "$CALLS" ] && [ -e "$CO/.claude/settings.local.json" ] \
+  && [[ $e1 == *"2 file"*"$CO/specs"* && $e1 == *--save-specs* && $e1 == *--discard-specs* ]]'
+
+t "--discard-specs removes them; no specs/ or one with no file needs no flag"
+world; rm_only --discard-specs; r1=$RC; [ ! -e "$CO" ] || r1=kept
+world; rm -r "$CO/specs"; rm_only; r1=$r1$RC; world; rm -r "$CO/specs/r1-T1"; mkdir "$CO/specs/empty"; rm_only
+check '[ "$r1" = 00 ] && [ $RC = 0 ] && [ ! -e "$CO" ]'
+
+t "files in the specs/ of another checkout of the workspace: exit 2, it is named; --discard-specs accepts it"
+world; for r in api .github; do mkdir -p "$W/shop/src-04/$r/specs/x"; echo n > "$W/shop/src-04/$r/specs/x/n.md"; done
+all; r1=$RC$CALLS; e1=$ERR; down --save-specs "$DEST"; r1=$r1$RC; rm_only --discard-specs
+check '[ "$r1" = 20 ] && [ $RC = 0 ] && [ ! -e "$W/shop/src-04" ] && [[ $e1 == *src-04/api/specs* && $e1 == *src-04/.github/specs* ]]'
+
+t "a file that appears in a specs/ after the checks and is not saved: exit 1, no ws-rm"
+bad=""
+kept() { [ $RC = 1 ] && [ "$CALLS" = "stop|n-1 " ] && [[ $ERR == *"$1"* ]] || bad="$bad [$1: rc=$RC $CALLS $ERR]"; }
+world; rm -r "$CO/specs"; echo "$CO/specs" > "$W/late"; rm_only; kept "$CO/specs"
+world; echo "$W/shop/src-04/api/specs" > "$W/late"; all; kept src-04/api/specs
+world; printf '#!/bin/bash\nPATH=/usr/bin:/bin; cp "$@"; echo late > "%s/specs/r1-T1/late.md"\n' "$CO" > "$W/bin/cp"; chmod +x "$W/bin/cp"; all; kept late.md
+world; echo "$CO/specs" > "$W/late"; all; [ $RC = 0 ] && [ -f "$DEST/late.md" ] || bad="$bad [written before the stop: rc=$RC $ERR]"
+if [ -z "$bad" ]; then pass; else fail "$bad"; fi
+
+t "a Pod Bay list that fails after printing, or a session with no dir: nothing is stopped or removed"
+bad=""; none() { [ $RC != 0 ] && [ -z "$CALLS" ] && [ -d "$CO" ] || bad="$bad [$1: rc=$RC $CALLS $ERR]"; }
+world; echo '[]' > "$W/ls.json"; echo ls > "$W/soft"; all; none ls
+world; echo checkouts > "$W/soft"; all; none checkouts
+world; echo '[{"name":"n-1","dir":null}]' > "$W/ls.json"; down; none "named, null"
+world; echo '[{"name":"n-1"}]' > "$W/ls.json"; down; none "named, missing"
+world; jq '. + [{name: "n-9", dir: null}]' "$W/ls.json" > "$W/l"; mv "$W/l" "$W/ls.json"; all; none "other, --remove"
+down; [ $RC = 0 ] || bad="$bad [other, no --remove: rc=$RC $ERR]"
+if [ -z "$bad" ]; then pass; else fail "$bad"; fi
 
 t "ws src, a checkout of another workspace, half an option pair: exit 2, nothing done"
 world; bad=""

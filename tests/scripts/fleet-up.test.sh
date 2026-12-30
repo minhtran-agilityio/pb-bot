@@ -23,6 +23,7 @@ world() {
 W=$(cd "$(dirname "$0")/.." && pwd)
 line=$1; for a in "${@:2}"; do line="$line|$a"; done; echo "$line" >> "$W/calls"
 if [ "$1" = "$(cat "$W/fail" 2>/dev/null)" ]; then echo "podbay: no $1 today" >&2; exit 1; fi
+[ "$1" != "$(cat "$W/soft" 2>/dev/null)" ] || trap 'exit 1' EXIT # prints its answer and still fails
 case "$1" in
   ws-new) d="$W/shop/src-07/web app"; mkdir -p "$d/.claude"; git -C "$d" init -q; cp "$W/shop/src/web app/.gitignore" "$d/"
     echo '{"ws": "src-07"}' ;;
@@ -64,6 +65,10 @@ check '[ "$r1" = 2 ] && [ $RC = 0 ] && [ "$CALLS" = "start|shop|web app|--ws|src
 t "--ws with a session running in it is refused and its settings stay"
 world; jq -n --arg d "$OLD" '[{name:"busy-1",title:"x",uuid:"u",created:1,dir:$d}]' > "$W/ls.json"; up --ws src-04
 check '[ $RC = 1 ] && [ -z "$CALLS" ] && [ ! -e "$OLD/.claude/settings.local.json" ] && [[ $ERR == *busy-1* ]]'
+
+t "a Pod Bay list that prints an answer but fails is not believed"
+world; echo ls > "$W/soft"; up --ws src-04; r1=$RC$CALLS; echo checkouts > "$W/soft"; up --ws src-04
+check '[ "$r1" = 1 ] && [ $RC = 1 ] && [ -z "$CALLS" ] && [ ! -e "$OLD/.claude/settings.local.json" ]'
 
 t "a step that fails stops the rest, is named with what exists, and nothing is deleted"
 bad=""
