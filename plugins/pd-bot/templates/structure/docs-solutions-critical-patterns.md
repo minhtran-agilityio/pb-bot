@@ -1,12 +1,7 @@
 # Critical Patterns
 
-High-leverage learnings that apply across many features. Read them whatever the query domain, and keep this file short.
-
-Add an entry only when the pattern:
-1. Has caused non-obvious bugs in multiple modules, OR
-2. Documents a non-negotiable project rule that can't be expressed in a linter
-
-## Entries
+Read these whatever the task; keep the file short. An entry has caused non-obvious bugs in several modules, or is a
+non-negotiable project rule that no linter can express.
 
 _(none yet)_
 

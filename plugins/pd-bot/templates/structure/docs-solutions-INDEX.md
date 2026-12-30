@@ -1,16 +1,8 @@
 # Solutions Index
 
-One-line lookup of every entry in `docs/solutions/`. Read this first when searching for prior art.
-`critical-patterns.md` is always read too, whatever the domain.
-
-## Entries
+One line per file in `docs/solutions/`, added in the same change as the file and removed only with it. Read this and
+`critical-patterns.md` first. Lower the confidence of a row whose `confirmed_at` has aged (README.md).
 
 | Slug | Category | Module | Tags | Type | Confidence | Confirmed |
 |---|---|---|---|---|---|---|
 | _(empty)_ |  |  |  |  |  |  |
-
-## Maintenance
-
-- Every new solution file gets a row here, in the same change
-- Downgrade confidence on rows whose `confirmed_at` has aged past the decay thresholds (see README.md)
-- Remove rows only when the underlying file is deleted (add a tombstone line if needed)

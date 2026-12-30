@@ -1,21 +1,16 @@
 # Specs
 
-`specs/` is local scratch space. Keep it gitignored: nothing here is committed or shared.
+`specs/` is local scratch space, gitignored: nothing here is committed or shared. A ticket's working notes go in one
+folder, `specs/<slug>/`, and every step uses the same slug: the ticket id and a short title (`412-profile-page`), or a
+short kebab name for free text. Write only the files that help.
 
-A ticket's working notes go in one folder, `specs/<slug>/`, and every step uses the same slug: the
-ticket id and a short title (`412-profile-page`), or a short kebab name for free text. Write the files
-that help. The templates are in the pd-bot plugin, `templates/specs/`; drop a section that does not
-apply.
+| File | What it holds |
+|---|---|
+| `intent.md` | The request verbatim, the goal, acceptance criteria, out of scope, verdict, size, confirmed decisions |
+| `brief.md` | From `pd-shape`: the feature brief the owner confirmed; for a prototype slice, the behavior table B1..Bn that the tests, the browser check and the PR use |
+| `prototype.html` | The prototype a slice was shaped from, unless `.claude/pd-bot.json` names a tracked `prototype` file |
+| `design.md`, `decision.md` | The chosen approach and what it beat; one entry `D<n>` per decision |
+| `plan.md`, `design-choices.md` | A worker's steps; the design choices of a UI change that the PR shows |
 
-| File | Written by | What it holds |
-|---|---|---|
-| `intent.md` | `pd-orchestrate`, intake; `pd-shape` adds to it | The request verbatim, the goal, acceptance criteria `AC<n>`, out of scope, verdict, depth and confirmed decisions. |
-| `plan.md` | `pd-work`, many moving parts | The steps, each with its files and a check. |
-| `brief.md` | `pd-shape` | The feature brief the owner confirmed; for a prototype slice, the behavior table B1..Bn that the tests, the browser check and the PR use. |
-| `prototype.html` | `pd-shape` (slice mode) | The prototype the slice was shaped from. Not used when `.claude/pd-bot.json` names a tracked `prototype` file. |
-| `design.md` | `pd-shape` | The chosen approach and the options it beat. |
-| `decision.md` | every step that decides | One entry `D<n>` per decision: decision, why, how to reverse, and the ADR path when one was written. |
-| `design-choices.md` | `pd-work`, UI change | The table of design choices the PR shows. |
-
-Anything worth keeping goes to a tracked place as well: durable decisions and depth L designs to
-`docs/adr/`, reusable learnings to `docs/solutions/`. Delete a folder when you no longer need it.
+Durable decisions and size L designs also go to `docs/adr/`, reusable learnings to `docs/solutions/`. Delete a folder when
+you no longer need it.
