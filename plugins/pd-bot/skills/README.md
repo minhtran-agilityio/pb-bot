@@ -12,7 +12,6 @@ is a session of its own. A prototype slice (ADR 0010) goes from one owner-confir
 
 | Skill | What it leaves behind |
 |---|---|
-| `pd-tickets` | GitHub issues, an epic, an optional milestone |
 | `pd-setup` | Scaffold, project file or `## Run and test` proposal, merged deny rules, `specs/` ignored, orchestrator role choice, token trim, tracker recipe |
 | `pd-intake` | READY / CONFIRM / GRILL / BLOCKED, a size S / M / L, `specs/<slug>/intent.md` |
 | `pd-shape` | An owner-confirmed `specs/<slug>/brief.md` (in slice mode with a behavior table); a design note when useful; an ADR PR only for an accepted repo-level decision |

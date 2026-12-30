@@ -44,7 +44,7 @@ See [plugins/pd-bot/skills/README.md](plugins/pd-bot/skills/README.md) for every
 | Reviewer | `pd-review` | A different session: runs the tests and judges the work against the request |
 | Advisor | `pd-advise` | A strong-model session that researches a problem when the orchestrator is stuck |
 
-For a milestone, the tickets go into one `feat/<slug>` branch, and the owner merges that branch into main. `/pd-bot:pd-tickets` turns a brief into tickets that `pd-orchestrate` can start with no new question.
+For a milestone, the tickets go into one `feat/<slug>` branch, and the owner merges that branch into main. `/pd-bot:pd-shape` turns an idea into a brief, and a large brief into several tickets.
 
 ## Installation
 

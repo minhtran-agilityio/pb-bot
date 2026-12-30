@@ -64,7 +64,7 @@ ask: "Make this an ADR?" Each yes follows that file. Every other decision stays 
   `specs/<slug>/intent.md` and `decision.md`.
 - A slice skips tickets and intake: a worker (`pd-bot:pd-work`) gets the brief.
 
-A prototype or idea goes on to `/pd-bot:pd-tickets specs/<slug>/brief.md` when the project's tickets are GitHub issues.
+A prototype or idea too large for one ticket becomes several: `${CLAUDE_PLUGIN_ROOT}/templates/tracker/README.md`, "Tickets from a brief".
 
 ## Auto mode
 

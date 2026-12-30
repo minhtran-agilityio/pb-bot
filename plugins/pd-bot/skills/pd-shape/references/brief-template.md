@@ -1,6 +1,6 @@
 # Brief template
 
-`specs/<slug>/brief.md`, local scratch: `pd-tickets` copies what each ticket needs into the ticket;
+`specs/<slug>/brief.md`, local scratch: each ticket made from it gets a copy of what it needs;
 for a slice, the worker, the browser check and the PR read the behavior table from here.
 Keep sections short; drop an empty one, except `Out of scope`, and, for a slice, `Behavior table`.
 
