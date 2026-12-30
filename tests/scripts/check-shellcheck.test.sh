@@ -21,8 +21,8 @@ want=$(cd "$ROOT" && { ls plugins/pd-bot/hooks/*.sh plugins/pd-bot/scripts/*.sh;
   scripts/release.sh scripts/release-tag.sh scripts/release-guard.sh scripts/install-shellcheck.sh scripts/stop-check.sh; })
 if [ "$rc" -eq 0 ] && [ "$(cat "$ARGS" 2>/dev/null)" = "$want" ]; then pass; else fail "rc=$rc, args differ from the CI list"; fi
 
-t "the file list holds 20 files"
-if [ "$(wc -l < "$ARGS" | tr -d ' ')" = 20 ]; then pass; else fail "got $(wc -l < "$ARGS") files"; fi
+t "the file list holds 23 files"
+if [ "$(wc -l < "$ARGS" | tr -d ' ')" = 23 ]; then pass; else fail "got $(wc -l < "$ARGS") files"; fi
 
 t "check-shellcheck skips with one loud line (exit 0) without shellcheck by default"
 out=$(PATH="$NOSC" env -u REQUIRE_SHELLCHECK "$BASH_BIN" "$ROOT/scripts/check-shellcheck.sh" 2>&1); rc=$?
