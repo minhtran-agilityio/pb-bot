@@ -1,33 +1,25 @@
 # Slice mode: one part of a prototype to a behavior table
 
-Input: a prototype (a file path or a claude.ai artifact link) and a part name, such as "sidebar";
-optionally a ticket id.
+From a prototype (a file or a claude.ai artifact link) and a part name, such as "sidebar", to one behavior table,
+B1..Bn, that the owner confirms before any code. The tests, the blind browser check (`pd-bot:pd-verify`) and the PR all
+run from it (ADR 0010): if it is wrong, all of them are wrong and still green, so the confirmation must be a real read,
+not a stamp.
 
-## What done looks like
+**The prototype becomes a file.** When `.claude/pd-bot.json` has `prototype`, that tracked file is it: copy nothing, and
+record its path and commit SHA (`git log -1 --format=%H -- <path>`) in the brief. Without the key, save the HTML as it is
+to `specs/<slug>/prototype.html`: with the owner present, you are the only session that may read an artifact.
 
-- The prototype is a file every later session reads. When `.claude/pd-bot.json` has `prototype`, that
-  tracked file is it: copy nothing, and record its path and commit SHA (`git log -1 --format=%H -- <path>`)
-  in the brief. Without the key, save the HTML as it is to `specs/<slug>/prototype.html`: you, with the
-  owner present, are the only session that may read an artifact with the artifact tools.
-- `specs/<slug>/brief.md` (`brief-template.md`) holds the part's goal, scope, a prototype-to-app mapping
-  and the behavior table, and the owner said yes to the table.
-- With a tracker recipe, the confirmed table is on the ticket as a comment. With no ticket and a recipe
-  that has a `Create` line, ask whether to create one, only after the table is confirmed. Record the
-  ticket id in the brief.
-
-## The behavior table
-
-Find the part's states, behaviors and navigation targets in the prototype: every click, input, empty,
-loading and error state it shows, and every page it leads to. One row per observable behavior:
+**The table** covers every click, input, empty, loading and error state the part shows, and every page it leads to, one
+row per observable behavior:
 
 - A row must be able to fail: name the text, element or page, never "works" or "correctly".
 - The owner's words, not code names; the glossary maps them.
-- A behavior the prototype only implies (a rule, an error, permissions) becomes a row only after the
-  owner settles it.
+- A behavior the prototype only implies (a rule, an error, permissions) becomes a row only after the owner settles it.
 
-## What to ask
+**Ask** only what the prototype cannot show, and how it maps to the real app: which component, route, store or API each
+part uses, and what real data replaces the mock. Look the code up first and ask only for the choice. Then show the draft
+table in the option preview and ask the owner to confirm it.
 
-Only what the prototype cannot show, and how it maps to the real app: which existing component, route,
-store or API each part uses, and what real data replaces the mock. Look the code up first and ask only
-for the choice. Then show the draft table (the rows go in the option preview, `questions.md`) and ask the
-owner to confirm it.
+**After the yes**, the table goes on the ticket as a comment when there is a tracker recipe. With no ticket and a recipe
+that has a `Create` line, ask whether to create one, and record its id in the brief. A slice skips tickets and intake: a
+worker (`pd-bot:pd-work`) gets the brief.
