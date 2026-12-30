@@ -28,7 +28,7 @@ tickets at once with Pod Bay sessions. Hooks block secrets in commits and ask be
 |---|---|---|
 | obra/superpowers | mandatory TDD, two-stage review | review by a separate session, not a subagent; bug fixes start with a red test |
 | mattpocock/skills | grill-with-docs, wayfinder, small composable skills | same grill loop (`pd-shape`), plus an intake gate and a fleet |
-| EveryInc compound-engineering | `docs/solutions/` lessons read by later plans | same store; workers compound before the review |
+| EveryInc compound-engineering | `docs/solutions/` lessons read by later plans | same store; workers write lessons before the review |
 | github/spec-kit, BMAD | written specs, a constitution, fast lane vs full depth | plan depth now follows intake's S / M / L; far less ceremony, no Python/uv/Node setup |
 | garrytan/gstack | browser QA, destructive-command guard | `pd-verify` runs an owner-confirmed behavior table in a real browser; merge guard and secrets scan |
 

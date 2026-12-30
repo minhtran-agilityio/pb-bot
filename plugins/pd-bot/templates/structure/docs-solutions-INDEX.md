@@ -7,10 +7,10 @@ One-line lookup of every entry in `docs/solutions/`. Read this first when search
 
 | Slug | Category | Module | Tags | Type | Confidence | Confirmed |
 |---|---|---|---|---|---|---|
-| _(empty — populated as `compound` runs)_ |  |  |  |  |  |  |
+| _(empty)_ |  |  |  |  |  |  |
 
 ## Maintenance
 
-- `compound` appends a row here on every new solution file
+- Every new solution file gets a row here, in the same change
 - Downgrade confidence on rows whose `confirmed_at` has aged past the decay thresholds (see README.md)
 - Remove rows only when the underlying file is deleted (add a tombstone line if needed)

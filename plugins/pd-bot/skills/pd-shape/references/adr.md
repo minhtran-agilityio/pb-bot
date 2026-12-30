@@ -15,3 +15,6 @@ decision in the brief.
 3. `git add docs/adr`, show the owner `git diff --cached`, then commit, `git push -u origin adr/<slug>` and
    `gh pr create` into the default branch; the owner merges it. Remove the worktree.
 4. Add the ADR path to the brief's `ADRs` section.
+
+An agent's own repo-level decision, made without the owner, gets `status: proposed` and names the agent in
+`decided_by`, so the owner can reverse it.

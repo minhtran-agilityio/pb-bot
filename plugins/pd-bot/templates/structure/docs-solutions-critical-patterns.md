@@ -8,4 +8,7 @@ Add an entry only when the pattern:
 
 ## Entries
 
-_(none yet — added by `compound` when a pattern qualifies)_
+_(none yet)_
+
+<!-- Entry: `### [YYYY-MM-DD] <slug>`, its applicable_when, 2-3 sentences (what broke or the pattern, why,
+the correct path), and `Full doc: docs/solutions/<category>/<slug>.md`. -->

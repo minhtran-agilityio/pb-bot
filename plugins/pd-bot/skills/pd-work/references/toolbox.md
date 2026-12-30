@@ -10,7 +10,7 @@ Options, not steps: use one when it helps.
 | More than one sound approach | `pd-bot:pd-shape` in auto mode; the `pd-bot:advisor` agent for a second opinion |
 | Many moving parts | your own plan in `specs/<slug>/plan.md`, each step with a command that shows it is done; `pd-bot:implementer` agents for steps that touch different files |
 | A risky change (auth, secrets, data deletion, public contract) | the `pd-bot:security-reviewer` agent on your diff before review |
-| The ticket taught something that will recur | `pd-bot:pd-compound` before the review, so the lesson ships with the fix |
+| The ticket taught something that will recur | a lesson, before the review so it ships with the fix: what counts and the format are in `${CLAUDE_PLUGIN_ROOT}/templates/structure/docs-solutions-README.md` |
 | The same check failed twice after a fix | the `pd-bot:advisor` agent; if still stuck, tell the orchestrator |
 | A choice a reader might not expect | list it in your report: what, why, how to reverse |
 | A UI change | before and after screenshots of each changed screen, untracked: `${CLAUDE_PLUGIN_ROOT}/skills/pd-finishing-a-development-branch/references/ui-evidence.md` |

@@ -17,7 +17,6 @@ is a session of its own. A prototype slice (ADR 0010) goes from one owner-confir
 | `pd-intake` | READY / CONFIRM / GRILL / BLOCKED, a size S / M / L, `specs/<slug>/intent.md` |
 | `pd-shape` | An owner-confirmed `specs/<slug>/brief.md` (in slice mode with a behavior table); a design note when useful; an ADR PR only for an accepted repo-level decision |
 | `pd-work` | Commits on its branch and a short plain report |
-| `pd-compound` | A lesson in `docs/solutions/<category>/<slug>.md` (and its `INDEX.md` line) or an ADR in `docs/adr/` |
 | `pd-review` | `pass` or `changes` with findings, from tests the reviewer ran |
 | `pd-advise` | A solution with diagnosis and risks |
 | `pd-verify` | A PASS or FAIL table from assertions, a still per row |
