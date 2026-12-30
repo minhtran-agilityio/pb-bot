@@ -22,8 +22,3 @@ is a session of its own. A prototype slice (ADR 0010) goes from one owner-confir
 | `pd-orchestrate` | One PR per ticket, a final report; stops each session once it has reported |
 
 Agents in `agents/`: `implementer`, `researcher`, `advisor`, and `security-reviewer` for risky changes.
-
-Where the shared rules live: boundaries in `rules/behavior.md`, which tests run when in
-`pd-work/references/test-scope.md`, messages and briefs in `pd-orchestrate/references/protocol.md`, the tracker
-recipe in `templates/tracker/README.md`, hooks in `hooks/README.md`, lessons in `docs/solutions/README.md`
-(scaffolded by `/pd-bot:pd-setup`).

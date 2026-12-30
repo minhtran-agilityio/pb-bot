@@ -30,4 +30,4 @@ loading and error state it shows, and every page it leads to. One row per observ
 Only what the prototype cannot show, and how it maps to the real app: which existing component, route,
 store or API each part uses, and what real data replaces the mock. Look the code up first and ask only
 for the choice. Then show the draft table (the rows go in the option preview, `questions.md`) and ask the
-owner to confirm it. That yes is the first of the owner's two checkpoints; the merge is the second.
+owner to confirm it.

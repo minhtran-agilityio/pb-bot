@@ -34,10 +34,9 @@ the scaffold and the `.gitignore` line, show the owner each change and write it 
    fire for workflow agents, so the guard is a second line, not a reason to allow the merge.
 5. **Ignore specs.** Add `specs/` to `${CLAUDE_PROJECT_DIR}/.gitignore` if no line already says it. Skip
    this if the project tracks files under `specs/`.
-6. **Orchestrator role (Pod Bay only).** Skip when neither `podbay-dev` nor `podbay` is on `PATH`. The
-   `session-role.sh` hook makes the Pod Bay session of the main workspace (`src`) the orchestrator, which
-   delegates hands-on work; `src-NN` sessions get nothing. Ask: keep it (write nothing), or switch it off
-   with `{"orchestrator": "off"}` in `${CLAUDE_PROJECT_DIR}/.claude/pd-bot.json`. `PD_BOT_ROLE=none`
+6. **Orchestrator role (Pod Bay only).** Skip when neither `podbay-dev` nor `podbay` is on `PATH`. By
+   default the session of the main workspace (`src`) is the orchestrator and delegates hands-on work. Ask:
+   keep that (write nothing), or switch it off with `{"orchestrator": "off"}` in `${CLAUDE_PROJECT_DIR}/.claude/pd-bot.json`. `PD_BOT_ROLE=none`
    switches it off for one session.
 7. **Token trim.** Run `bash ${CLAUDE_SKILL_DIR}/scripts/merge-trim.sh --dry-run ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-trim.json ${CLAUDE_PROJECT_DIR}/.claude/settings.json`,
    show the diff, then merge. Set a cap in `~/.claude/settings.json`, not here. With it, offer
