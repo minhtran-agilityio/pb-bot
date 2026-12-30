@@ -46,7 +46,7 @@ the worker has; the worker's `review-request` gives the rest (`pd-orchestrate/re
 Send two `review-result` messages, in the shape of `protocol.md`: the full one to the worker, the short
 one to the orchestrator. Style alone is not a finding.
 
-On a new SHA, recheck the earlier findings and the new commits. A fix is new code: read its own diff
+On a new SHA, recheck the earlier findings and the new commits (`test-scope.md` says what to run again). A fix is new code: read its own diff
 for a new fault, above all where it saves, deletes or grants access. Change your verdict for a new
 commit or for evidence that a finding was wrong, not for pressure. After three rounds without a pass,
 tell the orchestrator.

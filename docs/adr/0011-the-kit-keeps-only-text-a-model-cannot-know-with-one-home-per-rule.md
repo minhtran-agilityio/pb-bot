@@ -100,7 +100,7 @@ Neither has run yet. A miss that a dropped line would have prevented brings that
 
 ## Consequences
 
-- The markdown under `plugins/pd-bot/` goes from about 24,100 words (v0.11.2) to about 16,700, not to the
+- The markdown under `plugins/pd-bot/` goes from about 24,100 words (v0.11.2) to about 16,800, not to the
   12,000-13,000 aimed for. What is left is mostly commands, message shapes, templates and rules with a
   recorded miss; cutting further means dropping some of those, which the eval should decide.
 - Removing skill names is a breaking change: a consuming project that calls `/pd-bot:pd-tickets` or

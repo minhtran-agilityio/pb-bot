@@ -1,6 +1,7 @@
 # Milestone run
 
-Several tickets that ship together. A single ticket whose PR goes to `main` needs none of this.
+Several tickets that ship together. A single ticket whose PR goes to `main` needs none of this; one on a
+`feat/*` branch still needs the full check before that branch goes to `main`.
 
 ## What the owner decided
 
