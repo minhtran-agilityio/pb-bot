@@ -7,6 +7,10 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Added
+
+- `fleet-up.sh` and `fleet-down.sh` (plugin `scripts/`) open and close a fleet session in one call: workspace, settings, local files, brief, start and label; then stop, restore, usage numbers, saved `specs/` and `ws-rm`. Each stops at the first step that fails and never deletes a file itself.
+
 ### Removed
 
 - **Breaking:** six skills (ADR 0011, proposed): `pd-tickets`, `pd-writing-plans`, `pd-xia2`, `pd-diagnosing-bugs`, `pd-compound` and `pd-advise`. Calls to these names stop working. What replaces each: tickets from a brief, `templates/tracker/README.md`; plans, research and bug causes, the `pd-work` toolbox; lessons, the `docs/solutions/` README that `pd-setup` scaffolds; an advisor session, `protocol.md`, "Advice". The message types and the `advisor` role stay.
