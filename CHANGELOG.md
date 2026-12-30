@@ -19,6 +19,9 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 - For a UI change, the worker keeps a short table of the design choices the ticket and the prototype left open (decision, other options, why), and the PR shows it under Decisions, so the owner can correct a choice by its row.
 - `pd-shape` states the user's problem, the real limits and the smallest change that solves it before it compares approaches.
 - `milestone.md` no longer tells the orchestrator to skip the full check for a single ticket on a `feat/*` branch; `run.md` already required it.
+
+### Pull requests
+
 - ci: drop the macOS test job (PR #265)
 - docs(skills): show open design choices on the PR, and shape from the problem (PR #266)
 - fix(fleet): refuse local files behind a symlinked folder (PR #267)
