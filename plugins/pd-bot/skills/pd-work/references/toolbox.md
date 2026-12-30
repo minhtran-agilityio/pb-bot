@@ -8,7 +8,7 @@ Options, not steps: use one when it helps.
 | Two readings of the ticket would build different things | ask the orchestrator, with your recommendation; go on with the parts that do not depend on the answer |
 | Unknown code or library | `pd-bot:pd-xia2`, or a `pd-bot:researcher` agent for a narrow lookup |
 | More than one sound approach | `pd-bot:pd-shape` in auto mode; the `pd-bot:advisor` agent for a second opinion |
-| Many moving parts | `pd-bot:pd-writing-plans`, then `pd-bot:implementer` agents for independent steps |
+| Many moving parts | your own plan in `specs/<slug>/plan.md`, each step with a command that shows it is done; `pd-bot:implementer` agents for steps that touch different files |
 | A risky change (auth, secrets, data deletion, public contract) | the `pd-bot:security-reviewer` agent on your diff before review |
 | The ticket taught something that will recur | `pd-bot:pd-compound` before the review, so the lesson ships with the fix |
 | The same check failed twice after a fix | the `pd-bot:advisor` agent; if still stuck, tell the orchestrator |
