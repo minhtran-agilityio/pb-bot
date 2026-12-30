@@ -1,105 +1,81 @@
 # Pod Bay for the orchestrator
 
-Pod Bay runs Claude sessions in tmux, each in a checkout of a workspace: `src` (yours), or `src-NN`, a
-workspace of clean clones. The CLI is `podbay-dev` (sometimes `podbay`); it prints JSON on success and a line
-starting `podbay:` on failure. On a usage error the CLI changed: run it with `--help`.
+Pod Bay runs Claude sessions, each in a checkout of a workspace: `src` (yours) or `src-NN`, clean clones. The CLI is
+`podbay-dev` (sometimes `podbay`; more in `--help`): JSON on success, a line starting `podbay:` on failure. A run stays on
+one machine: idle notices work only there.
 
-## Commands
+- `podbay-dev ls` (`--all`: every machine): per session a `title` (for `SendMessage` and the owner), a `name` (for the
+  commands here), `status`, `asks` (a dialog waits for a human), `dir`.
+- `podbay-dev checkouts`: the workspaces, with each `<project>` and `<repo>`.
+- `podbay-dev detail <name> --lines 30`: its screen and last reply.
+- `podbay-dev queue add <name> '<text>'`: type into it when idle (slash commands).
+- `podbay-dev stop <name>`: stop it; the conversation is kept.
 
-`podbay-dev ls` gives each session a `title` (for `SendMessage` and for the owner), a `name` (for `detail`,
-`stop`, `queue add`), a `uuid` (for `describe` and `start --resume`), `status`, `asks` (a dialog waits for a
-human), `dir` and `links`.
+Leave to the owner: `podbay-dev rm` (never with `--force`), `clone`, and anything about the network, login, service or
+updates.
 
-| Need | Command |
-|---|---|
-| Sessions here (`--all`: every machine) | `podbay-dev ls` |
-| Workspaces and checkouts | `podbay-dev checkouts` |
-| New workspace; prints `"ws": "src-NN"` | `podbay-dev ws-new <project>` |
-| Start a session | `podbay-dev start <project> <repo> --ws <src-NN> --trust` |
-| Resume a stopped one | `podbay-dev start <project> <repo> --ws <src-NN> --resume latest` |
-| Label it for the owner | `podbay-dev describe <uuid> '<text>'` |
-| Its screen and last reply | `podbay-dev detail <name> --lines 30` |
-| Type into it when idle (slash commands) | `podbay-dev queue add <name> '<text>'` |
-| Update a checkout | `podbay-dev pull <project> <repo> --ws <src-NN>` |
-| Stop (conversation kept) | `podbay-dev stop <name>` |
-| Delete a workspace; refuses unpushed work | `podbay-dev ws-rm <project> <src-NN>` |
-| Token use | `podbay-dev usage` |
-
-`<project>` and `<repo>` are fields of `checkouts`. `--trust` lets the checkout's hooks run; use it for the
-owner's own repository. Leave to the owner: `podbay-dev rm` (never with `--force`), `clone`, and anything about
-the network, login, service or updates. A run stays on one machine: idle notices work only there.
-
-## Starting a session
-
-One session per workspace, so no two share a working tree. Before `start`, set the session's model, mode and
-role in its checkout:
+## Start a session
 
 ```
-bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-settings.sh --checkout <checkout> \
-  --role worker|reviewer|tester|advisor|keeper --model <model id> --mode auto|acceptEdits \
-  --ticket <id> --run <run> [--effort low|medium|high|xhigh (default medium)]
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-up.sh --project <p> --repo <r> --run <run> --ticket <id> \
+  --role worker|reviewer|tester|advisor|keeper --model <model id> --mode auto|acceptEdits [--effort <e>] \
+  [--keep-connectors] [--copy specs/<path>]... [--ws <src-NN> [--resume]] [--label <text>]
 ```
 
-It writes `.claude/settings.local.json` (keeping other keys; `--restore` puts it back), sets `PD_BOT_ROLE` and
-`subagentPromptCacheTtl` (`1h`, for the session's own subagents), and trims unused plugins and connectors
-(`--keep-connectors` when the ticket needs one). Use your own permission mode: a session in another mode holds
-your messages for approval. If the script refuses because git does not ignore that file, ask the owner to add it
-to `.gitignore`. After `start`, check the model and mode on `detail`, `describe` the session, and send the
-`assign`.
+It makes a workspace, copies the project's `localFiles` and each `--copy`, starts the session and prints one JSON line.
+Check on `detail` that model and mode took, then send the `assign`. Exit 1: a step failed, and stderr names it and what
+exists; fix it and go on with `--ws`, not with a second workspace. Exit 2: nothing was created.
 
-The session-role hook gives the orchestrator role only to the session in `src`. `PD_BOT_ROLE` overrides it; set
-it per session, never in a shell profile.
+- `--mode`: your own permission mode. A session in another one holds your messages for approval.
+- `--keep-connectors`: only when the ticket needs one; otherwise unused plugins and connectors are off.
+- `--copy`: the brief with its pictures, and what a slice needs (`run.md`). Never a bare `cp` for local files: it once
+  nested a file in a directory at the target path, and Claude silently did not load it.
+- `--resume`: a stopped session, with its conversation. A session reads its settings only at start: to reuse one for a new
+  role, ticket or run, stop it, then resume it with the new values. Start fresh when its old context does not help.
 
-A session reads its settings only at start. To reuse one for a new role, ticket or run, run `fleet-settings.sh`
-with the new values, stop it, `start --resume latest`, then send the `assign`. When the old context does not
-help, start a fresh session.
+One session per workspace, so no two share a working tree. The checkout's hooks run, so use only the owner's own
+repository. When git does not ignore `.claude/settings.local.json`, ask the owner to add it to `.gitignore`. `PD_BOT_ROLE`
+carries the role: never set it in a shell profile. A role that the project defines for on-demand use, in a doc of its own,
+gets a fresh session per batch of requests, stopped at its done message.
 
-A project may define roles started on demand, each in a doc of its own; start one fresh per batch of requests,
-as its doc says, and stop it at its done message.
-
-## A fresh orchestrator
-
-Pod Bay allows one session per workspace and this one holds `src`, so the owner restarts it: note their request
-verbatim, then ask them to type `/clear` here and paste the line you give them, such as
+**A fresh orchestrator.** This session holds `src`, so the owner restarts it: note their request verbatim, then ask them
+to type `/clear` here and paste the line you give them, such as
 `/pd-bot:pd-orchestrate <request>; earlier notes: <notes path>`.
 
 ## Waiting
 
-A session's message wakes you: do other work or yield until then. No standing idle subscription (14 of 15
-notices carried nothing new), `/loop`, short wake-up or polling: each re-reads your whole context. Only when a
-session is overdue (silent far longer than its work takes), look at `detail`. A permission prompt or an
-`AskUserQuestion` dialog there is for the owner: tell them, do not answer it. If it is still working, subscribe
-once (`SendMessage` with `notify_when_idle: true` and no text). If it is idle, ask once for the report or the
-blocker.
+A message wakes you: do other work or yield. No standing idle subscription (14 of 15 notices carried nothing new),
+`/loop`, short wake-up or polling: each re-reads your whole context. Only when a session is silent far longer than its
+work takes, look at `detail`. A permission prompt or question dialog there is the owner's: tell them, do not answer it.
+Still working: subscribe once (`SendMessage` with `notify_when_idle: true` and no text). Idle: ask once for the report
+or the blocker.
 
 ## Clean up
 
-An idle session holds memory, disk and any dev server or browser it started (on one run, three sat idle for 7.5
-hours while the disk reached 97%).
+An idle session holds memory, disk and any server it started (once three sat idle for 7.5 hours while the disk reached
+97%). Stop a session when it has reported and nothing is assigned to it or waits on it: a worker after its `report`, a
+reviewer after its last `review-result`, an advisor after its `advise-result`. A ticket that waits for its PR, a merge or
+the owner does not keep its sessions; if it reopens, resume them.
 
-Stop a session when it has reported and nothing is assigned to it or waits on it: a worker after its `report`, a
-reviewer after its last `review-result`, an advisor after its `advise-result`. A ticket waiting for its PR, merge
-or the owner's push does not keep its sessions; if it reopens, `start --resume latest` brings the conversation
-back. To stop: `podbay-dev stop <name>`, then `fleet-settings.sh --checkout <checkout> --restore`, then a
-`stopped` line in your notes.
+```
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-down.sh --name <session> --checkout <path> \
+  [--run-dir <git dir>/pd-bot/runs/<run> --since <run start, UTC>] [--save-specs specs/fleet/<run>/<ticket>] \
+  [--remove --project <p> --ws <src-NN>]
+```
 
-At every report and owner turn, after a compaction and before the final report, compare `podbay-dev ls` with your
-notes and stop what is done. Status `shell` usually means Claude exited: confirm with `detail`, then stop it too.
-By the end of the run, no session you started still runs.
+Then note it as `stopped`. At every report and owner turn, after a compaction and before the final report, compare
+`podbay-dev ls` with your notes and stop what is done, also a session with status `shell` (usually Claude exited: confirm
+with `detail`). By the end of the run no session you started still runs.
 
-Remove a workspace yourself once every ticket that used it has a PR that is MERGED or CLOSED, its review result is
-saved, and no session outside this run uses it. An advisor workspace stays while a worker may still need a file
-from it. In this order:
+`--remove` deletes the workspace: only once every ticket that used it has a PR that is MERGED or CLOSED, its review
+result is saved, and no session outside this run uses it. Usage and specs go with it, so save both in the same call,
+even after an earlier one (leave the usage pair out for a session with no transcript, which fails that step). An advisor
+workspace stays while a worker may need a file from it. Exit 1 (a step failed) and exit 3 (`ws-rm` refused, often after
+a squash merge) keep the workspace: note why, with the PR link. Never `--force`, never delete files by hand, never
+remove `src`.
 
-1. Save the worker's gitignored `specs/` folder into `specs/fleet/<run>/<ticket>/` in your checkout (`ws-rm` does
-   not protect ignored files), and stop its session.
-2. Save its usage numbers, because its transcripts go with the workspace:
-   `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-usage.sh --since <run start> <checkout> <git dir>/pd-bot/runs/<run>/usage`.
-3. `podbay-dev ws-rm`. When it refuses (often after a squash merge), keep the workspace and note why, with the PR
-   link. Never `--force`, never delete files by hand, never remove `src`.
-
-Rust build output can outlive `ws-rm`: after the removals, run
+Rust build output can outlive the workspace. After the removals, run
 `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-clean-rust.sh --root <your checkout> [--root <workspace>]... [--target <dir>]...`
-(`--dry-run` first): `--root` for your checkout and each kept workspace that `ws-rm` refused and no open ticket
-uses; `--target` for each `CARGO_TARGET_DIR` outside a workspace that a session reported. It deletes only
-cargo-tagged build folders not in use. Put its `freed` line in the report.
+(`--dry-run` first): `--root` also for each kept workspace that `ws-rm` refused and no open ticket uses, `--target` for
+each `CARGO_TARGET_DIR` outside a workspace that a session reported. It deletes only cargo-tagged build folders not in
+use.
