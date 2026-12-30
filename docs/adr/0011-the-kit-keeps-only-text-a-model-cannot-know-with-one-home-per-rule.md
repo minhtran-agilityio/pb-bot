@@ -93,9 +93,9 @@ measured.
 - **Two scripts replace a procedure.** The steps to open and close a fleet session were prose in `podbay.md` that a
   model had to repeat without a slip. `fleet-up.sh` and `fleet-down.sh` do them in order and stop at the first failure;
   the text says only when to call them and what to decide.
-- **The gate for a new rule.** Add one only when the same miss happened twice, or an eval shows the need. The pull request that proposes it records
-  a verdict with its evidence (the two misses or the eval run): **BUILD** (new text), **ADAPT** (change the rule's existing home) or
-  **DO NOT BUILD**. The owner's own boundaries do not need two misses.
+- **The gate for a new rule.** Add one only when the same miss happened twice, or an eval shows the need. The pull
+  request that proposes it records a verdict with its evidence (the two misses or the eval run): **BUILD** (new text),
+  **ADAPT** (change the rule's existing home) or **DO NOT BUILD**. The owner's own boundaries do not need two misses.
 
 ## How it is checked
 
@@ -112,9 +112,11 @@ yet. A miss that a dropped line would have prevented brings that line back.
 ## Consequences
 
 - The markdown under `plugins/pd-bot/` goes from about 24,100 words (v0.11.2) to about 16,800 after the first cut and
-  14,300 after the second, not to the 12,000 aimed for. What is left is mostly commands, message shapes, templates and
-  rules with a recorded miss; cutting further means dropping some of those. What one role reads falls more: a worker's
-  skill files go from about 2,560 words after the first cut to 1,750.
+  14,200 after the second, not to the 12,000 aimed for. It stops there because what is left is mostly commands, message
+  shapes, templates and rules with a recorded miss: an independent review of the second cut judged that 12,000 would
+  cost quality, and it already found places where a cut had gone too far (an advisor not told where its instructions
+  are, a check missing from the security list). What one role reads falls more: a worker's skill files go from about
+  2,560 words after the first cut to 1,750.
 - Removing skill names is a breaking change: a consuming project that calls `/pd-bot:pd-tickets` or
   another removed name, in its docs, prompts or habits, gets an unknown skill. The release needs a
   breaking-change note with the table above.
