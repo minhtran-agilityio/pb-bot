@@ -33,7 +33,7 @@ case "$1" in
   ls) cat "$W/ls.json" ;;
   stop) [ ! -e "$W/late" ] || { d=$(cat "$W/late"); mkdir -p "$d" && echo late > "$d/late.md"; } # written until it stopped
     jq --arg n "$2" 'map(select(.name != $n))' "$W/ls.json" > "$W/ls.new"; mv "$W/ls.new" "$W/ls.json"; [ ! -e "$W/gone" ] ;;
-  ws-rm) rm -rf "$W/shop/$3" ;;
+  ws-rm) rm -rf "$W/shop/$3"; [ ! -e "$W/rm-late" ] || { echo "podbay: failed late" >&2; exit 1; } ;;
 esac
 FAKE
   chmod +x "$W/bin/podbay-dev"
@@ -95,6 +95,26 @@ world; rm_only; r1=$RC$CALLS; e1=$ERR; rm_only --dry-run; r1=$r1$RC$CALLS; rm_on
 check '[ "$r1" = 22 ] && [ $RC = 2 ] && [ -z "$CALLS" ] && [ -e "$CO/.claude/settings.local.json" ] \
   && [[ $e1 == *"2 file"*"$CO/specs"* && $e1 == *--save-specs* && $e1 == *--discard-specs* ]]'
 
+t "the spelling of --checkout does not matter: ., DIR/. and a symlink are refused like DIR, nothing stopped"
+bad=""
+refused() { [ $RC = 2 ] && [ -z "$CALLS" ] && [[ $ERR == *"file(s) in "*"$1"* ]] || bad="$bad [$2: rc=$RC $CALLS $ERR]"; }
+for f in "" "--save-specs /nonexistent/none"; do
+  # shellcheck disable=SC2086
+  for c in . "DIR/." link; do
+    world; REAL="$CO"; ln -s "$REAL" "$W/link"; what="web app/specs"
+    if [ -n "$f" ]; then what=api/specs; mkdir -p "$W/shop/src-04/api/specs"; echo n > "$W/shop/src-04/api/specs/n.md"; fi
+    case "$c" in DIR/.) CO="$REAL/." ;; link) CO="$W/link" ;; *) CO=. ;; esac
+    cd "$REAL" || exit 1; rm_only $f; cd "$ROOT" || exit 1; refused "$what" "$c $f"
+  done
+done
+if [ -z "$bad" ]; then pass; else fail "$bad"; fi
+
+t "Pod Bay lists the workspace through a symlink: its session is stopped, another one there blocks, ws-rm works"
+world; mv "$W/shop" "$W/real"; ln -s "$W/real" "$W/shop"; REAL="$W/real/src-04/web app"; LISTED="$CO"; CO="$REAL"
+session n-2 "$LISTED"; rm_only --discard-specs; r1=$RC$CALLS
+session n-1 "$LISTED"; rm_only --discard-specs
+check '[ "$r1" = 1 ] && [ $RC = 0 ] && [ "$CALLS" = "stop|n-1 ws-rm|shop|src-04 " ] && [ ! -e "$REAL" ]'
+
 t "--discard-specs removes them; no specs/ or one with no file needs no flag"
 world; rm_only --discard-specs; r1=$RC; [ ! -e "$CO" ] || r1=kept
 world; rm -r "$CO/specs"; rm_only; r1=$r1$RC; world; rm -r "$CO/specs/r1-T1"; mkdir "$CO/specs/empty"; rm_only
@@ -103,7 +123,8 @@ check '[ "$r1" = 00 ] && [ $RC = 0 ] && [ ! -e "$CO" ]'
 t "files in the specs/ of another checkout of the workspace: exit 2, it is named; --discard-specs accepts it"
 world; for r in api .github; do mkdir -p "$W/shop/src-04/$r/specs/x"; echo n > "$W/shop/src-04/$r/specs/x/n.md"; done
 all; r1=$RC$CALLS; e1=$ERR; down --save-specs "$DEST"; r1=$r1$RC; rm_only --discard-specs
-check '[ "$r1" = 20 ] && [ $RC = 0 ] && [ ! -e "$W/shop/src-04" ] && [[ $e1 == *src-04/api/specs* && $e1 == *src-04/.github/specs* ]]'
+check '[ "$r1" = 20 ] && [ $RC = 0 ] && [ ! -e "$W/shop/src-04" ] && [[ $e1 == *"without --remove"* && $e1 != *"--save-specs DIR"* ]] \
+  && [[ $e1 == *src-04/api/specs* && $e1 == *src-04/.github/specs* ]]'
 
 t "a file that appears in a specs/ after the checks and is not saved: exit 1, no ws-rm"
 bad=""
@@ -123,6 +144,10 @@ world; echo '[{"name":"n-1"}]' > "$W/ls.json"; down; none "named, missing"
 world; jq '. + [{name: "n-9", dir: null}]' "$W/ls.json" > "$W/l"; mv "$W/l" "$W/ls.json"; all; none "other, --remove"
 down; [ $RC = 0 ] || bad="$bad [other, no --remove: rc=$RC $ERR]"
 if [ -z "$bad" ]; then pass; else fail "$bad"; fi
+
+t "ws-rm fails after the checkout is gone: exit 3 does not say it is kept"
+world; : > "$W/rm-late"; all
+check '[ $RC = 3 ] && [ ! -e "$CO" ] && [[ $ERR != *"is kept"* && $ERR == *"is gone"* ]]'
 
 t "ws src, a checkout of another workspace, half an option pair: exit 2, nothing done"
 world; bad=""

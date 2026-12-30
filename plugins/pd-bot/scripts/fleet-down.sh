@@ -20,11 +20,12 @@
 # --dry-run: run the first checks (they only read), print the steps, change nothing.
 #
 # Everything is printed on stderr. Exit 0: every requested step worked. 1: a step failed, the workspace is kept.
-# 2: usage error, nothing was done. 3: ws-rm refused; Pod Bay's reason is above, the workspace is kept and the
-# other steps are done. PD_BOT_FLEET_WAIT: seconds to wait until the session is gone (30). Needs jq and git.
+# 2: usage error, nothing was done. 3: ws-rm refused or failed; Pod Bay's reason is above, the other steps are
+# done, and the last line says whether the workspace is kept. PD_BOT_FLEET_WAIT: seconds to wait until the session is gone (30). Needs jq and git.
 # usage and fail exit, so A && B || exit is a plain check, and $name in a jq filter is a jq variable.
 # shellcheck disable=SC2015,SC2016
 set -uo pipefail
+unset CDPATH
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 say()   { echo "fleet-down: $*" >&2; }
@@ -40,7 +41,7 @@ keep_dir() {
   local p
   [ "$dry" = 0 ] || return 0
   mkdir -p "$2" && p=$(cd "$2" && pwd -P) || fail "$1"
-  case "$p/" in "$real"/*) say "$2 is inside $real"; fail "$1" ;; esac
+  case "$p/" in "$scope"/*) say "$2 is inside $scope"; fail "$1" ;; esac
 }
 # sessions <jq filter> <jq args>...: from podbay-dev ls; fails when it does, or with --remove when one has no dir
 sessions() {
@@ -48,9 +49,15 @@ sessions() {
   podbay-dev ls | jq -er --arg remove "$remove" "$@" 'def dir: .dir | strings | select(. != "");
     if $remove == "1" and any(.[]; [dir] == []) then error("a session has no dir") else . end | '"$filter"
 }
+# real <dir>: its path without symlinks, or as given when it cannot be entered
+real() { (cd "$1" 2>/dev/null && pwd -P) || printf '%s\n' "$1"; }
 # running: names of the sessions in the scope, on one line
 running() {
-  sessions 'map(select(dir + "/" | startswith($a) or startswith($b)) | .name) | join(" ")' --arg a "$scope/" --arg b "$real/"
+  local list d n
+  list=$(sessions 'map(select([dir] != []) | "\(dir)\t\(.name)") | join("\n")') || return 1
+  while IFS=$'\t' read -r d n; do
+    case "$(real "$d")/" in "$scope"/*) printf '%s ' "$n" ;; esac
+  done <<<"$list"
 }
 # unsaved: what is in specs/ and not, with the same content, in the --save-specs folder; "new" leaves out what is
 # only missing there
@@ -86,7 +93,7 @@ while [ $# -gt 0 ]; do
   [ $# -ge 2 ] && [ -n "$2" ] || usage "$1 needs a value"
   case "$1" in
     --name) name="$2" ;;
-    --checkout) checkout="${2%/}" ;;
+    --checkout) checkout="$2" ;;
     --run-dir) run_dir="$2" ;;
     --since) since="$2" ;;
     --save-specs) specs="$2" ;;
@@ -102,22 +109,31 @@ done
 [ "$discard" = 0 ] || [ -z "$specs" ] || usage "--save-specs and --discard-specs exclude each other"
 [ -z "$ws" ] || [[ $ws =~ ^src-[0-9]+$ ]] || usage "--ws must be src-NN (never src, the owner's checkout)"
 for c in podbay-dev jq git; do command -v "$c" >/dev/null 2>&1 || usage "$c is not installed"; done
-scope="$checkout"; real=$(cd "$checkout" && pwd -P) || usage "cannot read $checkout"; own="$real"
+# One path from here on, however it was typed; what Pod Bay lists is resolved before it is compared.
+checkout=$(cd "$checkout" && pwd -P) || usage "cannot enter the --checkout"
+scope="$checkout"
 if [ "$remove" = 1 ]; then
   [ -n "$project" ] && [ -n "$ws" ] || usage "--remove needs --project and --ws"
-  podbay-dev checkouts | jq -e --arg p "$project" --arg w "$ws" --arg a "$checkout" --arg b "$real" \
-    'any(.[]; .project == $p and .ws == $w and (.path == $a or .path == $b))' >/dev/null \
-    || usage "$checkout is not a checkout of $project/$ws in podbay-dev checkouts"
-  scope=$(dirname "$checkout"); real=$(dirname "$real")
+  paths=$(podbay-dev checkouts | jq -er --arg p "$project" --arg w "$ws" \
+    'map(select(.project == $p and .ws == $w) | .path) | join("\n")') || usage "podbay-dev checkouts failed"
+  scope=""
+  while IFS= read -r p; do # the parent too: a checkout that is a symlink to elsewhere is not in this workspace
+    [ "$p" -ef "$checkout" ] && [ "$(dirname "$p")" -ef "$(dirname "$checkout")" ] && scope=$(dirname "$checkout")
+  done <<<"$paths"
+  [ -n "$scope" ] || usage "$checkout is not a checkout of $project/$ws in podbay-dev checkouts"
 fi
 left=$(lost)
-[ -z "$left" ] || usage "ws-rm would delete unsaved $left
-save them (--save-specs DIR, for this checkout only) or accept the loss (--discard-specs)"
+if [ -n "$left" ]; then
+  how="save each checkout in a call without --remove, then remove with --discard-specs"
+  [ -n "$specs" ] || how="save this checkout with --save-specs DIR; for others, $how (alone, it accepts the loss)"
+  usage "ws-rm would delete unsaved $left"$'\n'"$how"
+fi
 
 at=$(sessions 'map(select(.name == $n)) | if . == [] then "" else .[0] | [dir][0] // error("the session has no dir") end' --arg n "$name") || fail "list sessions"
+[ -z "$at" ] || at=$(real "$at")
 case "$at/" in
   /) say "stop: $name is not running" ;;
-  "$checkout"/*|"$own"/*)
+  "$checkout"/*)
     say "stop: podbay-dev stop $name"
     [ "$dry" = 1 ] || podbay-dev stop "$name" >&2 || PD_BOT_FLEET_WAIT=0 ;; # it may have ended by itself: look below
   *) usage "session $name runs in $at, not in $checkout" ;;
@@ -149,5 +165,6 @@ say "ws-rm: podbay-dev ws-rm $project $ws"
 left=$(lost; [ -z "$specs" ] || unsaved)
 [ -z "$left" ] || { say "not saved, written after the first check: $left"; fail "ws-rm (not called)"; }
 podbay-dev ws-rm "$project" "$ws" >&2 && [ ! -e "$checkout" ] && exit 0
-say "ws-rm did not remove $ws; the workspace is kept, every other step is done"
+if [ -e "$checkout" ]; then say "ws-rm did not remove $ws; the workspace is kept, every other step is done"
+else say "ws-rm failed, but $checkout is gone; look at what is left in $scope"; fi
 exit 3

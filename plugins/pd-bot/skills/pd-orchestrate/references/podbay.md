@@ -72,7 +72,8 @@ with `detail`). By the end of the run no session you started still runs.
 result is saved, and no session outside this run uses it. Usage and specs go with it, so save both in the same call;
 leave the usage pair out for a session with no transcript, which fails that step. A note that changed since an earlier
 save fails `--save-specs`: give a new folder. Exit 2: `specs/` holds files and you named neither `--save-specs` nor
-`--discard-specs` (only for specs nobody needs). An advisor workspace stays while a worker may need a file from it. Exit
+`--discard-specs` (only for specs nobody needs or already saved), or another checkout of the workspace holds some: save
+each in a call without `--remove`, then remove with `--discard-specs`. An advisor workspace stays while a worker may need a file from it. Exit
 1 (a step failed) and exit 3 (`ws-rm` refused, often after a squash merge) keep the workspace: note why, with the PR
 link. Never `--force`, never delete files by hand, never remove `src`.
 

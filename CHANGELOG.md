@@ -9,7 +9,7 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ### Added
 
-- `fleet-up.sh` and `fleet-down.sh` (plugin `scripts/`) open and close a fleet session in one call: workspace, settings, local files, brief, start and label; then stop, restore, usage numbers, saved `specs/` and `ws-rm`. Each stops at the first step that fails and never deletes a file itself.
+- `fleet-up.sh` and `fleet-down.sh` (plugin `scripts/`) open and close a fleet session in one call: workspace, settings, local files, brief, start and label; then stop, restore, usage numbers, saved `specs/` and `ws-rm`. Each stops at the first step that fails and never deletes a file itself. `fleet-down.sh --remove` refuses while a `specs/` in the workspace holds unsaved files; `--discard-specs` accepts the loss.
 
 ### Removed
 
