@@ -7,6 +7,21 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+### Added
+
+- `fleet-up.sh` and `fleet-down.sh` (plugin `scripts/`) open and close a fleet session in one call: workspace, settings, local files, brief, start and label; then stop, restore, usage numbers, saved `specs/` and `ws-rm`. Each stops at the first step that fails and never deletes a file itself. `fleet-down.sh --remove` refuses while a `specs/` in the workspace holds unsaved files; `--discard-specs` accepts the loss.
+
+### Removed
+
+- **Breaking:** seven skills (ADR 0011, proposed): `pd-tickets`, `pd-writing-plans`, `pd-xia2`, `pd-diagnosing-bugs`, `pd-compound`, `pd-advise` and `pd-intake`. Calls to these names stop working. What replaces each: tickets from a brief, `templates/tracker/README.md`; the readiness check, `/pd-bot:pd-orchestrate` (`references/intake.md`); plans, research and bug causes, `pd-work`; lessons, the `docs/solutions/` README that `pd-setup` scaffolds; an advisor session, `pd-orchestrate/references/advice.md`. The message types and the `advisor` role stay.
+
+### Changed
+
+- The kit text is about 40% shorter, and each shared rule has one home (table in ADR 0011). Files are arranged by what one role has to decide, and `fleet-up.sh` and `fleet-down.sh` replace the steps for opening and closing a session. The effect on quality is not measured by an eval; independent review and real tickets check it.
+- `templates/specs/design.md` and `decision.md` are gone; `pd-shape` says what those notes hold.
+- `pd-shape`: before approaches are compared, it states the belief that would make the asked-for solution right, another explanation that predicts different evidence, and the smallest test that could change the decision.
+- `publish-check.sh` (secret scan before text goes into a ticket) moved to the plugin's `scripts/` folder.
+
 ## [0.11.2] — 2026-12-30
 
 ### Fixed

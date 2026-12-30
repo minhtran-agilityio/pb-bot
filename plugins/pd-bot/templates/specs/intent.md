@@ -1,5 +1,5 @@
 # Intent: <title>
-Ticket: <id> · Depth: S|M|L · Date: <YYYY-MM-DD>
+Ticket: <id> · Size: S|M|L · Date: <YYYY-MM-DD>
 <!-- Slug (the folder name): the ticket id and a short title, for example 412-profile-page; a short kebab name for free text. -->
 
 ## Original request

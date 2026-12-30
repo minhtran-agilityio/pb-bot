@@ -1,7 +1,7 @@
 #!/bin/bash
-# publish-check.sh (pd-tickets): finds secrets in a draft and fails closed.
+# publish-check.sh: finds secrets in a draft and fails closed.
 source "$(dirname "$0")/../lib.sh"
-CHECK="$ROOT/plugins/pd-bot/skills/pd-tickets/scripts/publish-check.sh"
+CHECK="$ROOT/plugins/pd-bot/scripts/publish-check.sh"
 
 t "publish-check finds each secret form, exits 1, and never prints the value"
 box="$(mktemp -d)"

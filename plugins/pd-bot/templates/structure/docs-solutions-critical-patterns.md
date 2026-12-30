@@ -1,11 +1,9 @@
 # Critical Patterns
 
-High-leverage learnings that apply across many features. Read them whatever the query domain, and keep this file short.
+Read these whatever the task; keep the file short. An entry has caused non-obvious bugs in several modules, or is a
+non-negotiable project rule that no linter can express.
 
-Add an entry only when the pattern:
-1. Has caused non-obvious bugs in multiple modules, OR
-2. Documents a non-negotiable project rule that can't be expressed in a linter
+_(none yet)_
 
-## Entries
-
-_(none yet — added by `compound` when a pattern qualifies)_
+<!-- Entry: `### [YYYY-MM-DD] <slug>`, its applicable_when, 2-3 sentences (what broke or the pattern, why,
+the correct path), and `Full doc: docs/solutions/<category>/<slug>.md`. -->

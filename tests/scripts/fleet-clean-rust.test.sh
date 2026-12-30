@@ -73,7 +73,7 @@ run() { OUT=$("$@" 2>&1); RC=$?; }
 POD="$ROOT/plugins/pd-bot/skills/pd-orchestrate/references/podbay.md"
 RUN="$ROOT/plugins/pd-bot/skills/pd-orchestrate/references/run.md"
 SK="$ROOT/plugins/pd-bot/skills/pd-orchestrate/SKILL.md"
-TB="$ROOT/plugins/pd-bot/skills/pd-work/references/toolbox.md"
+TB="$ROOT/plugins/pd-bot/skills/pd-work/SKILL.md"
 CLEAN=$(awk '$0=="## Clean up"{on=1;next} on&&/^## /{exit} on' "$POD")
 
 t "podbay.md, Clean up: runs fleet-clean-rust.sh on the main checkout, on each kept workspace and on each reported CARGO_TARGET_DIR"
@@ -86,8 +86,8 @@ if grep -qF 'Bash(bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-clean-rust.sh *)' "$S
 t "run.md, the brief: a session that builds Rust keeps CARGO_TARGET_DIR inside its workspace or reports where it is"
 if awk '$0=="## The brief you send"{on=1;next} on&&/^## /{exit} on' "$RUN" | grep -q 'CARGO_TARGET_DIR'; then pass; else fail "no CARGO_TARGET_DIR in the brief section"; fi
 
-t "worker toolbox: the same rule, and where to report it"
-if grep -q 'CARGO_TARGET_DIR' "$TB" && grep -q 'cargo_target_dirs' "$TB"; then pass; else fail "toolbox"; fi
+t "pd-work: the same rule, and where to report it"
+if grep -q 'CARGO_TARGET_DIR' "$TB" && grep -q 'cargo_target_dirs' "$TB"; then pass; else fail "pd-work"; fi
 
 if ! command -v lsof >/dev/null 2>&1; then
   t "fleet-clean-rust needs lsof"; skip "lsof not installed"; finish

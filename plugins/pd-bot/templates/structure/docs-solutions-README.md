@@ -1,21 +1,20 @@
 # Solutions Knowledge Base
 
-Lessons: non-obvious patterns, bug fixes and failed approaches. Decisions live in `docs/adr/`, the
-one store for them. Written by `/pd-bot:pd-compound`; read by `xia2`, `shape`, `compound` and whoever plans.
+Lessons: non-obvious patterns, bug fixes and failed approaches, one per file in `docs/solutions/<category>/<slug>.md`
+(category = domain: db, auth, api, async, testing, infra, …). Decisions live in `docs/adr/`.
 
-```
-docs/solutions/
-├── README.md              # this file
-├── INDEX.md               # one line per entry
-├── critical-patterns.md   # always-read high-value patterns
-└── <category>/<slug>.md   # one lesson; category = domain (db, auth, api, async, testing, infra, …)
-```
+**Reading.** `INDEX.md` (one line per entry) and `critical-patterns.md` first, then at most 3 matching entries.
 
-Pick the smallest set of categories that covers the domain.
+**Writing.**
 
-## Front-Matter Schema
+- Only a learning that will recur: a bug with a confirmed cause and fix, a pattern, or a failed approach. Not a one-off
+  fact, a preference already in `CLAUDE.md`, or what the code shows. When nothing qualifies, write nothing.
+- Search `docs/solutions/` and `docs/adr/` first. When a record covers the same learning, update it, add a
+  `**Recurred:** <date>` line and promote it into `critical-patterns.md`. A new rule is the owner's decision: propose it
+  in your report.
+- Add or update its line in `INDEX.md`, and list each file you wrote in your report with why it will recur.
 
-Every solution file begins with:
+Every file begins with:
 
 ```yaml
 ---
@@ -31,25 +30,11 @@ confirmed_at: YYYY-MM-DD
 ---
 ```
 
-`INDEX.md`, `critical-patterns.md` and `README.md` are exempt. Before finishing, check by reading:
-`INDEX.md` names every other solution file, and each has `applicable_when` and `confirmed_at`.
-
-## Body Sections (by `problem_type`)
-
 | Type | Required sections |
 |---|---|
 | `bug` | Problem, Root Cause, Fix, Regression Test |
 | `knowledge` | Applicable When, Pattern, How to Use |
-| `failure` | Applicable When, Symptom, Wrong Approach, Why It Failed, Correct Approach, Guardrail |
+| `failure` | Applicable When, Symptom, Wrong Approach, Why It Failed, Correct Approach, Guardrail (`existing:` or `proposed:`, with its path) |
 
-## Confidence Decay
-
-- `high` — verified recently (<30 days)
-- `medium` — 1+ month old, or inferred
-- `low` — >3 months old or uncertain — treat as hypothesis; verify before acting
-
-On re-verification, update `confirmed_at` to today and bump confidence.
-
-## INDEX-First Lookup
-
-Consumers read `INDEX.md` first, then at most 3 matching entries. `critical-patterns.md` is always read.
+Confidence decays: `high` is verified in the last 30 days, `medium` is older or inferred, `low` is over 3 months old or
+uncertain (verify it before you act). On re-verification set `confirmed_at` to today.
