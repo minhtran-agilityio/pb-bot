@@ -15,7 +15,6 @@ is a session of its own. A prototype slice (ADR 0010) goes from one owner-confir
 | `pd-tickets` | GitHub issues, an epic, an optional milestone |
 | `pd-setup` | Scaffold, project file or `## Run and test` proposal, merged deny rules, `specs/` ignored, orchestrator role choice, token trim, tracker recipe |
 | `pd-intake` | READY / CONFIRM / GRILL / BLOCKED, a size S / M / L, `specs/<slug>/intent.md` |
-| `pd-xia2` | A research brief, cited |
 | `pd-shape` | An owner-confirmed `specs/<slug>/brief.md` (in slice mode with a behavior table); a design note when useful; an ADR PR only for an accepted repo-level decision |
 | `pd-diagnosing-bugs` | A confirmed cause, a red test, then the fix |
 | `pd-work` | Commits on its branch and a short plain report |

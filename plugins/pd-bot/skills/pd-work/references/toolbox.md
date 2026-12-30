@@ -6,7 +6,7 @@ Options, not steps: use one when it helps.
 |---|---|
 | Wrong behavior, cause unknown | Read `${CLAUDE_PLUGIN_ROOT}/skills/pd-diagnosing-bugs/SKILL.md` (the Skill tool cannot load it) |
 | Two readings of the ticket would build different things | ask the orchestrator, with your recommendation; go on with the parts that do not depend on the answer |
-| Unknown code or library | `pd-bot:pd-xia2`, or a `pd-bot:researcher` agent for a narrow lookup |
+| Unknown code or library | `docs/solutions/INDEX.md` and `docs/adr/` first, then a `pd-bot:researcher` agent; prefer reuse, then adapting upstream or a built-in, over building new |
 | More than one sound approach | `pd-bot:pd-shape` in auto mode; the `pd-bot:advisor` agent for a second opinion |
 | Many moving parts | your own plan in `specs/<slug>/plan.md`, each step with a command that shows it is done; `pd-bot:implementer` agents for steps that touch different files |
 | A risky change (auth, secrets, data deletion, public contract) | the `pd-bot:security-reviewer` agent on your diff before review |
