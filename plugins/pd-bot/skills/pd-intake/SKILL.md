@@ -37,8 +37,6 @@ file or the ticket text. A slice brief with an owner-confirmed behavior table sk
 Size (**S** small and local, **M** several parts or a design choice, **L** cross-cutting or risky) is a
 hint for effort and model choice.
 
-A bug fix goes through `${CLAUDE_PLUGIN_ROOT}/skills/pd-diagnosing-bugs/SKILL.md` (Read it; it blocks the Skill tool).
-
 ## Output
 
 ```text

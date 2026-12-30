@@ -44,7 +44,7 @@ planned. The apps (Pod Board, Shape Board) are gone; their code stays at tags `v
 
 All eight ideas from the comparison are in, or were already there: `pd-shape` keeps a glossary and
 names which scope items each decision blocks; review already covers spec and correctness;
-`pd-diagnosing-bugs` already reproduces and minimizes.
+a bug fix starts with a failing test (`rules/behavior.md`).
 
 Left from the agent-SDLC audit of 2026-12-15 (items 1–3 shipped in v0.8.3), by leverage:
 

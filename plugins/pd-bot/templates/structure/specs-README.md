@@ -13,7 +13,6 @@ apply.
 | `plan.md` | `pd-work`, many moving parts | The steps, each with its files and a check. |
 | `brief.md` | `pd-shape` | The feature brief the owner confirmed; for a prototype slice, the behavior table B1..Bn that the tests, the browser check and the PR use. |
 | `prototype.html` | `pd-shape` (slice mode) | The prototype the slice was shaped from. Not used when `.claude/pd-bot.json` names a tracked `prototype` file. |
-| `diagnosis.md` | `diagnosing-bugs` | The loop, the hypotheses and the confirmed cause. |
 | `design.md` | `pd-shape` | The chosen approach and the options it beat. |
 | `decision.md` | every step that decides | One entry `D<n>` per decision: decision, why, how to reverse, and the ADR path when one was written. |
 | `design-choices.md` | `pd-work`, UI change | The table of design choices the PR shows. |

@@ -24,7 +24,7 @@ ticket -> intake (verdict + size) -> shape when unclear -> build -> one independ
 
 - `/pd-bot:pd-intake` says whether a ticket is ready (READY, CONFIRM, GRILL or BLOCKED) and how big it is (S, M or L).
 - An unclear or important ticket goes to `shape`, which settles the open decisions with the owner first.
-- A bug fix starts from a failing repro test (`diagnosing-bugs` helps find the root cause).
+- A bug fix starts from a failing repro test.
 - The worker chooses its own method: a plan, research, subagents, or none of these.
 - Each round runs only the tests and e2e specs the change can affect; the full suite runs in CI; where CI does not cover it, the reviewer runs it once on the head it is about to pass, and again only if a later fix goes beyond the findings.
 - A different session reviews the finished work once, against the owner's request, and runs the tests itself. Then the PR opens, and a human merges into main.

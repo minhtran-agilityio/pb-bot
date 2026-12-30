@@ -4,7 +4,7 @@ Options, not steps: use one when it helps.
 
 | Situation | What helps |
 |---|---|
-| Wrong behavior, cause unknown | Read `${CLAUDE_PLUGIN_ROOT}/skills/pd-diagnosing-bugs/SKILL.md` (the Skill tool cannot load it) |
+| Wrong behavior, cause unknown | before the fix, one fast command that goes red on this bug, and a probe whose result only the real cause predicts: a fix for a guessed cause moves the symptom. No way to reproduce it: send a `question` with what you tried. Write each secret in output as `<REDACTED>`. Then remove every probe, and name the cause and its evidence in the commit message and your report |
 | Two readings of the ticket would build different things | ask the orchestrator, with your recommendation; go on with the parts that do not depend on the answer |
 | Unknown code or library | `docs/solutions/INDEX.md` and `docs/adr/` first, then a `pd-bot:researcher` agent; prefer reuse, then adapting upstream or a built-in, over building new |
 | More than one sound approach | `pd-bot:pd-shape` in auto mode; the `pd-bot:advisor` agent for a second opinion |
