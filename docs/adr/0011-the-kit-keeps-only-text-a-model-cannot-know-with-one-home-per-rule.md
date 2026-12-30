@@ -17,7 +17,7 @@ at 23,900, for two reasons:
 
 - rules were added after single incidents;
 - the same rule was repeated where each role might read it. By text
-  search in v0.11.2, 11 files mention the full check, 9 an artifact link, and 11 who merges or
+  search in v0.11.2, 11 files mention the full check, 8 an artifact link, and 11 who merges or
   approves a merge.
 
 Repeated rules drift: `milestone.md` once told the orchestrator to skip a full check that `run.md`
