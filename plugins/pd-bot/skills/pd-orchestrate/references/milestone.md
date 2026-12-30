@@ -1,7 +1,8 @@
 # Milestone run
 
-Part of `pd-bot:pd-orchestrate`: several tickets that ship together. A single ticket needs none of
-this; its PR goes to `main` and the owner merges it.
+Part of `pd-bot:pd-orchestrate`: several tickets that ship together. A single ticket whose PR
+goes to `main` needs none of this: the owner merges it. A single ticket on a `feat/*` branch still needs
+the full check below before that branch goes to `main`.
 
 ## What the owner decided
 
