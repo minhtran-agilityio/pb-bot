@@ -12,13 +12,26 @@
 # it: here a target that is a directory is an error, never a nest. Parent folders are created.
 #
 # Refuses (exit 1, one line per problem on stderr, every file is tried, one bad file stops no other): an absolute
-# path or one with `..`, a source that is not a regular file, a target that is a directory or a symlink (a
-# copy would write through it), a copy that does not match its source. Usage errors exit 2. Needs jq.
+# path or one with `..`, a source that is not a regular file, a target that is a directory, a symlink anywhere
+# below the destination on the way to the file, the file itself included (a copy would write through it; the
+# destination itself may be reached through a symlink), a copy that does not match its source. --check fails
+# for such a symlink too: the file is then not at its exact path. Usage errors exit 2. Needs jq.
 # Runs on macOS bash 3.2: no `cp -T`, no associative arrays.
 set -u
 
 die()   { echo "fleet-local-files: $*" >&2; exit 1; }
 usage() { echo "fleet-local-files: $*" >&2; exit 2; }
+
+# first_link <rel>: print the first symlink below $to on the way to <rel>, the file included; 1 if none.
+first_link() {
+  local p="$to" rest="$1"
+  while [ -n "$rest" ]; do
+    p="$p/${rest%%/*}"
+    [ -L "$p" ] && { printf '%s\n' "$p"; return 0; }
+    case "$rest" in */*) rest="${rest#*/}" ;; *) rest="" ;; esac
+  done
+  return 1
+}
 
 from="" to="" check=0
 while [ $# -gt 0 ]; do
@@ -53,6 +66,9 @@ while IFS= read -r rel; do
     /*|..|../*|*/..|*/../*) echo "fleet-local-files: $rel: path must be repo-relative, with no '..'" >&2; bad=1; continue ;;
   esac
   src="$from/$rel"; dst="$to/$rel"
+  if link=$(first_link "$rel"); then
+    echo "fleet-local-files: $rel: $link is a symlink, so the file is not at its exact path (refused)" >&2; bad=1; continue
+  fi
   if [ "$check" = 1 ]; then
     if [ -d "$dst" ]; then echo "fleet-local-files: $rel: is a directory in $to, not a file" >&2; bad=1
     elif [ ! -f "$dst" ]; then echo "fleet-local-files: $rel: missing in $to" >&2; bad=1
@@ -64,9 +80,6 @@ while IFS= read -r rel; do
   fi
   if [ -d "$dst" ]; then
     echo "fleet-local-files: $rel: target $dst is a directory; remove it or fix the path (nothing copied)" >&2; bad=1; continue
-  fi
-  if [ -L "$dst" ]; then
-    echo "fleet-local-files: $rel: target $dst is a symlink; a copy would write through it (nothing copied)" >&2; bad=1; continue
   fi
   mkdir -p "$(dirname "$dst")" || { echo "fleet-local-files: $rel: cannot create the parent folder" >&2; bad=1; continue; }
   if ! { cp "$src" "$dst" 2>/dev/null && cmp -s "$src" "$dst"; }; then
