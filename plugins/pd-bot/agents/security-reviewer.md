@@ -15,9 +15,10 @@ else's data. A user deleting one of their own items is not. If the ticket touche
 and return no findings.
 
 - Read the ticket, then the whole diff (`git diff <range>`). Follow each piece of data from where it enters to where it
-  is stored or shown. Cover what applies: server-side access checks on every new route or action, injection, secrets in
-  code, logs, errors or the client bundle, exposed personal data, the scope of deletes, payment amounts computed on the
-  server, idempotency and webhook checks, session expiry and invalidation, new dependencies (well known, pinned).
+  is stored or shown. Cover what applies: server-side access checks on every new route or action, input validation and
+  injection, secrets in code, logs, errors or the client bundle, exposed personal data, the scope of deletes, payment
+  amounts computed on the server, idempotency and webhook checks, session expiry and invalidation, new dependencies
+  (well known, pinned).
 - Each finding has a severity (`critical`, `high`, `medium`, `low`), `path`, `line` and the change that fixes it. Only
   `critical` and `high` block. A problem that predates this diff is a follow-up, unless the diff makes it critical or
   high.

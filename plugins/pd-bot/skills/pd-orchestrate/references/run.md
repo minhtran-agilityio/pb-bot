@@ -28,7 +28,8 @@ One file per ticket, shaped as in `protocol.md`:
   into this ticket's base, and which part. It is never a `done_when` item: worker and reviewer each run those, which took
   26 of one ticket's 33 minutes. Before the first one, `command -v` its tools; report a missing one.
 - `tests` also names the known-failures file (test name, base SHA, failure line), tracked or in `localFiles`. Start it
-  before the first review; each proven base failure goes there.
+  before the first review. You add each proven base failure, and each test a `review-result` names as `load-dependent`
+  (it failed in the full check and passed alone), marked so.
 - `done_when` holds what a reviewer can observe, not commit counts; a text change names the file and section. For a slice
   it is the behavior table, verbatim, and a session other than the worker runs that table with `pd-bot:pd-verify`, blind
   to the plan and the diff.

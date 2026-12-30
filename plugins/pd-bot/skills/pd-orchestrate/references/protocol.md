@@ -12,11 +12,11 @@ polls.
 
 | Type | From → to | Body |
 |---|---|---|
-| `assign` | orchestrator → any | the role's skill, checkout, brief path, session names, what only that role needs (a reviewer: is the ticket risky) |
+| `assign` | orchestrator → any | the role's skill (an advisor: the path of `advice.md`), checkout, brief path if there is one, session names, what only that role needs (a reviewer: is the ticket risky) |
 | `question` | any → orchestrator | one question, the options, the one you recommend |
 | `answer` | orchestrator → asker | the answer, and whether the owner gave it |
 | `review-request` | worker → reviewer | checkout path, branch, base ref, head SHA, the targeted tests with a reason for each, changed files with no test, new `known_base_failures` |
-| `review-result` | reviewer → worker and orchestrator | to the worker, the full result (below); to the orchestrator, the verdict, its head SHA, what it must decide, what was not checked |
+| `review-result` | reviewer → worker and orchestrator | to the worker, the full result (below); to the orchestrator, the verdict, its head SHA, what it must decide, each `load-dependent` test with its evidence, what was not checked |
 | `report` | worker → orchestrator | once, after the pass, only what the review result does not say: branch, head SHA, own decisions, questions for the owner, what nobody verified and why, other work left alone, new `known_base_failures`. UI change: the design decision table, screenshot paths, differences from the brief's picture. Behavior table: each row's test and the failing run you saw before the code |
 | `findings` | orchestrator → worker | the ticket is open again: after a review, only your decisions; after CI, the failing job and its cause |
 | `escalate` | any → orchestrator | why you stopped, what you tried with its output; then wait for the answer |

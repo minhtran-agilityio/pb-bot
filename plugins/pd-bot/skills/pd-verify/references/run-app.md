@@ -16,8 +16,7 @@ maps an app variable to a `$VERIFY_*` name, such as `{"APP_USER": "$VERIFY_USER"
 Export each resolved `env` entry, and a free `PORT` when `baseUrl` has `${PORT}` (substitute the value before you use
 it; empty means none is free: BLOCKED). zsh has no `/dev/tcp`, so keep the `bash -c`:
 `export PORT=$(bash -c 'for p in $(seq 4100 4199); do (: </dev/tcp/127.0.0.1/$p) 2>/dev/null || { echo $p; exit; }; done')`
-Start `startCommand` in the
-background, wait for `baseUrl`, and stop it after.
+Start `startCommand` in the background, wait for `baseUrl`, and stop it after.
 
 ## Login
 

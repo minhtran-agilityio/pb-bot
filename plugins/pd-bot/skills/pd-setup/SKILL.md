@@ -34,9 +34,9 @@ owner each change and write it only after they agree (AskUserQuestion); merge ke
    (`{"orchestrator": "off"}` in `.claude/pd-bot.json`; `PD_BOT_ROLE=none` does it for one session).
 7. **Token trim.**
    `bash ${CLAUDE_SKILL_DIR}/scripts/merge-trim.sh --dry-run ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-trim.json ${CLAUDE_PROJECT_DIR}/.claude/settings.json`,
-   show the diff, then
-   merge. A cap belongs in `~/.claude/settings.json`, not here. Offer `--subagent-cache-1h` on the same command: it
-   writes `"subagentPromptCacheTtl": "1h"`, so a subagent that waits on a long run does not write its context again.
+   show the diff, then merge. A cap belongs in `~/.claude/settings.json`, not here. Offer `--subagent-cache-1h` on the
+   same command: it writes `"subagentPromptCacheTtl": "1h"`, so a subagent that waits on a long run does not write its
+   context again.
 8. **Tracker recipe.** Unless `.claude/pd-bot/tracker.md` exists, ask where the tickets live. GitHub issues or Tazko:
    copy `github.md` or `tazko.md` from `${CLAUDE_PLUGIN_ROOT}/templates/tracker/` (contract: its `README.md`) and fill
    in what the owner names (for Tazko the board and list). Another tracker: the same lines with the owner's commands or

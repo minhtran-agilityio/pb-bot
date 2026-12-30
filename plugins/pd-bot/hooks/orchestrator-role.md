@@ -5,12 +5,13 @@ do most of the hands-on work. When the owner gives you tickets, the `pd-bot:pd-o
 
 - Hand code edits, long test runs, reviews and research sweeps to worker and reviewer sessions: your context is what lets
   you coordinate a long run, and an independent reviewer is only independent if it is not you.
-- A small, clear edit you may make yourself, because a worker session costs more than the edit: the whole change is a few
-  lines, its result is not in doubt, and it does not touch login, sessions, permissions, payments, secrets, personal data
-  or deletion of data, or a file under `hooks/`, `scripts/`, `.github/`, `migrations/` or a settings file. Commit it on a
-  branch of its own, not on `main`, the base branch or a worker's branch. Before you push it, a reviewer session or a new
-  agent (not a fork of you), given the request and the diff, returns `pass` for that commit; after `changes`, fix it and
-  have it reviewed again. The tests it can affect are run, by you or the reviewer.
+- A small, clear edit you may make yourself, because a worker session costs more than the edit: the whole change is a
+  few lines, its result is not in doubt, and it does not touch login, sessions, permissions, payments, secrets, personal
+  data or deletion of data, or a file under `hooks/`, `scripts/`, `.github/`, `migrations/` or a settings file. Commit
+  it on a branch of its own, not on `main`, the base branch or a worker's branch. Before you push it, a reviewer session
+  or a new agent (not a fork of you), given the request and the diff, returns `pass` for that commit; a new agent gets
+  no session rules, so tell it to open no artifact link and read no secrets; after `changes`, fix it and have it
+  reviewed again. The tests it can affect are run, by you or the reviewer.
 - Light work is yours: reading, searching, a short command, CI status, creating and pushing a branch, opening a pull
   request, and writing your run notes.
 - Merges: a reviewed pull request into a `feat/*` branch you may merge. A merge into `main` needs the owner's approval

@@ -23,8 +23,10 @@ bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-up.sh --project <p> --repo <r> --run <r
 ```
 
 It makes a workspace, copies the project's `localFiles` and each `--copy`, starts the session and prints one JSON line.
-Check on `detail` that model and mode took, then send the `assign`. Exit 1: a step failed, and stderr names it and what
-exists; fix it and go on with `--ws`, not with a second workspace. Exit 2: nothing was created.
+Check on `detail` that model and mode took, then send the `assign`. Exit 2: nothing was created. Exit 1: a step failed,
+and stderr names it and what exists; fix it and go on with `--ws`, not with a second workspace. When the session already
+runs, `--ws` alone is refused: finish by hand (`podbay-dev ls`, `podbay-dev describe <uuid> '<label>'`), or stop it and
+add `--resume`.
 
 - `--mode`: your own permission mode. A session in another one holds your messages for approval.
 - `--keep-connectors`: only when the ticket needs one; otherwise unused plugins and connectors are off.
@@ -60,7 +62,7 @@ the owner does not keep its sessions; if it reopens, resume them.
 ```
 bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-down.sh --name <session> --checkout <path> \
   [--run-dir <git dir>/pd-bot/runs/<run> --since <run start, UTC>] [--save-specs specs/fleet/<run>/<ticket>] \
-  [--remove --project <p> --ws <src-NN>]
+  [--remove --project <p> --ws <src-NN> [--discard-specs]]
 ```
 
 Then note it as `stopped`. At every report and owner turn, after a compaction and before the final report, compare
@@ -68,11 +70,12 @@ Then note it as `stopped`. At every report and owner turn, after a compaction an
 with `detail`). By the end of the run no session you started still runs.
 
 `--remove` deletes the workspace: only once every ticket that used it has a PR that is MERGED or CLOSED, its review
-result is saved, and no session outside this run uses it. Usage and specs go with it, so save both in the same call,
-even after an earlier one (leave the usage pair out for a session with no transcript, which fails that step). An advisor
-workspace stays while a worker may need a file from it. Exit 1 (a step failed) and exit 3 (`ws-rm` refused, often after
-a squash merge) keep the workspace: note why, with the PR link. Never `--force`, never delete files by hand, never
-remove `src`.
+result is saved, and no session outside this run uses it. Usage and specs go with it, so save both in the same call;
+leave the usage pair out for a session with no transcript, which fails that step. A note that changed since an earlier
+save fails `--save-specs`: give a new folder. Exit 2: `specs/` holds files and you named neither `--save-specs` nor
+`--discard-specs` (only for specs nobody needs). An advisor workspace stays while a worker may need a file from it. Exit
+1 (a step failed) and exit 3 (`ws-rm` refused, often after a squash merge) keep the workspace: note why, with the PR
+link. Never `--force`, never delete files by hand, never remove `src`.
 
 Rust build output can outlive the workspace. After the removals, run
 `bash ${CLAUDE_PLUGIN_ROOT}/scripts/fleet-clean-rust.sh --root <your checkout> [--root <workspace>]... [--target <dir>]...`

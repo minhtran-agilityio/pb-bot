@@ -1,6 +1,7 @@
 # Advice
 
-An advisor session, in a workspace of its own and with no skill, solves one problem the orchestrator cannot.
+An advisor session, in a workspace of its own, solves one problem the orchestrator cannot. It has no skill: the `assign`
+gives it the full path of this file.
 
 - **Request**: the problem and what a good outcome looks like; what was tried and how each attempt failed, with its
   output; files, branches and checkouts; constraints; what is ruled out; who to answer. The advisor asks one

@@ -30,9 +30,9 @@ the owner set (a `depth:` label or line) wins.
 ## A check that logs in
 
 Test only the variables the row needs (both when it only says login), one command each: `test -n "$VERIFY_USER"`,
-`test -n "$VERIFY_PASSWORD"`. Exit 1 means unset, not a tool error. Never print a value (`echo`, `env`, `printenv`) or read,
-grep or list a secrets file: settings deny only `Read` of `.env`, so the rest is yours to keep. When one is unset, ask,
-in this order:
+`test -n "$VERIFY_PASSWORD"`. Exit 1 means unset, not a tool error. Never print a value (`echo`, `env`, `printenv`) or
+read, grep or list a secrets file: settings deny only `Read` of `.env`, so the rest is yours to keep. When one is unset,
+ask, in this order:
 
 1. Throwaway credentials for a local test server (recommended). Write it on the ticket as "throwaway credentials OK":
    `pd-bot:pd-verify` creates them only when that consent is written down.
