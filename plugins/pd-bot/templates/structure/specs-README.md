@@ -22,8 +22,8 @@ The templates are in the pd-bot plugin, `templates/specs/`. Each starts with the
 IDs link the files instead of copies: `AC<n>` in `intent.md`, cited by plan steps (`Covers:`);
 `D<n>` in `decision.md`.
 
-Extra files when they apply: `research-brief.md` (`xia2`, depth L) and `diagnosis.md`
-(`diagnosing-bugs`).
+Extra files when they apply: `research-brief.md` (`xia2`, depth L), `diagnosis.md`
+(`diagnosing-bugs`) and `design-choices.md` (`pd-work`, UI change: the table of design choices the PR shows).
 
 `writing-plans` with `Mode: auto` writes no file: it returns the plan text, and its caller (the worker
 session of the ticket) writes it to `specs/<slug>/` of its own checkout. `shape` in auto mode still

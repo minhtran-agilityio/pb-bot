@@ -54,7 +54,7 @@ brief and the owner's answers set scope.
 
 ## Design decisions (UI change)
 
-While you build, not afterwards, note in `specs/<slug>/decision.md` each visible choice that the
+While you build, not afterwards, note in `specs/<slug>/design-choices.md` each visible choice that the
 ticket, the brief and the prototype leave open or disagree on: | Decision | Other options | Why |, one
 line each. Keep the few (about six at most) that the owner could want otherwise; leave out what follows
 the spec or the design system. With none, write nothing. The owner corrects a choice by its row. One
