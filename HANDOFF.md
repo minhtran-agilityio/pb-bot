@@ -12,12 +12,12 @@ against the owner's words and runs the tests), `pd-finishing-a-development-branc
 
 ## State
 
-- v0.10.1 is the latest release (2026-12-22). `CHANGELOG.md` has what each release changed.
+- v0.12.0 is the latest release (2026-12-31). `CHANGELOG.md` has what each release changed.
 - Design in force: goals and criteria instead of procedures (ADR 0008); bash only (ADR 0009); a
   prototype slice goes from one owner-confirmed behavior table to tests, one blind `pd-verify` run and
   the PR (ADR 0010; no slice has run through it yet); tickets through the project's tracker recipe.
-- Proposed, not decided: ADR 0011 (only text a model cannot know, one home per rule, seven skills removed, two scripts
-  that open and close a session). The owner decided to run no eval; no real ticket has run on it yet.
+- Also in force: ADR 0011 (only text a model cannot know, one home per rule, seven skills removed, two scripts that open
+  and close a session). Three bugs ran on it and on v0.11.2: no clear loss of quality, no proven saving.
 - Since v0.10.0 a fleet run uses one brief file per ticket, one report after the pass, and one
   full check: CI, or the reviewer when CI does not cover it.
 - Not measured yet: whether that saves tokens and time. Gyre measures its next tickets with

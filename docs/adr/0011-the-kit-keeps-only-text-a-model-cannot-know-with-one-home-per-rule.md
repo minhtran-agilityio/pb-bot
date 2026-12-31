@@ -1,10 +1,10 @@
 ---
 ticket: none
 stage: design
-status: proposed
+status: accepted
 confidence: medium
-decided_by: owner approved drafting only; the decision is open
-date: 2026-12-30
+decided_by: owner
+date: 2026-12-31
 ---
 
 # 0011. The kit keeps only text a model cannot know, with one home per rule
@@ -50,8 +50,7 @@ deleted transcripts are missing, so real use can also be higher. This is one con
 nothing about others.
 
 This is not a token saving. Prompt text is an estimated 1-3 % of a session's context. What we
-expect is fewer overlapping rules and easier upkeep; neither that nor the effect on quality has been
-measured.
+expect is fewer overlapping rules and easier upkeep. A small trial compared cost and quality (Decision).
 
 ## Decision
 
@@ -106,8 +105,19 @@ measured.
 3. Real tickets through a fleet run on the slim kit, watched for review rounds, faults found after the pass, and
    questions to the owner.
 
-The owner decided to run no eval, so the effect on quality is not measured by one. No real ticket has run on this text
-yet. A miss that a dropped line would have prevented brings that line back.
+The owner decided to run no eval. Instead, three real bugs of the consuming project ran twice, once on v0.11.2 and once
+on this text (2026-12-30 and 31): same base, models and effort, near-identical briefs. A new agent then compared the two
+fixes of each bug without knowing which kit made them. Cost is at list price, without the orchestrator.
+
+| Bug | Cost, v0.11.2 → slim | Minutes | Review rounds | Better fix |
+| --- | --- | --- | --- | --- |
+| Dialog text | $2.79 → $1.95 | 26 → 24 | 1 → 1, plus a recheck of one test line | about equal |
+| Phone layout | $3.52 → $2.06 | 43 → 28 | 2 → 2 | v0.11.2, slightly: more tests, one rare case more |
+| Risky, unsaved work | $6.71 → $8.58 | 67 → 107 | 2 → 3 | slim |
+
+No clear loss of quality, and no proven saving: the totals differ by 3%. It is one run per bug, so small differences can
+be chance. On the risky bug the orchestrator told the v0.11.2 worker that the case which decided the comparison was
+optional, which favors slim. A miss that a dropped line would have prevented brings that line back.
 
 ## Consequences
 
