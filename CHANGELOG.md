@@ -7,6 +7,8 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 
 ## [Unreleased]
 
+## [0.12.0] — 2026-12-31
+
 ### Added
 
 - `fleet-up.sh` and `fleet-down.sh` (plugin `scripts/`) open and close a fleet session in one call: workspace, settings, local files, brief, start and label; then stop, restore, usage numbers, saved `specs/` and `ws-rm`. Each stops at the first step that fails and never deletes a file itself. `fleet-down.sh --remove` refuses while a `specs/` in the workspace holds unsaved files; `--discard-specs` accepts the loss.
@@ -21,6 +23,7 @@ file. Versions change only in the release PR (see the release section of `AGENTS
 - `templates/specs/design.md` and `decision.md` are gone; `pd-shape` says what those notes hold.
 - `pd-shape`: before approaches are compared, it states the belief that would make the asked-for solution right, another explanation that predicts different evidence, and the smallest test that could change the decision.
 - `publish-check.sh` (secret scan before text goes into a ticket) moved to the plugin's `scripts/` folder.
+- refactor!: slim kit, 41% less prompt text (ADR 0011) (PR #269)
 
 ## [0.11.2] — 2026-12-30
 
